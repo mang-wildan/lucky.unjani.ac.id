@@ -1,0 +1,344 @@
+# Undian Fakultas UNJANI Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build the server-authoritative UNJANI faculty prize-draw app: 9 active participants, 9 prizes (7 Mobil 2026 + 2 Mobil 2023), a public projector wheel that never reveals names early, and a single-admin dashboard.
+
+**Architecture:** One Express app serves the static front page, public JSON API, and server-rendered EJS admin, all backed by MySQL. Draw state, alphabetical order, prewinner assignments, transactions, audit logs, and anti-double-spin constraints live on the server. The front is vanilla HTML/CSS/JS with no build step; admin forms are ordinary POST/redirect/GET requests.
+
+**Tech Stack:** Node.js 20+ (local Node 25), Express 5, EJS, mysql2/promise, express-session, helmet, dotenv, MySQL 8/MariaDB 10.4+, node:test, vanilla JS/CSS.
+
+**Spec:** [Approved design doc](../specs/2026-12-15-undian-fakultas-unjani-design.md)
+
+## Global Constraints
+
+- Seed **11** participants (exact faculties listed in the spec), all active. An event starts only with **exactly 9 active participants**, **exactly 2 active prewinners**, and **9 prize units**: 7 Mobil 2026 + 2 Mobil 2023.
+- Order is server-side alphabetical A–Z (`utf8mb4_unicode_ci`), frozen into `assignments.turn_no` at start. The front must never receive order, names, prewinners, or year assignments before a spin.
+- Public API payloads: `GET /api/state` = `{status, drawn, total, runId}` only; `GET /api/summary` returns winners only when `finished`; `POST /api/spin` returns only the current result.
+- The wheel spins first, then the front calls `/api/spin`; the backend alone decides the next participant. The spin transaction uses a row lock plus unique constraints. `runId` + `expectedDrawn` reject stale screens.
+- No localStorage/sessionStorage as data storage, no browser-side winner RNG, no external CDN at runtime, no framework build step.
+- All SQL uses prepared statements. Participant names/IDs, prewinner selections, and spin bodies are validated server-side.
+- Node dependencies stay limited to `express`, `ejs`, `mysql2`, `express-session`, `helmet`, `dotenv`; password hashing uses built-in `crypto.scrypt`.
+- Security: scrypt + `timingSafeEqual`, session regeneration at login, CSRF token on every admin form, JSON-only same-origin spin endpoint, secure headers/CSP, generic public errors, hashed/no default password, login throttling.
+- UI: palette from the spec, Russo One headings + Inter body self-hosted, 44px targets, visible focus, contrast >= 4.5:1 for normal text, `prefers-reduced-motion`, SVG icons only, responsive 375–1920px.
+- `ui-ux-pro-max --design-system` was tried twice and returned generic indigo/blue or violet/blue suggestions that contradict the approved green/gold brief. Do not persist or apply those palettes. Use the approved palette/fonts plus the verified targeted UX rules: visible focus, focus not obscured, reduced motion, confirmation before destructive actions, accessible authentication (paste allowed, error announced), success feedback, and modal focus handling.
+- All DB timestamps are application-generated WIB (`Asia/Jakarta`) strings, because MySQL server timezone on AApanel is not guaranteed. No reliance on `CURRENT_TIMESTAMP` for audit/draw times.
+- Use `ponytail:` comments for deliberate ceilings: in-memory admin sessions (single process), in-memory login throttle, single event, polling instead of WebSockets.
+- Deployment target is CentOS AApanel behind Nginx/HTTPS. Tests run locally on Windows + XAMPP MariaDB. Final response must state limitations.
+
+## Review Focus
+
+- **Stale screen / concurrent spin:** a second tab or a screen after reset must get `409` and create no extra draw. Test in Task 5 with two concurrent spin calls from the same `runId`/`expectedDrawn`.
+- **Future-winner leak:** `/api/state`, `/api/summary` before completion, and front HTML/assets must not contain names, prewinner IDs, or year assignments. Test in Task 6 with HTTP assertions.
+- **Non-atomic configuration/start:** bad active-count or prewinner input must leave status `draft`, zero assignments, and zero draws. Test in Task 4.
+- **Hostile/edge names:** control characters, leading formula characters in CSV, Unicode length, and case-insensitive duplicates must not break sorting, XSS escaping, or exports. Test in Task 3 and Task 9.
+- **WIB + proxy/session edge:** audit timestamps must be WIB even on a UTC server, and admin cookie/CSRF/login must work through the AApanel reverse proxy with `TRUST_PROXY=1`. Test in Task 2 (`formatWib`) and Task 8 (login/CSRF HTTP); deployment smoke check in Task 10.
+
+---
+
+### Task 1: Foundation, database, and DB access
+
+**Files:**
+- Create: `package.json`, `.gitignore`, `.env.example`, `src/config.js`, `src/db.js`, `database/schema.sql`, `database/seed.sql`, `scripts/setup-db.js`
+
+**Interfaces:**
+- Produces `config = {nodeEnv, isProduction, host, port, trustProxy, db:{host,port,user,password,database,connectionLimit}, session:{secret,name,hours}}`.
+- Produces `pool`, `query(sql, params) -> rows`, `execute(sql, params) -> result`, `withTransaction(fn) -> result`, `formatWib(date) -> "YYYY-MM-DD HH:mm:ss"`, `nowWib() -> string`, `closePool()`.
+- Produces `npm run db:setup` which applies schema + seed idempotently to `DB_NAME`.
+
+- [ ] **Step 1: Initialize git and package metadata**
+
+Run `git init`; create `package.json` (`"type":"module"`, scripts `start`, `dev`, `test`, `db:setup`, `admin:create`), `.gitignore` (node_modules, .env, logs, screenshots temp), and install only the six runtime dependencies.
+
+- [ ] **Step 2: Write the schema and seed**
+
+`database/schema.sql` uses InnoDB, `utf8mb4_unicode_ci`, and these tables/constraints:
+
+- `admins(id, username UNIQUE, password_hash, created_at)`
+- `participants(id, name UNIQUE, active TINYINT, created_at, updated_at)`
+- `prizes(id, label, year, unit_no, UNIQUE(year, unit_no))`
+- `prewinners(participant_id PK, prize_year, created_at, FK participants ON DELETE CASCADE)`
+- `events(id PK, status ENUM('draft','running','finished'), run_no, started_at, finished_at, updated_at)`
+- `assignments(id, participant_id UNIQUE, prize_id UNIQUE, turn_no UNIQUE, created_at, FKs RESTRICT)`
+- `draws(id, assignment_id UNIQUE, participant_id UNIQUE, prize_id UNIQUE, prize_year, turn_no UNIQUE, drawn_at, FKs RESTRICT)`
+- `audit_logs(id, actor, action, detail, ip, created_at, INDEX(created_at))`
+
+`database/seed.sql` inserts the 11 exact faculty names from the spec (all active), the 2 Mobil 2023 units, the 7 Mobil 2026 units, and the single draft event row. It must be safe to rerun (`INSERT IGNORE` / existence checks) without creating duplicate prizes or participants.
+
+- [ ] **Step 3: Implement config, DB helpers, and setup script**
+
+`src/db.js` uses a mysql2 pool with `dateStrings:true`; no `multipleStatements` in app code. `withTransaction` acquires a connection, begins, commits/rolls back, and always releases. `formatWib` uses `Intl.DateTimeFormat` with `timeZone:'Asia/Jakarta'` so it is independent of host timezone. `scripts/setup-db.js` uses dotenv, connects with `multipleStatements:true`, runs schema then seed, and exits non-zero with a readable message on failure.
+
+- [ ] **Step 4: Verify against local MySQL**
+
+Start local MariaDB/MySQL, configure a local `.env` (not committed), create the dev database, run `npm run db:setup`, then run a SQL check expecting participants=11, prizes=9, Mobil2026=7, Mobil2023=2, events=1 with status `draft`.
+
+- [ ] **Step 5: Commit**
+
+`git add` the scaffold/schema files and commit `chore: scaffold Node/Express and MySQL schema`.
+
+---
+
+### Task 2: Auth primitives, WIB/CSRF helpers, admin CLI
+
+**Files:**
+- Create: `src/auth.js`, `scripts/create-admin.js`, `tests/unit.test.js`
+- Modify: `package.json` test script already present; no existing files expected.
+
+**Interfaces:**
+- `hashPassword(password) -> Promise<string>` in `scrypt$N$r$p$salt$hash` format; `verifyPassword(password, stored) -> Promise<boolean>`.
+- `createSessionMiddleware(config)`, `issueSession(req, admin)`, `requireAdmin(req,res,next)`, `requireCsrf(req,res,next)`, `ensureCsrf(req)`, `csrfMatches(expected, supplied)`.
+- `MIN_PASSWORD_LENGTH = 10`; `isLoginLimited(ip)`, `recordLoginFailure(ip)`, `clearLoginFailures(ip)`.
+- CLI: `npm run admin:create -- <username>` reads `ADMIN_PASSWORD` when set, otherwise prompts twice without echo; upserts the admin and writes an audit row.
+
+- [ ] **Step 1: Write failing unit tests**
+
+`tests/unit.test.js` covers: scrypt round-trip and wrong password; CSRF token constant-time comparison and mismatch; WIB formatting of `2026-12-15T08:56:17.000Z` → `2026-12-15 15:56:17`; login limiter blocks after 5 failures and clears after success. Run `npm test`, expect failures for missing module exports.
+
+- [ ] **Step 2: Implement `src/auth.js`**
+
+Password format/params, timing-safe compare, 32-byte random CSRF token, session cookie config (`HttpOnly`, `SameSite=Lax`, `secure:'auto'`, custom name, 8h timeout), session regenerate helper, admin/CSRF middleware, throttler. Session store is default memory; add `ponytail:` comment about single-process ceiling.
+
+- [ ] **Step 3: Implement CLI `scripts/create-admin.js`**
+
+Validate username, require password length, hash, upsert, audit `admin_create`/`admin_upsert` with actor `cli`; never print the password. Run it manually against the local dev DB, then check the row exists and the hash is not plaintext.
+
+- [ ] **Step 4: Run tests and commit**
+
+`npm test` must pass the unit tests. Commit `feat: add auth, WIB helpers, and admin CLI`.
+
+---
+
+### Task 3: Validation, participant CRUD, prewinner selection
+
+**Files:**
+- Create: `src/validate.js`, `src/draw.js`, `tests/test-db.js`, `tests/integration.test.js`
+- Modify: none (add imports as needed).
+
+**Interfaces:**
+- `DomainError(message, status=400, code='VALIDATION')`; `cleanName(value) -> string`; `parsePositiveInt(value) -> number`.
+- `addParticipant(name, actor, ip)`, `renameParticipant(id, name, actor, ip)`, `setParticipantActive(id, active, actor, ip)`, `removeParticipant(id, actor, ip)`, `setPrewinners(ids, actor, ip)`.
+- All mutating functions lock the `events` row in a transaction and reject when status is not `draft` (`DomainError` 409 `CONFIG_LOCKED`).
+
+- [ ] **Step 1: Build a safe test DB helper**
+
+`tests/test-db.js` reads `.env`, requires `TEST_DB_NAME` (or defaults to `unjani_undian_test`) ending in `_test`, refuses any other name, drops the known tables with FK checks disabled, applies `schema.sql` + `seed.sql`, and exposes `resetTestDb()`/`closeTestDb()`. Set `process.env.DB_NAME` to the test DB before dynamically importing app modules.
+
+- [ ] **Step 2: Write failing integration tests**
+
+Cases: add valid participant; trim/collapse whitespace; reject empty, >100 chars, and control chars; case-insensitive duplicate rejected (e.g. `fakultas hukum`); rename; activate/deactivate; delete; deactivating or deleting a prewinner removes its prewinner row; selecting exactly 2 distinct active prewinners saves and logs; 1/3/duplicate/inactive selections are rejected; all actions write audit rows with actor/IP.
+
+- [ ] **Step 3: Implement validation and domain functions**
+
+Name validation per spec; SQL prepared statements; catch `ER_DUP_ENTRY` and map to a clear `DomainError`; prewinner validation inside the transaction; audit details include old/new names and status. Deactivating a prewinner must delete its prewinner selection in the same transaction.
+
+- [ ] **Step 4: Run tests and commit**
+
+`npm test` passes. Commit `feat: add participant and prewinner management`.
+
+---
+
+### Task 4: Event start, A–Z snapshot, public state
+
+**Files:**
+- Modify: `src/draw.js`, `tests/integration.test.js`
+
+**Interfaces:**
+- `startEvent(actor, ip)` → starts the single event, increments `run_no`, snapshots assignments, returns `{runId}`.
+- `getPublicState()` → `{status, drawn, total, runId}` with numeric values only.
+- Test helpers accept `activeIds`/`prewinnerIds` so tests can configure a known 9-of-11 roster.
+
+- [ ] **Step 1: Write failing tests**
+
+Configure nine active participants (leave two inactive; choose two known prewinners). Assert:
+
+- start fails and writes no assignments if active count ≠ 9 or prewinner count ≠ 2;
+- successful start creates 9 assignments in A–Z order, the two prewinners receive Mobil 2023, the other seven receive Mobil 2026;
+- every prize unit is used exactly once; event is `running`, `run_no` increased;
+- participant/prewinner mutations after start fail with 409 and no change;
+- `getPublicState()` has exactly `status/drawn/total/runId`, no names.
+
+- [ ] **Step 2: Implement start and public state**
+
+`startEvent`: transaction, lock `events`, validate `draft`, load active participants ordered by `name COLLATE utf8mb4_unicode_ci`, validate 9; load prewinners, validate 2 active; load prizes and validate 2×2023 + 7×2026; assign 2023 to prewinners and 2026 to the rest in A–Z order; insert assignments with turn 1–9; update event; audit; commit. Any failure rolls back without partial rows. `getPublicState` counts prizes/draws and returns no additional columns.
+
+- [ ] **Step 3: Run tests and commit**
+
+`npm test` passes. Commit `feat: snapshot alphabetical order and secret prize assignments`.
+
+---
+
+### Task 5: Spin transaction, stale-state guard, undo/reset, summary
+
+**Files:**
+- Modify: `src/draw.js`, `tests/integration.test.js`
+
+**Interfaces:**
+- `spin({runId, expectedDrawn, actor='front', ip})` → `{winner:{name,year,label}, drawn, total, finished}`; throws `DomainError(409,'STALE_STATE')` on status/runId/count mismatch.
+- `undoLastDraw(actor, ip)`, `resetEvent(actor, ip)`, `getSummary()` (null unless finished), `listResults()`.
+
+- [ ] **Step 1: Write failing tests for the happy path**
+
+After start, call spin nine times with increasing `expectedDrawn` and check: winners follow the assignment turn order; years match the two prewinners/seven others; `drawn` increments; after the ninth, status is `finished`; summary contains exactly 9 rows in turn order; before finish summary is null; `listResults` contains only drawn rows.
+
+- [ ] **Step 2: Write failing tests for concurrency and stale screens**
+
+From a started event with zero draws, call spin twice concurrently with the same `{runId, expectedDrawn:0}`. Expect exactly one fulfilled promise, one `409 STALE_STATE`, and exactly one draw in DB. Reject stale `runId`/`expectedDrawn` and a non-running event without adding draws.
+
+- [ ] **Step 3: Write failing tests for undo/reset**
+
+Undo after a draw removes the last draw and restores `finished → running` when needed; undo with no draws fails; assignment rows stay. Reset clears all draws and assignments, sets `draft`, keeps participants, active flags, prewinner selection, and audit rows. After reset, config mutations work again.
+
+- [ ] **Step 4: Implement all functions**
+
+Use `SELECT ... FOR UPDATE` on the event row, then the next un-drawn assignment. Insert draw with explicit WIB time, insert audit, mark finished when no un-drawn assignment remains, commit. Map `ER_DUP_ENTRY` to 409. Undo deletes the highest `turn_no` draw and audits; reset deletes draws then assignments and audits; both lock the event.
+
+- [ ] **Step 5: Run tests and commit**
+
+`npm test` passes (including the concurrency test). Commit `feat: add transactional spin with undo, reset, and summary`.
+
+---
+
+### Task 6: Express app, public JSON API, HTTP no-leak tests
+
+**Files:**
+- Create: `src/app.js`, `routes/public.js`, `server.js`
+- Modify: `tests/integration.test.js`
+
+**Interfaces:**
+- `createApp() -> express app`; `server.js` imports dotenv, checks config, listens on `config.host:config.port`.
+- Public routes: `GET /api/state`, `POST /api/spin`, `GET /api/summary`; no-store on all; same-origin JSON-only spin.
+
+- [ ] **Step 1: Write failing HTTP tests**
+
+Start the app on an ephemeral port in the integration test. Assert:
+
+- `/api/state` returns only allowed keys, no seed participant names, no `2023`/`2026` strings, and `Cache-Control: no-store`;
+- `/api/summary` before finish returns 409 with no winner names;
+- `POST /api/spin` with form content type or invalid JSON returns 415/400; valid JSON after start returns the current winner and no future winners;
+- 404 behavior is sane.
+
+- [ ] **Step 2: Implement the app and routes**
+
+Helmet CSP (self scripts/styles/fonts, no inline script), JSON/urlencoded body limits, session middleware, static public assets, public routes, generic JSON error handler, 404 handler. Spin route validates JSON content type and same-origin `Origin` (allow absent Origin for non-browser clients), then calls the service and maps `DomainError`. Include `ponytail:` comments for memory session store and polling instead of WebSockets.
+
+- [ ] **Step 3: Run tests and commit**
+
+`npm test` passes. Commit `feat: expose server-authoritative public draw API`.
+
+---
+
+### Task 7: Public front UI (wheel, progress, modal, confetti, summary)
+
+**Files:**
+- Create: `public/index.html`, `public/style.css`, `public/js/front.js`, `public/js/wheel.js`, `public/js/confetti.js`, `public/fonts/*` + font license files
+- Modify: `tests/integration.test.js` (asset/no-leak assertion), `src/app.js` only if static routing needs it
+
+**Interfaces:**
+- `wheel.js`: draw wheel with N "MOBIL" segments at rotation; `spinToRandomCenter(segmentCount, durationMs, reducedMotion)` → Promise final rotation; 5–8 turns, exact easeOutQuart `1-(1-t)^4`.
+- `confetti.js`: `launchConfetti(canvas, {duration, colors})`, disabled under reduced motion.
+- `front.js`: polls `/api/state`, renders draft/running/finished; click → animation → `POST /api/spin` → native `<dialog>` result → progress/remaining update → summary on completion.
+
+- [ ] **Step 1: Self-host fonts**
+
+Fetch Russo One regular and Inter 400/500/600/700 latin WOFF2 (or one verified variable file) from Google Fonts; add licenses; define `@font-face` with `font-display:swap`. Verify files exist and are non-empty. Do not add an external CSS/font URL to the page.
+
+- [ ] **Step 2: Build semantic HTML and design tokens**
+
+`index.html`: header/title, two-column stage (wheel canvas left, progress/panel/SPIN right) becoming vertical on mobile, result `<dialog>` with accessible name, summary section, `aria-live` status, noscript message. CSS: approved dark green/gold tokens, Russo One headings + Inter body, glow restrained, no emoji, gold CTA with dark text, focus-visible rings, 44px targets, reduced-motion rules, responsive breakpoints. Do not put participant names or years in HTML.
+
+- [ ] **Step 3: Implement wheel drawing and state polling**
+
+HiDPI canvas scaling via ResizeObserver; segments = `total - drawn`; all labels `MOBIL`; alternating green/gold wedges with readable label colors; pointer at top. Load `/api/state`, show draft/running/finished, update dots and "Undian ke-N dari 9"; poll every ~3 seconds only while idle/summary and pause while spinning/dialoging. Phase 3 manual browser check may use SQL/service seeding to start an event.
+
+- [ ] **Step 4: Implement spin, modal, confetti, summary**
+
+SPIN disables button; normal motion runs 4.5s easeOutQuart and lands at the center of a random segment; reduced motion skips this. After animation, call API with `runId`/`expectedDrawn`; on success show name + label in `<dialog>` and confetti (normal motion only); on error reset button and sync state; on `409` reload state. "Lanjut" closes dialog, redraws remaining segments, advances progress; after the 9th, "Lihat Ringkasan" fetches `/api/summary` and renders 9 cards. `cancel` on the dialog is prevented; focus returns to SPIN; announce results. Never use browser storage.
+
+- [ ] **Step 5: Verify no leak and commit**
+
+Add/extend HTTP test: `/` HTML contains no seed names, no prewinner IDs/order, no "Mobil 2023"/"Mobil 2026"; run `npm test`. Perform browser visual checks at 1920×1080 and 390×844 for draft/running/summary and reduced motion. Commit `feat: build projector wheel and result experience`.
+
+---
+
+### Task 8: Admin login/logout and authenticated shell
+
+**Files:**
+- Create: `views/login.ejs`, `routes/admin.js`, `public/js/admin.js` (minimal for now)
+- Modify: `src/app.js`, `src/auth.js` if needed, `tests/integration.test.js`
+
+**Interfaces:**
+- `GET/POST /admin/login`, `POST /admin/logout`, protected `GET /admin` placeholder that Task 9 replaces.
+- `router` uses ensure-CSRF + requireAdmin + requireCsrf as specified.
+
+- [ ] **Step 1: Write failing HTTP tests**
+
+Insert a test admin with a scrypt hash. Without cookie, `/admin` redirects to login. GET login obtains session cookie + token; POST bad password returns 401 with generic error and audit; correct password returns 302 to `/admin` with regenerated cookie; with cookie `/admin` returns 200; a protected POST without CSRF returns 403; login over throttle returns 429. Allow ~verified with real HTTP.
+
+- [ ] **Step 2: Implement login/logout/session flow**
+
+Login form with visible labels, `autocomplete`, CSRF, `role=alert` error, paste allowed. Verify password, check limiter, audit success/failure, regenerate session, set admin id/username, new CSRF token, redirect 303. Logout is POST + CSRF, destroys session, clears cookie. `/admin` placeholder uses `views/admin.ejs` minimal header/logout, no participant data yet.
+
+- [ ] **Step 3: Run tests and browser check**
+
+`npm test` passes; verify login, wrong-password message, logout. Commit `feat: add admin authentication and CSRF-protected session`.
+
+---
+
+### Task 9: Admin dashboard, monitor, audit, CSV
+
+**Files:**
+- Create: `views/admin.ejs` (replace placeholder), `public/js/admin.js`, `src/csv.js`, `public/style.css` admin sections
+- Modify: `src/draw.js`, `routes/admin.js`, `tests/unit.test.js`, `tests/integration.test.js`
+
+**Interfaces:**
+- `getAdminPageData()` → `{event, activeCount, requiredActive, prewinnerIds, participants, order, monitor, prizesByYear, remainingTotal, logs, canStart}`; `getMonitorData()` → live subset.
+- Admin routes: participant add/update/toggle/delete, prewinners, event start/undo/reset, `GET /admin/monitor.json` (session), `GET /admin/export.csv`.
+- `csvField(value)`, `resultsToCsv(results)`.
+
+- [ ] **Step 1: Write failing unit tests for CSV safety**
+
+Quote commas/quotes/newlines, neutralize leading `=`, `+`, `-`, `@`, tabs, CR (e.g. `=CMD()`), and keep normal names intact. Run `npm test`, expect failures before `src/csv.js`.
+
+- [ ] **Step 2: Write failing tests for admin data and routes**
+
+After starting a configured event, `getAdminPageData()` shows 9 active, two prewinner IDs, A–Z order, and monitor rows with drawn status; `/admin/monitor.json` requires auth; admin add-participant form with valid CSRF inserts a row; without CSRF 403; export returns CSV content type and existing draws; audit log includes actions.
+
+- [ ] **Step 3: Implement admin data functions and CSV**
+
+`getAdminPageData`/`getMonitorData` use snapshot assignments after start and active A–Z preview before start. All numeric conversions explicit. CSV uses UTF-8 BOM, CRLF, quote escaping, formula neutralization, admin-only auth, and logs `export_csv`. Add tests for audit contents and monitor status.
+
+- [ ] **Step 4: Build dashboard UI**
+
+Sections: header/status/logout/export; event controls with confirmations; participant management (add/edit/toggle/delete, active count x/9); read-only prizes; two prewinner dropdowns (draft only) with secret labels; A–Z order reference (draft or snapshot); monitor table; audit log. Hide/disable config controls once not draft; server rejects anyway. Error/success flash via session with `role=alert` / status region; visible labels; `aria-label` for inline row actions; responsive layout. `admin.js`: confirm forms via `data-confirm`, poll monitor JSON every ~4s while running, re-render safely with `textContent`, stop on finished and reload on status change.
+
+- [ ] **Step 5: Browser verification and commit**
+
+Full flow: login → 9 active → 2 prewinners → start confirmation → front spin → monitor updates → undo → reset → CSV → log. Check mobile admin and keyboard operation. `npm test` passes. Commit `feat: build admin dashboard, monitor, audit, and CSV export`.
+
+---
+
+### Task 10: README, AApanel deployment, final verification
+
+**Files:**
+- Create: `README.md`, `docs/verification.md`
+- Modify: `.env.example`, `.gitignore`, maybe `package.json` scripts/e2e helper
+
+**Interfaces:**
+- README gives local XAMPP/Node and AApanel deployment path, env values, DB import/setup, admin create, test, and security/limitations.
+
+- [ ] **Step 1: Write README**
+
+Include prerequisites, install, `.env`, DB setup (Windows + mysql CLI), create admin, local run, test DB setup (`TEST_DB_NAME=..._test`), AApanel steps (MySQL DB/user, Node 20+, `npm ci --omit=dev`, Node project, Nginx reverse proxy, HTTPS, `TRUST_PROXY=1`), reset semantics, and all known limitations from the spec.
+
+- [ ] **Step 2: Run final automated checks**
+
+Fresh DB reset → `npm run db:setup`; `npm test` passes all tests; verify production-ish start with `NODE_ENV=production TRUST_PROXY=1` on local HTTP only for headers and no stack traces (document that secure cookies require HTTPS). Check server starts with missing SESSION_SECRET failing clearly.
+
+- [ ] **Step 3: Run final browser E2E and UX checklist**
+
+Using real admin and front in a browser: configure 9, set two 2023 prewinners, start, run all 9 spins, confirm last modal → summary, verify wheel segments reduce, no name before result (inspect DOM/network), reduced-motion path, keyboard/focus, contrast spot checks, 1920×1080 + 390×844 screenshots. Verify CSV contents and audit entries. Leave local DB in a clean draft state with 11 active participants and no prewinner after testing.
+
+- [ ] **Step 4: Record limitations and commit**
+
+`docs/verification.md`: commands/output summary, UX checklist results, limitations (in-memory sessions, public front, single event, fixed prizes, AApanel-specific setup not executed on a real CentOS host). Commit `docs: add deployment guide and verification report`.
