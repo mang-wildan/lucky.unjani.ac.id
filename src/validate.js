@@ -9,21 +9,38 @@ export class DomainError extends Error {
 
 const FORBIDDEN_CHARACTERS = /[\p{Cc}\p{Cf}]/u;
 
-export function cleanName(value) {
+function cleanParticipantText(value, { label, code, required }) {
   if (typeof value !== 'string') {
-    throw new DomainError('Nama peserta harus berupa teks.', 400, 'INVALID_NAME');
+    throw new DomainError(`${label} harus berupa teks.`, 400, code);
   }
   if (FORBIDDEN_CHARACTERS.test(value)) {
-    throw new DomainError('Nama peserta tidak boleh mengandung karakter kontrol.', 400, 'INVALID_NAME');
+    throw new DomainError(`${label} tidak boleh mengandung karakter kontrol.`, 400, code);
   }
-  const name = value.normalize('NFC').replace(/\s+/gu, ' ').trim();
-  if (!name) {
-    throw new DomainError('Nama peserta wajib diisi.', 400, 'INVALID_NAME');
+  const text = value.normalize('NFC').replace(/\s+/gu, ' ').trim();
+  if (required && !text) {
+    throw new DomainError(`${label} wajib diisi.`, 400, code);
   }
-  if (Array.from(name).length > 100) {
-    throw new DomainError('Nama peserta maksimal 100 karakter.', 400, 'INVALID_NAME');
+  if (Array.from(text).length > 100) {
+    throw new DomainError(`${label} maksimal 100 karakter.`, 400, code);
   }
-  return name;
+  return text;
+}
+
+export function cleanUnit(value) {
+  return cleanParticipantText(value, {
+    label: 'Unit kerja',
+    code: 'INVALID_UNIT',
+    required: true
+  });
+}
+
+export function cleanName(value) {
+  if (value === undefined || value === null) return '';
+  return cleanParticipantText(value, {
+    label: 'Nama peserta',
+    code: 'INVALID_NAME',
+    required: false
+  });
 }
 
 export function parsePositiveInt(value) {

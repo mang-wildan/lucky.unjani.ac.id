@@ -13,7 +13,7 @@ import {
 import { query, nowWib } from '../src/db.js';
 import {
   addParticipant,
-  renameParticipant,
+  updateParticipant,
   setParticipantActive,
   removeParticipant,
   setPrewinners,
@@ -119,7 +119,7 @@ router.post('/participants', requireCsrf, (req, res) => {
   return runAdminAction(
     req,
     res,
-    () => addParticipant(req.body.name, actor, req.ip),
+    () => addParticipant(req.body.unit, req.body.name, actor, req.ip),
     { anchor: '#peserta', successMessage: 'Peserta ditambahkan.' }
   );
 });
@@ -129,8 +129,8 @@ router.post('/participants/:id/update', requireCsrf, (req, res) => {
   return runAdminAction(
     req,
     res,
-    () => renameParticipant(req.params.id, req.body.name, actor, req.ip),
-    { anchor: '#peserta', successMessage: 'Nama peserta diperbarui.' }
+    () => updateParticipant(req.params.id, req.body.unit, req.body.name, actor, req.ip),
+    { anchor: '#peserta', successMessage: 'Data peserta diperbarui.' }
   );
 });
 

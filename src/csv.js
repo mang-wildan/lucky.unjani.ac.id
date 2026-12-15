@@ -13,10 +13,10 @@ export function csvField(value) {
 }
 
 export function resultsToCsv(results) {
-  const lines = ['No,Nama Peserta,Hadiah,Tahun,Waktu'];
+  const lines = ['No,Unit Kerja,Nama,Hadiah,Tahun,Waktu'];
   for (const result of results) {
     lines.push(
-      [result.turnNo, result.name, result.label, result.year, result.drawnAt]
+      [result.turnNo, result.unit, result.name, result.label, result.year, result.drawnAt]
         .map(csvField)
         .join(',')
     );

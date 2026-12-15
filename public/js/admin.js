@@ -40,6 +40,8 @@ function renderMonitor(payload) {
       }
       nameCell.append(nameWrap);
 
+      const unitCell = textElement('td', '', row.unit);
+
       const statusCell = document.createElement('td');
       statusCell.append(
         textElement('span', `badge ${row.drawn ? 'badge-done' : 'badge-wait'}`, row.drawn ? 'Selesai' : 'Menunggu')
@@ -48,7 +50,7 @@ function renderMonitor(payload) {
       const prize = textElement('td', '', row.drawn ? row.label || '—' : '—');
       const time = textElement('td', 'cell-time', row.drawn ? row.drawnAt || '—' : '—');
 
-      tr.append(turn, nameCell, statusCell, prize, time);
+      tr.append(turn, nameCell, unitCell, statusCell, prize, time);
       fragment.append(tr);
     }
     tbody.replaceChildren(fragment);

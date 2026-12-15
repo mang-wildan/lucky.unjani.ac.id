@@ -18,6 +18,7 @@ const statusText = byId('statusText');
 const resultDialog = byId('resultDialog');
 const resultTurn = byId('resultTurn');
 const resultName = byId('resultName');
+const resultUnit = byId('resultUnit');
 const resultPrize = byId('resultPrize');
 const resultContinue = byId('resultContinue');
 const confettiCanvas = byId('confettiCanvas');
@@ -161,11 +162,15 @@ function renderSummary(winners) {
     name.className = 'winner-name';
     name.textContent = winner.name;
 
+    const unit = document.createElement('p');
+    unit.className = 'winner-unit';
+    unit.textContent = winner.unit || '';
+
     const prize = document.createElement('p');
     prize.className = 'winner-prize';
     prize.textContent = winner.label || (winner.year ? `Mobil ${winner.year}` : 'Hadiah');
 
-    info.append(round, name, prize);
+    info.append(round, name, unit, prize);
     card.append(order, info);
     fragment.append(card);
   }
@@ -238,6 +243,7 @@ async function syncState() {
 function showResult(payload) {
   resultTurn.textContent = String(payload.drawn);
   resultName.textContent = payload.winner.name;
+  resultUnit.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
   resultContinue.textContent = payload.finished ? 'Lihat Ringkasan' : 'Lanjut';
 
@@ -286,7 +292,12 @@ async function handleSpin() {
       throw new Error(payload.error || 'Undian gagal diproses. Silakan coba lagi.');
     }
 
-    if (!payload.winner || typeof payload.winner.name !== 'string' || typeof payload.winner.label !== 'string') {
+    if (
+      !payload.winner ||
+      typeof payload.winner.name !== 'string' ||
+      typeof payload.winner.unit !== 'string' ||
+      typeof payload.winner.label !== 'string'
+    ) {
       throw new Error('Respons undian tidak lengkap. Silakan coba lagi.');
     }
 

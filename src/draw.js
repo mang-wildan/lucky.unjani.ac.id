@@ -1,5 +1,11 @@
 import { query, execute, withTransaction, nowWib } from './db.js';
-import { DomainError, cleanName, parsePositiveInt, parseNonNegativeInt } from './validate.js';
+import {
+  DomainError,
+  cleanName,
+  cleanUnit,
+  parsePositiveInt,
+  parseNonNegativeInt
+} from './validate.js';
 
 const REQUIRED_ACTIVE_COUNT = 9;
 const REQUIRED_PRIZE_COUNT = 9;
@@ -31,10 +37,15 @@ async function requireDraft(connection) {
 
 async function findParticipant(connection, id) {
   const [rows] = await connection.execute(
-    'SELECT id, name, active FROM participants WHERE id = ?',
+    'SELECT id, unit, name, active FROM participants WHERE id = ?',
     [id]
   );
   return rows[0] ?? null;
+}
+
+function participantLabel(participant) {
+  const name = participant.name || 'Nama belum diisi';
+  return `"${name}" (${participant.unit})`;
 }
 
 const AUDIT_INSERT = 'INSERT INTO audit_logs (actor, action, detail, ip, created_at) VALUES (?, ?, ?, ?, ?)';
@@ -51,55 +62,64 @@ export async function logAudit(actor, action, detail, ip) {
   await execute(AUDIT_INSERT, auditValues(actor, action, detail, ip));
 }
 
-function duplicateNameError(error, name) {
+function duplicateUnitError(error, unit) {
   if (error.code === 'ER_DUP_ENTRY') {
-    return new DomainError(`Nama peserta "${name}" sudah terdaftar.`, 409, 'DUPLICATE_NAME');
+    return new DomainError(`Unit kerja "${unit}" sudah terdaftar.`, 409, 'DUPLICATE_UNIT');
   }
   return error;
 }
 
-export async function addParticipant(name, actor, ip) {
-  const clean = cleanName(name);
+export async function addParticipant(unit, name, actor, ip) {
+  const cleanUnitValue = cleanUnit(unit);
+  const cleanNameValue = cleanName(name);
   return withTransaction(async (connection) => {
     await requireDraft(connection);
     const now = nowWib();
     let result;
     try {
       [result] = await connection.execute(
-        'INSERT INTO participants (name, active, created_at, updated_at) VALUES (?, 1, ?, ?)',
-        [clean, now, now]
+        'INSERT INTO participants (unit, name, active, created_at, updated_at) VALUES (?, ?, 1, ?, ?)',
+        [cleanUnitValue, cleanNameValue, now, now]
       );
     } catch (error) {
-      throw duplicateNameError(error, clean);
+      throw duplicateUnitError(error, cleanUnitValue);
     }
-    await audit(connection, actor, 'participant_add', `Menambah peserta "${clean}".`, ip);
+    await audit(
+      connection,
+      actor,
+      'participant_add',
+      `Menambah peserta ${participantLabel({ unit: cleanUnitValue, name: cleanNameValue })}.`,
+      ip
+    );
     return result.insertId;
   });
 }
 
-export async function renameParticipant(id, name, actor, ip) {
+export async function updateParticipant(id, unit, name, actor, ip) {
   const participantId = parsePositiveInt(id);
-  const clean = cleanName(name);
+  const cleanUnitValue = cleanUnit(unit);
+  const cleanNameValue = cleanName(name);
   await withTransaction(async (connection) => {
     await requireDraft(connection);
     const participant = await findParticipant(connection, participantId);
     if (!participant) {
       throw new DomainError('Peserta tidak ditemukan.', 404, 'PARTICIPANT_NOT_FOUND');
     }
-    if (participant.name === clean) return;
+    if (participant.unit === cleanUnitValue && participant.name === cleanNameValue) return;
     try {
       await connection.execute(
-        'UPDATE participants SET name = ?, updated_at = ? WHERE id = ?',
-        [clean, nowWib(), participantId]
+        'UPDATE participants SET unit = ?, name = ?, updated_at = ? WHERE id = ?',
+        [cleanUnitValue, cleanNameValue, nowWib(), participantId]
       );
     } catch (error) {
-      throw duplicateNameError(error, clean);
+      throw duplicateUnitError(error, cleanUnitValue);
     }
     await audit(
       connection,
       actor,
       'participant_update',
-      `Mengubah nama peserta "${participant.name}" menjadi "${clean}".`,
+      `Mengubah peserta ${participantLabel(participant)} menjadi ` +
+        `${participantLabel({ unit: cleanUnitValue, name: cleanNameValue })}.`,
       ip
     );
   });
@@ -133,7 +153,7 @@ export async function setParticipantActive(id, active, actor, ip) {
       prewinnerRemoved = deleted.affectedRows > 0;
     }
 
-    const detail = `${active ? 'Mengaktifkan' : 'Menonaktifkan'} peserta "${participant.name}".` +
+    const detail = `${active ? 'Mengaktifkan' : 'Menonaktifkan'} peserta ${participantLabel(participant)}.` +
       (prewinnerRemoved ? ' Pilihan Mobil 2023 peserta ini dihapus.' : '');
     await audit(
       connection,
@@ -170,7 +190,7 @@ export async function removeParticipant(id, actor, ip) {
       }
       throw error;
     }
-    const detail = `Menghapus peserta "${participant.name}".` +
+    const detail = `Menghapus peserta ${participantLabel(participant)}.` +
       (prewinnerRows.length ? ' Pilihan Mobil 2023 peserta ini juga dihapus.' : '');
     await audit(connection, actor, 'participant_delete', detail, ip);
   });
@@ -187,10 +207,10 @@ export async function setPrewinners(ids, actor, ip) {
 
   await withTransaction(async (connection) => {
     await requireDraft(connection);
-    const names = [];
+    const labels = [];
     if (participantIds.length === 2) {
       const [rows] = await connection.execute(
-        'SELECT id, name, active FROM participants WHERE id IN (?, ?)',
+        'SELECT id, unit, name, active FROM participants WHERE id IN (?, ?)',
         participantIds
       );
       if (rows.length !== 2) {
@@ -199,12 +219,12 @@ export async function setPrewinners(ids, actor, ip) {
       const inactive = rows.find((row) => !row.active);
       if (inactive) {
         throw new DomainError(
-          `Peserta "${inactive.name}" tidak aktif sehingga tidak bisa dipilih.`,
+          `Peserta ${participantLabel(inactive)} tidak aktif sehingga tidak bisa dipilih.`,
           400,
           'PREWINNER_INACTIVE'
         );
       }
-      names.push(...rows.map((row) => row.name).sort((a, b) => a.localeCompare(b, 'id')));
+      labels.push(...rows.map(participantLabel).sort((a, b) => a.localeCompare(b, 'id')));
     }
 
     const [existing] = await connection.execute('SELECT COUNT(*) AS n FROM prewinners');
@@ -221,7 +241,7 @@ export async function setPrewinners(ids, actor, ip) {
         connection,
         actor,
         'prewinners_set',
-        `Menetapkan Mobil 2023 (rahasia): ${names.join(' dan ')}.`,
+        `Menetapkan Mobil 2023 (rahasia): ${labels.join(' dan ')}.`,
         ip
       );
     } else if (Number(existing[0].n) > 0) {
@@ -242,7 +262,7 @@ export async function startEvent(actor, ip) {
     }
 
     const [activeParticipants] = await connection.execute(
-      'SELECT id, name FROM participants WHERE active = 1 ORDER BY name, id'
+      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY name, unit'
     );
     if (activeParticipants.length !== REQUIRED_ACTIVE_COUNT) {
       throw new DomainError(
@@ -270,10 +290,10 @@ export async function startEvent(actor, ip) {
     }
 
     const [prewinnerRows] = await connection.execute(
-      `SELECT w.participant_id, p.name, p.active
+      `SELECT w.participant_id, p.unit, p.name, p.active
        FROM prewinners w
        JOIN participants p ON p.id = w.participant_id
-       ORDER BY p.name`
+       ORDER BY p.unit`
     );
     const activeIds = new Set(activeParticipants.map((participant) => participant.id));
     if (
@@ -284,6 +304,17 @@ export async function startEvent(actor, ip) {
         'Tetapkan tepat 2 peserta aktif sebagai penerima Mobil 2023 sebelum memulai.',
         409,
         'INVALID_PREWINNER_COUNT'
+      );
+    }
+
+    const missingNameCount = activeParticipants.filter(
+      (participant) => !participant.name.trim()
+    ).length;
+    if (missingNameCount > 0) {
+      throw new DomainError(
+        `Lengkapi Nama untuk ${missingNameCount} peserta aktif sebelum memulai.`,
+        409,
+        'MISSING_PARTICIPANT_NAME'
       );
     }
 
@@ -326,7 +357,7 @@ export async function startEvent(actor, ip) {
       actor,
       'event_start',
       `Memulai acara: ${REQUIRED_ACTIVE_COUNT} peserta aktif; Mobil 2023 untuk ` +
-        `${prewinnerRows.map((row) => row.name).join(' dan ')}.`,
+        `${prewinnerRows.map(participantLabel).join(' dan ')}.`,
       ip
     );
     return { runId: nextRunNo };
@@ -375,7 +406,7 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
     if (drawnBefore !== requestExpectedDrawn) throw staleStateError();
 
     const [assignmentRows] = await connection.execute(
-      `SELECT a.id, a.turn_no, a.participant_id, a.prize_id, p.name, pr.label, pr.\`year\` AS prize_year
+      `SELECT a.id, a.turn_no, a.participant_id, a.prize_id, p.name, p.unit, pr.label, pr.\`year\` AS prize_year
        FROM assignments a
        JOIN participants p ON p.id = a.participant_id
        JOIN prizes pr ON pr.id = a.prize_id
@@ -425,12 +456,14 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
       connection,
       actor,
       'spin',
-      `Undian ke-${assignment.turn_no}: "${assignment.name}" mendapat ${assignment.label}.`,
+      `Undian ke-${assignment.turn_no}: ` +
+        `${participantLabel({ unit: assignment.unit, name: assignment.name })} mendapat ${assignment.label}.`,
       ip
     );
     return {
       winner: {
         name: assignment.name,
+        unit: assignment.unit,
         year: Number(assignment.prize_year),
         label: assignment.label
       },
@@ -448,7 +481,7 @@ export async function undoLastDraw(actor, ip) {
       throw new DomainError('Belum ada undian yang bisa dibatalkan.', 409, 'NO_DRAWS');
     }
     const [rows] = await connection.execute(
-      `SELECT d.id, d.turn_no, d.prize_year, p.name, pr.label
+      `SELECT d.id, d.turn_no, d.prize_year, p.unit, p.name, pr.label
        FROM draws d
        JOIN participants p ON p.id = d.participant_id
        JOIN prizes pr ON pr.id = d.prize_id
@@ -469,12 +502,14 @@ export async function undoLastDraw(actor, ip) {
       connection,
       actor,
       'event_undo',
-      `Membatalkan undian ke-${last.turn_no}: "${last.name}" (${last.label}).`,
+      `Membatalkan undian ke-${last.turn_no}: ` +
+        `${participantLabel({ unit: last.unit, name: last.name })} (${last.label}).`,
       ip
     );
     return {
       removed: {
         name: last.name,
+        unit: last.unit,
         year: Number(last.prize_year),
         label: last.label,
         turnNo: Number(last.turn_no)
@@ -520,7 +555,7 @@ export async function getSummary() {
   }
   if (eventRows[0].status !== 'finished') return null;
   const rows = await query(
-    `SELECT d.turn_no, p.name, pr.label, pr.\`year\` AS prize_year
+    `SELECT d.turn_no, p.name, p.unit, pr.label, pr.\`year\` AS prize_year
      FROM draws d
      JOIN participants p ON p.id = d.participant_id
      JOIN prizes pr ON pr.id = d.prize_id
@@ -530,6 +565,7 @@ export async function getSummary() {
     winners: rows.map((row) => ({
       turnNo: Number(row.turn_no),
       name: row.name,
+      unit: row.unit,
       year: Number(row.prize_year),
       label: row.label
     }))
@@ -538,7 +574,7 @@ export async function getSummary() {
 
 export async function listResults() {
   const rows = await query(
-    `SELECT d.turn_no, p.name, pr.label, pr.\`year\` AS prize_year, d.drawn_at
+    `SELECT d.turn_no, p.name, p.unit, pr.label, pr.\`year\` AS prize_year, d.drawn_at
      FROM draws d
      JOIN participants p ON p.id = d.participant_id
      JOIN prizes pr ON pr.id = d.prize_id
@@ -547,6 +583,7 @@ export async function listResults() {
   return rows.map((row) => ({
     turnNo: Number(row.turn_no),
     name: row.name,
+    unit: row.unit,
     year: Number(row.prize_year),
     label: row.label,
     drawnAt: row.drawn_at
@@ -586,7 +623,7 @@ async function readPrizesSummary() {
 
 async function readMonitorRows() {
   const rows = await query(
-    `SELECT a.turn_no, p.name, pr.\`year\` AS prize_year, pr.label, d.drawn_at
+    `SELECT a.turn_no, p.name, p.unit, pr.\`year\` AS prize_year, pr.label, d.drawn_at
      FROM assignments a
      JOIN participants p ON p.id = a.participant_id
      JOIN prizes pr ON pr.id = a.prize_id
@@ -598,6 +635,7 @@ async function readMonitorRows() {
     return {
       turnNo: Number(row.turn_no),
       name: row.name,
+      unit: row.unit,
       prewinner: Number(row.prize_year) === 2023,
       drawn,
       label: drawn ? row.label : null,
@@ -608,9 +646,10 @@ async function readMonitorRows() {
 }
 
 async function readParticipants() {
-  const rows = await query('SELECT id, name, active FROM participants ORDER BY name');
+  const rows = await query('SELECT id, unit, name, active FROM participants ORDER BY unit');
   return rows.map((row) => ({
     id: row.id,
+    unit: row.unit,
     name: row.name,
     active: Boolean(Number(row.active))
   }));
@@ -618,13 +657,14 @@ async function readParticipants() {
 
 async function readPrewinners() {
   const rows = await query(
-    `SELECT p.id, p.name, p.active
+    `SELECT p.id, p.unit, p.name, p.active
      FROM prewinners w
      JOIN participants p ON p.id = w.participant_id
-     ORDER BY p.name`
+     ORDER BY p.unit`
   );
   return rows.map((row) => ({
     id: row.id,
+    unit: row.unit,
     name: row.name,
     active: Boolean(Number(row.active))
   }));
@@ -657,22 +697,27 @@ export async function getAdminPageData() {
   ]);
 
   const activeCount = participants.filter((participant) => participant.active).length;
+  const missingNameCount = participants.filter(
+    (participant) => participant.active && !participant.name.trim()
+  ).length;
   const monitor = event.status === 'draft' ? [] : await readMonitorRows();
   let order;
   if (event.status === 'draft') {
     const prewinnerIds = new Set(prewinners.map((prewinner) => prewinner.id));
     const activeParticipants = await query(
-      'SELECT id, name FROM participants WHERE active = 1 ORDER BY name'
+      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY name, unit'
     );
     order = activeParticipants.map((participant, index) => ({
       turnNo: index + 1,
       name: participant.name,
+      unit: participant.unit,
       prewinner: prewinnerIds.has(participant.id)
     }));
   } else {
     order = monitor.map((row) => ({
       turnNo: row.turnNo,
       name: row.name,
+      unit: row.unit,
       prewinner: row.prewinner
     }));
   }
@@ -698,9 +743,11 @@ export async function getAdminPageData() {
       event.status === 'draft' &&
       activeCount === REQUIRED_ACTIVE_COUNT &&
       prewinnerReady &&
+      missingNameCount === 0 &&
       stockReady,
     prewinners,
     prewinnerReady,
+    missingNameCount,
     prizeStockReady: stockReady,
     participants,
     order,

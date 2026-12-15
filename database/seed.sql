@@ -1,7 +1,7 @@
-INSERT INTO participants (name)
-SELECT seed.name
+INSERT INTO participants (unit)
+SELECT seed.unit
 FROM (
-  SELECT 'Fakultas Hukum' AS name
+  SELECT 'Fakultas Hukum' AS unit
   UNION ALL SELECT 'Fakultas Kedokteran'
   UNION ALL SELECT 'Fakultas Psikologi'
   UNION ALL SELECT 'Fakultas Kedokteran Gigi'

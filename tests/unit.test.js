@@ -54,14 +54,15 @@ test('resultsToCsv menghasilkan header, BOM, dan baris yang aman', () => {
   const csv = resultsToCsv([
     {
       turnNo: 1,
-      name: 'Fakultas "Uji", Satu',
+      unit: 'Fakultas "Uji", Satu',
+      name: 'Peserta "A", B',
       label: 'Mobil 2023',
       year: 2023,
       drawnAt: '2026-12-15 16:00:00'
     }
   ]);
-  assert.ok(csv.startsWith('\uFEFFNo,Nama Peserta,Hadiah,Tahun,Waktu\r\n'));
-  assert.match(csv, /1,"Fakultas ""Uji"", Satu",Mobil 2023,2023,2026-12-15 16:00:00/);
+  assert.ok(csv.startsWith('\uFEFFNo,Unit Kerja,Nama,Hadiah,Tahun,Waktu\r\n'));
+  assert.match(csv, /1,"Fakultas ""Uji"", Satu","Peserta ""A"", B",Mobil 2023,2023,2026-12-15 16:00:00/);
   assert.ok(csv.endsWith('\r\n'));
 });
 

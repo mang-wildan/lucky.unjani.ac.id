@@ -169,12 +169,18 @@ body.front-page.dialog-open {
   text-align: center;
 }
 
-.brand-emblem {
-  width: clamp(30px, 2.8vw, 42px);
+.brand-logo {
+  display: block;
+  width: clamp(56px, 4.6vw, 72px);
   height: auto;
-  margin-bottom: 6px;
-  color: var(--gold);
-  filter: drop-shadow(0 0 16px rgba(245, 197, 24, 0.25));
+  aspect-ratio: 1 / 1;
+  margin-bottom: 8px;
+  border-radius: clamp(12px, 1.1vw, 18px);
+  background: #fff;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.55);
+  object-fit: contain;
 }
 
 .brand h1 {
@@ -605,6 +611,15 @@ body.front-page.dialog-open {
   text-wrap: balance;
 }
 
+.winner-unit {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: clamp(0.68rem, 0.86vw, 0.8rem);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .winner-prize {
   display: inline-flex;
   align-items: center;
@@ -701,12 +716,23 @@ body.front-page.dialog-open {
 
 .result-name {
   max-width: 17em;
-  margin: 0 auto 18px;
+  margin: 0 auto 4px;
   color: var(--text);
   font-size: clamp(1.55rem, 3.3vw, 2.45rem);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.16;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.result-unit {
+  max-width: 24em;
+  margin: 0 auto 20px;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -881,8 +907,8 @@ body.front-page.dialog-open {
     padding-top: 26px;
   }
 
-  .brand-emblem {
-    width: 32px;
+  .brand-logo {
+    width: 56px;
     margin-bottom: 8px;
   }
 
@@ -972,6 +998,10 @@ body.front-page.dialog-open {
   .result-name {
     font-size: clamp(1.35rem, 6.2vw, 1.9rem);
   }
+
+  .result-unit {
+    font-size: clamp(0.9rem, 4.8vw, 1.05rem);
+  }
 }
 
 /* ---------- Admin: login dan kerangka halaman ---------- */
@@ -1007,9 +1037,10 @@ body.front-page.dialog-open {
   text-align: center;
 }
 
-.login-brand .brand-emblem {
-  width: clamp(34px, 3.2vw, 42px);
-  margin: 0 0 8px;
+.login-brand .brand-logo {
+  width: clamp(64px, 6vw, 80px);
+  margin: 0 0 10px;
+  border-radius: 20px;
 }
 
 .login-brand-title {
@@ -1218,11 +1249,13 @@ body.front-page.dialog-open {
   min-width: 0;
 }
 
-.admin-brand .brand-emblem {
+.admin-brand .brand-logo {
   flex: none;
-  width: 34px;
+  width: 44px;
+  height: 44px;
   margin: 0;
-  filter: none;
+  border-radius: 11px;
+  box-shadow: none;
 }
 
 .admin-brand .eyebrow {
@@ -1691,11 +1724,11 @@ body.front-page.dialog-open {
 }
 
 .data-table--participants {
-  min-width: 780px;
+  min-width: 980px;
 }
 
 .data-table--monitor {
-  min-width: 720px;
+  min-width: 960px;
 }
 
 .data-table--audit {
@@ -1868,14 +1901,33 @@ body.front-page.dialog-open {
   line-height: 1;
 }
 
-.order-name {
+.order-info {
+  display: flex;
   flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.order-name {
   min-width: 0;
   color: var(--text);
   font-size: 0.9rem;
   font-weight: 500;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+.order-unit {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.order-name--empty {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .order-row .badge {

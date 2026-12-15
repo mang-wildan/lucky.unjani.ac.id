@@ -15,7 +15,7 @@ const { resetTestDb, closeTestDb } = await import('./helpers.js');
 const { createApp } = await import('../src/app.js');
 const {
   addParticipant,
-  renameParticipant,
+  updateParticipant,
   setParticipantActive,
   removeParticipant,
   setPrewinners,
@@ -29,7 +29,7 @@ const {
   getAdminPageData,
   getMonitorData
 } = await import('../src/draw.js');
-const { cleanName, DomainError } = await import('../src/validate.js');
+const { cleanName, cleanUnit, DomainError } = await import('../src/validate.js');
 const { query, execute, closePool, nowWib } = await import('../src/db.js');
 const { hashPassword } = await import('../src/auth.js');
 
@@ -42,12 +42,32 @@ after(async () => {
   await closeTestDb();
 });
 
-async function participantByName(name) {
-  const rows = await query('SELECT id, name, active FROM participants WHERE name = ?', [name]);
+async function participantByUnit(unit) {
+  const rows = await query('SELECT id, unit, name, active FROM participants WHERE unit = ?', [unit]);
   return rows[0];
 }
 
-const NINE_ACTIVE = [
+const FIXTURE_NAMES = {
+  'Fakultas Hukum': 'Andi Saputra',
+  'Fakultas Kedokteran': 'Budi Santoso',
+  'Fakultas Psikologi': 'Citra Lestari',
+  'Fakultas Kedokteran Gigi': 'Dewi Anggraini',
+  'Fakultas Ilmu Sosial dan Ilmu Politik': 'Eko Prasetyo',
+  'Fakultas Ilmu dan Teknologi Kesehatan': 'Fitri Handayani',
+  'Fakultas Sains dan Informatika': 'Gilang Ramadhan',
+  'Fakultas Farmasi': 'Hana Pertiwi',
+  'Fakultas Teknik': 'Indra Wijaya',
+  'Fakultas Teknologi Manufaktur': 'Joko Susilo',
+  'Fakultas Ekonomi dan Bisnis': 'Kartika Sari'
+};
+
+async function applyFixtureNames() {
+  for (const [unit, name] of Object.entries(FIXTURE_NAMES)) {
+    await query('UPDATE participants SET name = ? WHERE unit = ?', [name, unit]);
+  }
+}
+
+const ACTIVE_UNITS = [
   'Fakultas Ekonomi dan Bisnis',
   'Fakultas Farmasi',
   'Fakultas Ilmu dan Teknologi Kesehatan',
@@ -60,13 +80,14 @@ const NINE_ACTIVE = [
 ];
 
 async function configureNine() {
-  for (const name of ['Fakultas Hukum', 'Fakultas Psikologi']) {
-    const participant = await participantByName(name);
+  for (const unit of ['Fakultas Hukum', 'Fakultas Psikologi']) {
+    const participant = await participantByUnit(unit);
     await setParticipantActive(participant.id, false, 'admin', '127.0.0.1');
   }
+  await applyFixtureNames();
   const prewinnerIds = [];
-  for (const name of ['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']) {
-    prewinnerIds.push((await participantByName(name)).id);
+  for (const unit of ['Fakultas Kedokteran', 'Fakultas Ekonomi dan Bisnis']) {
+    prewinnerIds.push((await participantByUnit(unit)).id);
   }
   await setPrewinners(prewinnerIds, 'admin', '127.0.0.1');
   return prewinnerIds;
@@ -77,9 +98,24 @@ async function startConfiguredEvent() {
   return startEvent('admin', '127.0.0.1');
 }
 
-const PREWINNER_NAMES = new Set(['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
-const EXPECTED_YEARS = NINE_ACTIVE.map((name) => (PREWINNER_NAMES.has(name) ? 2023 : 2026));
-const ALL_FACULTIES = [
+const EXPECTED_WINNERS = [
+  { name: 'Budi Santoso', unit: 'Fakultas Kedokteran' },
+  { name: 'Dewi Anggraini', unit: 'Fakultas Kedokteran Gigi' },
+  { name: 'Eko Prasetyo', unit: 'Fakultas Ilmu Sosial dan Ilmu Politik' },
+  { name: 'Fitri Handayani', unit: 'Fakultas Ilmu dan Teknologi Kesehatan' },
+  { name: 'Gilang Ramadhan', unit: 'Fakultas Sains dan Informatika' },
+  { name: 'Hana Pertiwi', unit: 'Fakultas Farmasi' },
+  { name: 'Indra Wijaya', unit: 'Fakultas Teknik' },
+  { name: 'Joko Susilo', unit: 'Fakultas Teknologi Manufaktur' },
+  { name: 'Kartika Sari', unit: 'Fakultas Ekonomi dan Bisnis' }
+];
+const EXPECTED_NAMES = EXPECTED_WINNERS.map((winner) => winner.name);
+const EXPECTED_UNITS = EXPECTED_WINNERS.map((winner) => winner.unit);
+const PREWINNER_UNITS = new Set(['Fakultas Kedokteran', 'Fakultas Ekonomi dan Bisnis']);
+const EXPECTED_YEARS = EXPECTED_WINNERS.map((winner) =>
+  PREWINNER_UNITS.has(winner.unit) ? 2023 : 2026
+);
+const ALL_UNITS = [
   'Fakultas Hukum',
   'Fakultas Kedokteran',
   'Fakultas Psikologi',
@@ -171,25 +207,31 @@ async function withServer(fn) {
   }
 }
 
-test('cleanName merapikan spasi dan menolak input tidak valid', () => {
-  assert.equal(cleanName('  Fakultas   Hukum  '), 'Fakultas Hukum');
-  assert.throws(() => cleanName(''), (error) => error instanceof DomainError && error.code === 'INVALID_NAME');
-  assert.throws(() => cleanName('Fakultas\nHukum'), (error) => error instanceof DomainError);
+test('cleanUnit dan cleanName merapikan spasi serta memvalidasi input', () => {
+  assert.equal(cleanUnit('  Fakultas   Hukum  '), 'Fakultas Hukum');
+  assert.throws(() => cleanUnit(''), (error) => error instanceof DomainError && error.code === 'INVALID_UNIT');
+  assert.throws(() => cleanUnit('Fakultas\nHukum'), (error) => error instanceof DomainError);
+  assert.throws(() => cleanUnit('x'.repeat(101)), (error) => error instanceof DomainError);
+  assert.equal(cleanName('  Budi   Santoso  '), 'Budi Santoso');
+  assert.equal(cleanName(''), '');
+  assert.equal(cleanName(undefined), '');
+  assert.throws(() => cleanName('Budi\nSantoso'), (error) => error instanceof DomainError);
   assert.throws(() => cleanName('x'.repeat(101)), (error) => error instanceof DomainError);
 });
 
-test('addParticipant merapikan nama, menolak duplikat case-insensitive, dan mencatat audit', async () => {
+test('addParticipant menyimpan Unit Kerja dan Nama, menolak unit duplikat, dan mencatat audit', async () => {
   const beforeCount = Number((await query('SELECT COUNT(*) AS n FROM participants'))[0].n);
 
-  const newId = await addParticipant('  Fakultas   Baru  ', 'admin', '127.0.0.1');
+  const newId = await addParticipant('  Fakultas   Baru  ', '  Peserta   Baru  ', 'admin', '127.0.0.1');
   assert.ok(Number.isInteger(newId));
-  const added = await participantByName('Fakultas Baru');
-  assert.equal(added.name, 'Fakultas Baru');
+  const added = await participantByUnit('Fakultas Baru');
+  assert.equal(added.unit, 'Fakultas Baru');
+  assert.equal(added.name, 'Peserta Baru');
   assert.equal(Number(added.active), 1);
 
   await assert.rejects(
-    addParticipant('fakultas baru', 'admin', '127.0.0.1'),
-    (error) => error instanceof DomainError && error.code === 'DUPLICATE_NAME'
+    addParticipant('fakultas baru', 'Peserta Lain', 'admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'DUPLICATE_UNIT'
   );
 
   const afterCount = Number((await query('SELECT COUNT(*) AS n FROM participants'))[0].n);
@@ -201,22 +243,24 @@ test('addParticipant merapikan nama, menolak duplikat case-insensitive, dan menc
   assert.equal(logs[0].ip, '127.0.0.1');
 });
 
-test('renameParticipant memperbarui nama dan menolak nama duplikat atau peserta tidak dikenal', async () => {
-  const teknik = await participantByName('Fakultas Teknik');
-  await renameParticipant(teknik.id, 'Fakultas Teknik Uji', 'admin', '127.0.0.1');
-  assert.equal((await participantByName('Fakultas Teknik Uji')).id, teknik.id);
+test('updateParticipant memperbarui Unit Kerja dan Nama serta menolak unit duplikat', async () => {
+  const teknik = await participantByUnit('Fakultas Teknik');
+  await updateParticipant(teknik.id, 'Fakultas Teknik Uji', 'Nama Uji', 'admin', '127.0.0.1');
+  const updated = await participantByUnit('Fakultas Teknik Uji');
+  assert.equal(updated.id, teknik.id);
+  assert.equal(updated.name, 'Nama Uji');
 
   await assert.rejects(
-    renameParticipant(teknik.id, 'Fakultas Hukum', 'admin', '127.0.0.1'),
-    (error) => error instanceof DomainError && error.code === 'DUPLICATE_NAME'
+    updateParticipant(teknik.id, 'Fakultas Hukum', 'Nama Lain', 'admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'DUPLICATE_UNIT'
   );
   await assert.rejects(
-    renameParticipant(999999, 'Nama Baru', 'admin', '127.0.0.1'),
+    updateParticipant(999999, 'Fakultas Baru', 'Nama Baru', 'admin', '127.0.0.1'),
     (error) => error instanceof DomainError && error.code === 'PARTICIPANT_NOT_FOUND'
   );
   await assert.rejects(
-    renameParticipant(teknik.id, '   ', 'admin', '127.0.0.1'),
-    (error) => error instanceof DomainError && error.code === 'INVALID_NAME'
+    updateParticipant(teknik.id, '   ', 'Nama Uji', 'admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'INVALID_UNIT'
   );
 
   const logs = await query("SELECT actor FROM audit_logs WHERE action = 'participant_update'");
@@ -225,15 +269,15 @@ test('renameParticipant memperbarui nama dan menolak nama duplikat atau peserta 
 });
 
 test('setParticipantActive dan removeParticipant mengubah data serta mencatat audit', async () => {
-  const hukum = await participantByName('Fakultas Hukum');
+  const hukum = await participantByUnit('Fakultas Hukum');
 
   await setParticipantActive(hukum.id, false, 'admin', '127.0.0.1');
-  assert.equal(Number((await participantByName('Fakultas Hukum')).active), 0);
+  assert.equal(Number((await participantByUnit('Fakultas Hukum')).active), 0);
   await setParticipantActive(hukum.id, true, 'admin', '127.0.0.1');
-  assert.equal(Number((await participantByName('Fakultas Hukum')).active), 1);
+  assert.equal(Number((await participantByUnit('Fakultas Hukum')).active), 1);
 
   await removeParticipant(hukum.id, 'admin', '127.0.0.1');
-  assert.equal(await participantByName('Fakultas Hukum'), undefined);
+  assert.equal(await participantByUnit('Fakultas Hukum'), undefined);
 
   const logs = await query(
     "SELECT action FROM audit_logs WHERE action IN ('participant_deactivate', 'participant_activate', 'participant_delete') ORDER BY id"
@@ -246,9 +290,9 @@ test('setParticipantActive dan removeParticipant mengubah data serta mencatat au
 });
 
 test('setPrewinners hanya menerima dua peserta aktif yang berbeda dan bisa dikosongkan', async () => {
-  const hukum = await participantByName('Fakultas Hukum');
-  const teknik = await participantByName('Fakultas Teknik');
-  const psikologi = await participantByName('Fakultas Psikologi');
+  const hukum = await participantByUnit('Fakultas Hukum');
+  const teknik = await participantByUnit('Fakultas Teknik');
+  const psikologi = await participantByUnit('Fakultas Psikologi');
 
   await assert.rejects(
     setPrewinners([hukum.id], 'admin', '127.0.0.1'),
@@ -287,8 +331,8 @@ test('setPrewinners hanya menerima dua peserta aktif yang berbeda dan bisa dikos
 });
 
 test('menghapus prewinner menghapus pilihan rahasianya lewat cascade', async () => {
-  const hukum = await participantByName('Fakultas Hukum');
-  const teknik = await participantByName('Fakultas Teknik');
+  const hukum = await participantByUnit('Fakultas Hukum');
+  const teknik = await participantByUnit('Fakultas Teknik');
   await setPrewinners([hukum.id, teknik.id], 'admin', '127.0.0.1');
 
   await removeParticipant(teknik.id, 'admin', '127.0.0.1');
@@ -303,7 +347,7 @@ test('startEvent menolak peserta aktif yang bukan 9 atau prewinner yang belum 2 
   );
 
   for (const name of ['Fakultas Hukum', 'Fakultas Psikologi']) {
-    const participant = await participantByName(name);
+    const participant = await participantByUnit(name);
     await setParticipantActive(participant.id, false, 'admin', '127.0.0.1');
   }
   await assert.rejects(
@@ -330,13 +374,14 @@ test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', a
   assert.equal(event.finished_at, null);
 
   const assignments = await query(`
-    SELECT a.turn_no, a.participant_id, p.name, pr.\`year\` AS prize_year, pr.label, a.prize_id
+    SELECT a.turn_no, a.participant_id, p.name, p.unit, pr.\`year\` AS prize_year, pr.label, a.prize_id
     FROM assignments a
     JOIN participants p ON p.id = a.participant_id
     JOIN prizes pr ON pr.id = a.prize_id
     ORDER BY a.turn_no
   `);
-  assert.deepEqual(assignments.map((row) => row.name), NINE_ACTIVE);
+  assert.deepEqual(assignments.map((row) => row.name), EXPECTED_NAMES);
+  assert.deepEqual(assignments.map((row) => row.unit), EXPECTED_UNITS);
   for (const row of assignments) {
     assert.equal(Number(row.prize_year), prewinnerIds.includes(row.participant_id) ? 2023 : 2026);
   }
@@ -352,16 +397,16 @@ test('setelah start semua perubahan konfigurasi ditolak dan start kedua ditolak'
   await configureNine();
   await startEvent('admin', '127.0.0.1');
 
-  const hukum = await participantByName('Fakultas Hukum');
-  const ekonomi = await participantByName('Fakultas Ekonomi dan Bisnis');
-  const teknik = await participantByName('Fakultas Teknik');
+  const hukum = await participantByUnit('Fakultas Hukum');
+  const ekonomi = await participantByUnit('Fakultas Ekonomi dan Bisnis');
+  const teknik = await participantByUnit('Fakultas Teknik');
 
   await assert.rejects(
-    addParticipant('Fakultas Tambahan', 'admin', '127.0.0.1'),
+    addParticipant('Fakultas Tambahan', 'Nama Tambahan', 'admin', '127.0.0.1'),
     (error) => error instanceof DomainError && error.code === 'CONFIG_LOCKED'
   );
   await assert.rejects(
-    renameParticipant(ekonomi.id, 'Nama Baru', 'admin', '127.0.0.1'),
+    updateParticipant(ekonomi.id, 'Fakultas Ekonomi dan Bisnis', 'Nama Baru', 'admin', '127.0.0.1'),
     (error) => error.code === 'CONFIG_LOCKED'
   );
   await assert.rejects(
@@ -387,8 +432,8 @@ test('setelah start semua perubahan konfigurasi ditolak dan start kedua ditolak'
 
 test('startEvent menolak prewinner nonaktif meski jumlah peserta aktif tetap 9', async () => {
   await configureNine();
-  const hukum = await participantByName('Fakultas Hukum');
-  const teknik = await participantByName('Fakultas Teknik');
+  const hukum = await participantByUnit('Fakultas Hukum');
+  const teknik = await participantByUnit('Fakultas Teknik');
   await query('DELETE FROM prewinners');
   await query(
     'INSERT INTO prewinners (participant_id, prize_year) VALUES (?, 2023), (?, 2023)',
@@ -398,6 +443,23 @@ test('startEvent menolak prewinner nonaktif meski jumlah peserta aktif tetap 9',
   await assert.rejects(
     startEvent('admin', '127.0.0.1'),
     (error) => error instanceof DomainError && error.code === 'INVALID_PREWINNER_COUNT'
+  );
+  assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'draft');
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM assignments'))[0].n), 0);
+});
+
+test('startEvent menolak peserta aktif yang belum memiliki Nama', async () => {
+  for (const unit of ['Fakultas Hukum', 'Fakultas Psikologi']) {
+    const participant = await participantByUnit(unit);
+    await setParticipantActive(participant.id, false, 'admin', '127.0.0.1');
+  }
+  const kedokteran = await participantByUnit('Fakultas Kedokteran');
+  const ekonomi = await participantByUnit('Fakultas Ekonomi dan Bisnis');
+  await setPrewinners([kedokteran.id, ekonomi.id], 'admin', '127.0.0.1');
+
+  await assert.rejects(
+    startEvent('admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'MISSING_PARTICIPANT_NAME'
   );
   assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'draft');
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM assignments'))[0].n), 0);
@@ -413,7 +475,8 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
       actor: 'front',
       ip: '127.0.0.1'
     });
-    assert.equal(result.winner.name, NINE_ACTIVE[i]);
+    assert.equal(result.winner.name, EXPECTED_NAMES[i]);
+    assert.equal(result.winner.unit, EXPECTED_UNITS[i]);
     assert.equal(result.winner.year, EXPECTED_YEARS[i]);
     assert.equal(result.winner.label, `Mobil ${EXPECTED_YEARS[i]}`);
     assert.equal(result.drawn, i + 1);
@@ -429,13 +492,15 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
 
   const summary = await getSummary();
   assert.equal(summary.winners.length, 9);
-  assert.deepEqual(summary.winners.map((winner) => winner.name), NINE_ACTIVE);
+  assert.deepEqual(summary.winners.map((winner) => winner.name), EXPECTED_NAMES);
+  assert.deepEqual(summary.winners.map((winner) => winner.unit), EXPECTED_UNITS);
   assert.deepEqual(summary.winners.map((winner) => winner.year), EXPECTED_YEARS);
   assert.deepEqual(summary.winners.map((winner) => winner.turnNo), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
   const results = await listResults();
   assert.equal(results.length, 9);
-  assert.equal(results[0].name, NINE_ACTIVE[0]);
+  assert.equal(results[0].name, EXPECTED_NAMES[0]);
+  assert.equal(results[0].unit, EXPECTED_UNITS[0]);
   assert.match(results[0].drawnAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'spin'"))[0].n), 9);
 });
@@ -460,7 +525,8 @@ test('spin menolak state basi dan dua spin bersamaan hanya menghasilkan satu dra
   assert.ok(rejected[0].reason instanceof DomainError);
   assert.equal(rejected[0].reason.status, 409);
   assert.equal(rejected[0].reason.code, 'STALE_STATE');
-  assert.equal(fulfilled[0].value.winner.name, NINE_ACTIVE[0]);
+  assert.equal(fulfilled[0].value.winner.name, EXPECTED_NAMES[0]);
+  assert.equal(fulfilled[0].value.winner.unit, EXPECTED_UNITS[0]);
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 1);
 
   await assert.rejects(
@@ -498,7 +564,8 @@ test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat d
   }
 
   const undone = await undoLastDraw('admin', '127.0.0.1');
-  assert.equal(undone.removed.name, NINE_ACTIVE[8]);
+  assert.equal(undone.removed.name, EXPECTED_NAMES[8]);
+  assert.equal(undone.removed.unit, EXPECTED_UNITS[8]);
   assert.equal(undone.removed.turnNo, 9);
   const event = (await query('SELECT status, finished_at FROM events WHERE id = 1'))[0];
   assert.equal(event.status, 'running');
@@ -508,7 +575,8 @@ test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat d
   assert.equal(await getSummary(), null);
 
   const replay = await spin({ runId: 1, expectedDrawn: 8, actor: 'front', ip: '127.0.0.1' });
-  assert.equal(replay.winner.name, NINE_ACTIVE[8]);
+  assert.equal(replay.winner.name, EXPECTED_NAMES[8]);
+  assert.equal(replay.winner.unit, EXPECTED_UNITS[8]);
   assert.equal(replay.finished, true);
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_undo'"))[0].n), 1);
 });
@@ -557,7 +625,9 @@ test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah
     const state = await stateResponse.json();
     assert.deepEqual(state, { status: 'running', drawn: 0, total: 9, runId: 1 });
     const stateText = JSON.stringify(state);
-    for (const name of NINE_ACTIVE) assert.equal(stateText.includes(name), false);
+    for (const value of [...EXPECTED_NAMES, ...EXPECTED_UNITS]) {
+      assert.equal(stateText.includes(value), false);
+    }
     assert.equal(/2023|2026/.test(stateText), false);
 
     const summaryResponse = await fetch(`${baseUrl}/api/summary`);
@@ -565,8 +635,8 @@ test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah
     assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
     const summaryBody = await summaryResponse.json();
     assert.equal(summaryBody.code, 'NOT_FINISHED');
-    for (const name of NINE_ACTIVE) {
-      assert.equal(JSON.stringify(summaryBody).includes(name), false);
+    for (const value of [...EXPECTED_NAMES, ...EXPECTED_UNITS]) {
+      assert.equal(JSON.stringify(summaryBody).includes(value), false);
     }
   });
 });
@@ -606,11 +676,13 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     assert.equal(spinResponse.status, 200);
     assert.equal(spinResponse.headers.get('cache-control'), 'no-store');
     const spinBody = await spinResponse.json();
-    assert.equal(spinBody.winner.name, NINE_ACTIVE[0]);
+    assert.equal(spinBody.winner.name, EXPECTED_NAMES[0]);
+    assert.equal(spinBody.winner.unit, EXPECTED_UNITS[0]);
     assert.equal(spinBody.winner.year, EXPECTED_YEARS[0]);
     assert.equal(spinBody.drawn, 1);
     assert.equal(spinBody.finished, false);
-    assert.equal(JSON.stringify(spinBody).includes(NINE_ACTIVE[1]), false);
+    assert.equal(JSON.stringify(spinBody).includes(EXPECTED_NAMES[1]), false);
+    assert.equal(JSON.stringify(spinBody).includes(EXPECTED_UNITS[1]), false);
 
     const staleResponse = await fetch(`${baseUrl}/api/spin`, {
       method: 'POST',
@@ -630,7 +702,8 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
     const summary = await summaryResponse.json();
     assert.equal(summary.winners.length, 9);
-    assert.deepEqual(summary.winners.map((winner) => winner.name), NINE_ACTIVE);
+    assert.deepEqual(summary.winners.map((winner) => winner.name), EXPECTED_NAMES);
+    assert.deepEqual(summary.winners.map((winner) => winner.unit), EXPECTED_UNITS);
 
     const missingResponse = await fetch(`${baseUrl}/api/tidak-ada`);
     assert.equal(missingResponse.status, 404);
@@ -649,7 +722,8 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
   ]);
   const allSources = [html, css, ...jsFiles];
 
-  for (const name of ALL_FACULTIES) {
+  const sensitiveValues = [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)];
+  for (const name of sensitiveValues) {
     for (const source of allSources) {
       assert.equal(source.includes(name), false, `Nama "${name}" bocor di aset front.`);
     }
@@ -669,9 +743,18 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
     assert.ok(page.headers.get('content-security-policy'));
     const html = await page.text();
     assert.match(html, /Undian Fakultas/);
-    for (const name of ALL_FACULTIES) assert.equal(html.includes(name), false);
+    for (const value of [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)]) {
+      assert.equal(html.includes(value), false);
+    }
 
-    for (const assetPath of ['/style.css', '/js/front.js', '/js/wheel.js', '/js/confetti.js', '/favicon.svg']) {
+    for (const assetPath of [
+      '/style.css',
+      '/js/front.js',
+      '/js/wheel.js',
+      '/js/confetti.js',
+      '/img/logo-unjani.png',
+      '/img/favicon.png'
+    ]) {
       const asset = await fetch(`${baseUrl}${assetPath}`);
       assert.equal(asset.status, 200, assetPath);
     }
@@ -801,6 +884,7 @@ test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async (
   assert.equal(initial.requiredActive, 9);
   assert.equal(initial.canStart, false);
   assert.equal(initial.prewinnerReady, false);
+  assert.equal(initial.missingNameCount, 11);
   assert.deepEqual(initial.monitor, []);
   assert.equal(initial.prizesByYear.reduce((sum, prize) => sum + prize.total, 0), 9);
 
@@ -810,10 +894,12 @@ test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async (
   assert.equal(configured.prewinners.length, 2);
   assert.equal(configured.prewinnerReady, true);
   assert.equal(configured.canStart, true);
-  assert.deepEqual(configured.order.map((row) => row.name), NINE_ACTIVE);
+  assert.equal(configured.missingNameCount, 0);
+  assert.deepEqual(configured.order.map((row) => row.name), EXPECTED_NAMES);
+  assert.deepEqual(configured.order.map((row) => row.unit), EXPECTED_UNITS);
   assert.deepEqual(configured.order.map((row) => row.turnNo), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const prewinnerNames = configured.order.filter((row) => row.prewinner).map((row) => row.name).sort();
-  assert.deepEqual(prewinnerNames, ['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
+  assert.deepEqual(prewinnerNames, ['Budi Santoso', 'Kartika Sari']);
 });
 
 test('data admin dan monitor mengikuti hasil undian yang tersimpan', async () => {
@@ -828,7 +914,8 @@ test('data admin dan monitor mengikuti hasil undian yang tersimpan', async () =>
   assert.equal(data.drawn, 1);
   assert.equal(data.remainingTotal, 8);
   assert.equal(data.monitor[0].drawn, true);
-  assert.equal(data.monitor[0].name, NINE_ACTIVE[0]);
+  assert.equal(data.monitor[0].name, EXPECTED_NAMES[0]);
+  assert.equal(data.monitor[0].unit, EXPECTED_UNITS[0]);
   assert.equal(data.monitor[0].label, 'Mobil 2023');
   assert.equal(data.monitor[0].prewinner, true);
   assert.match(data.monitor[0].drawnAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
@@ -859,7 +946,10 @@ test('form admin menambah peserta dengan CSRF dan monitor.json terlindungi', asy
         'Content-Type': 'application/x-www-form-urlencoded',
         Cookie: session.cookie
       },
-      body: new URLSearchParams({ name: 'Fakultas Tanpa Token' })
+      body: new URLSearchParams({
+        unit: 'Fakultas Tanpa Token',
+        name: 'Nama Tanpa Token'
+      })
     });
     assert.equal(withoutCsrf.status, 403);
 
@@ -871,14 +961,19 @@ test('form admin menambah peserta dengan CSRF dan monitor.json terlindungi', asy
         Cookie: session.cookie
       },
       body: new URLSearchParams({
-        name: 'Fakultas Tambahan',
+        unit: 'Fakultas Tambahan',
+        name: 'Nama Tambahan',
         _csrf: session.csrf
       })
     });
     assert.equal(added.status, 303);
     assert.equal(added.headers.get('location'), '/admin#peserta');
     assert.equal(
-      (await query('SELECT name FROM participants WHERE name = ?', ['Fakultas Tambahan'])).length,
+      (await query('SELECT name FROM participants WHERE unit = ?', ['Fakultas Tambahan']))[0].name,
+      'Nama Tambahan'
+    );
+    assert.equal(
+      (await query('SELECT COUNT(*) AS n FROM participants WHERE unit = ?', ['Fakultas Tambahan']))[0].n,
       1
     );
     assert.equal(
@@ -914,8 +1009,8 @@ test('export CSV admin berisi hasil terbaru dan mencatat audit', async () => {
     assert.match(exportResponse.headers.get('content-type'), /text\/csv/);
     assert.match(exportResponse.headers.get('content-disposition'), /attachment; filename="hasil-undian-/);
     const csv = await exportResponse.text();
-    assert.match(csv, /No,Nama Peserta,Hadiah,Tahun,Waktu/);
-    assert.match(csv, /Fakultas Ekonomi dan Bisnis,Mobil 2023,2023/);
+    assert.match(csv, /No,Unit Kerja,Nama,Hadiah,Tahun,Waktu/);
+    assert.match(csv, /1,Fakultas Kedokteran,Budi Santoso,Mobil 2023,2023/);
     assert.equal(
       Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'export_csv'"))[0].n),
       1
