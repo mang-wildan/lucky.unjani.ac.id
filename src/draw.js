@@ -1,5 +1,11 @@
-import { withTransaction, nowWib } from './db.js';
+import { query, withTransaction, nowWib } from './db.js';
 import { DomainError, cleanName, parsePositiveInt } from './validate.js';
+
+const REQUIRED_ACTIVE_COUNT = 9;
+const REQUIRED_PRIZE_COUNT = 9;
+const REQUIRED_2023_PRIZES = 2;
+const REQUIRED_2026_PRIZES = 7;
+const REQUIRED_PREWINNER_COUNT = 2;
 
 async function lockEvent(connection) {
   const [rows] = await connection.execute(
@@ -215,4 +221,127 @@ export async function setPrewinners(ids, actor, ip) {
       await audit(connection, actor, 'prewinners_clear', 'Mengosongkan pilihan Mobil 2023.', ip);
     }
   });
+}
+
+export async function startEvent(actor, ip) {
+  return withTransaction(async (connection) => {
+    const event = await lockEvent(connection);
+    if (event.status !== 'draft') {
+      throw new DomainError(
+        'Acara sudah dimulai atau selesai. Reset acara terlebih dahulu untuk memulai lagi.',
+        409,
+        'EVENT_NOT_DRAFT'
+      );
+    }
+
+    const [activeParticipants] = await connection.execute(
+      'SELECT id, name FROM participants WHERE active = 1 ORDER BY name, id'
+    );
+    if (activeParticipants.length !== REQUIRED_ACTIVE_COUNT) {
+      throw new DomainError(
+        `Jumlah peserta aktif harus tepat ${REQUIRED_ACTIVE_COUNT}; saat ini ${activeParticipants.length}.`,
+        409,
+        'INVALID_ACTIVE_COUNT'
+      );
+    }
+
+    const [prizeRows] = await connection.execute(
+      'SELECT id, label, year, unit_no FROM prizes ORDER BY year, unit_no'
+    );
+    const prizes2023 = prizeRows.filter((row) => Number(row.year) === 2023);
+    const prizes2026 = prizeRows.filter((row) => Number(row.year) === 2026);
+    if (
+      prizeRows.length !== REQUIRED_PRIZE_COUNT ||
+      prizes2023.length !== REQUIRED_2023_PRIZES ||
+      prizes2026.length !== REQUIRED_2026_PRIZES
+    ) {
+      throw new DomainError(
+        'Stok hadiah tidak sesuai. Dibutuhkan tepat 7 Mobil 2026 dan 2 Mobil 2023.',
+        409,
+        'INVALID_PRIZE_INVENTORY'
+      );
+    }
+
+    const [prewinnerRows] = await connection.execute(
+      `SELECT w.participant_id, p.name, p.active
+       FROM prewinners w
+       JOIN participants p ON p.id = w.participant_id
+       ORDER BY p.name`
+    );
+    const activeIds = new Set(activeParticipants.map((participant) => participant.id));
+    if (
+      prewinnerRows.length !== REQUIRED_PREWINNER_COUNT ||
+      prewinnerRows.some((row) => !row.active || !activeIds.has(row.participant_id))
+    ) {
+      throw new DomainError(
+        'Tetapkan tepat 2 peserta aktif sebagai penerima Mobil 2023 sebelum memulai.',
+        409,
+        'INVALID_PREWINNER_COUNT'
+      );
+    }
+
+    const prewinnerIds = new Set(prewinnerRows.map((row) => row.participant_id));
+    const now = nowWib();
+    let turnNo = 0;
+    for (const participant of activeParticipants) {
+      turnNo += 1;
+      const availablePrizes = prewinnerIds.has(participant.id) ? prizes2023 : prizes2026;
+      const prize = availablePrizes.shift();
+      if (!prize) {
+        throw new DomainError(
+          'Stok hadiah tidak sesuai dengan jumlah peserta dan prewinner.',
+          409,
+          'INVALID_PRIZE_INVENTORY'
+        );
+      }
+      await connection.execute(
+        'INSERT INTO assignments (participant_id, prize_id, turn_no, created_at) VALUES (?, ?, ?, ?)',
+        [participant.id, prize.id, turnNo, now]
+      );
+    }
+    if (prizes2023.length !== 0 || prizes2026.length !== 0) {
+      throw new DomainError(
+        'Stok hadiah tidak sesuai dengan jumlah peserta dan prewinner.',
+        409,
+        'INVALID_PRIZE_INVENTORY'
+      );
+    }
+
+    const nextRunNo = Number(event.run_no) + 1;
+    await connection.execute(
+      `UPDATE events
+       SET status = 'running', run_no = ?, started_at = ?, finished_at = NULL, updated_at = ?
+       WHERE id = 1`,
+      [nextRunNo, now, now]
+    );
+    await audit(
+      connection,
+      actor,
+      'event_start',
+      `Memulai acara: ${REQUIRED_ACTIVE_COUNT} peserta aktif; Mobil 2023 untuk ` +
+        `${prewinnerRows.map((row) => row.name).join(' dan ')}.`,
+      ip
+    );
+    return { runId: nextRunNo };
+  });
+}
+
+export async function getPublicState() {
+  const rows = await query(
+    `SELECT e.status, e.run_no,
+            (SELECT COUNT(*) FROM prizes) AS total,
+            (SELECT COUNT(*) FROM draws) AS drawn
+     FROM events e
+     WHERE e.id = 1`
+  );
+  if (rows.length === 0) {
+    throw new Error('Event belum diinisialisasi. Jalankan npm run db:setup.');
+  }
+  const row = rows[0];
+  return {
+    status: row.status,
+    drawn: Number(row.drawn),
+    total: Number(row.total),
+    runId: Number(row.run_no)
+  };
 }
