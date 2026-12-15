@@ -1,14 +1,17 @@
 import 'dotenv/config';
 import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 
 const testDbName = process.env.TEST_DB_NAME || 'unjani_undian_test';
 if (!testDbName.endsWith('_test')) {
   throw new Error('TEST_DB_NAME wajib berakhiran _test.');
 }
 process.env.DB_NAME = testDbName;
+process.env.SESSION_SECRET ||= 'integration-test-session-secret-0123456789abcdef';
 
 const { resetTestDb, closeTestDb } = await import('./helpers.js');
+const { createApp } = await import('../src/app.js');
 const {
   addParticipant,
   renameParticipant,
@@ -72,6 +75,17 @@ async function startConfiguredEvent() {
 
 const PREWINNER_NAMES = new Set(['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
 const EXPECTED_YEARS = NINE_ACTIVE.map((name) => (PREWINNER_NAMES.has(name) ? 2023 : 2026));
+
+async function withServer(fn) {
+  const server = createApp().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address();
+  try {
+    return await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+  }
+}
 
 test('cleanName merapikan spasi dan menolak input tidak valid', () => {
   assert.equal(cleanName('  Fakultas   Hukum  '), 'Fakultas Hukum');
@@ -448,4 +462,94 @@ test('resetEvent membersihkan hasil dan assignment tetapi mempertahankan peserta
   const restarted = await startEvent('admin', '127.0.0.1');
   assert.equal(restarted.runId, 2);
   assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'running');
+});
+
+test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah selesai', async () => {
+  await startConfiguredEvent();
+  await withServer(async (baseUrl) => {
+    const stateResponse = await fetch(`${baseUrl}/api/state`);
+    assert.equal(stateResponse.status, 200);
+    assert.equal(stateResponse.headers.get('cache-control'), 'no-store');
+    const state = await stateResponse.json();
+    assert.deepEqual(state, { status: 'running', drawn: 0, total: 9, runId: 1 });
+    const stateText = JSON.stringify(state);
+    for (const name of NINE_ACTIVE) assert.equal(stateText.includes(name), false);
+    assert.equal(/2023|2026/.test(stateText), false);
+
+    const summaryResponse = await fetch(`${baseUrl}/api/summary`);
+    assert.equal(summaryResponse.status, 409);
+    assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
+    const summaryBody = await summaryResponse.json();
+    assert.equal(summaryBody.code, 'NOT_FINISHED');
+    for (const name of NINE_ACTIVE) {
+      assert.equal(JSON.stringify(summaryBody).includes(name), false);
+    }
+  });
+});
+
+test('API spin memvalidasi content-type dan origin, menolak state basi, lalu summary tersedia', async () => {
+  await startConfiguredEvent();
+  await withServer(async (baseUrl) => {
+    const wrongType = await fetch(`${baseUrl}/api/spin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'runId=1&expectedDrawn=0'
+    });
+    assert.equal(wrongType.status, 415);
+    assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 0);
+
+    const crossOrigin = await fetch(`${baseUrl}/api/spin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+      body: JSON.stringify({ runId: 1, expectedDrawn: 0 })
+    });
+    assert.equal(crossOrigin.status, 403);
+    assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 0);
+
+    const invalidBody = await fetch(`${baseUrl}/api/spin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runId: 1 })
+    });
+    assert.equal(invalidBody.status, 400);
+    assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 0);
+
+    const spinResponse = await fetch(`${baseUrl}/api/spin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runId: 1, expectedDrawn: 0 })
+    });
+    assert.equal(spinResponse.status, 200);
+    assert.equal(spinResponse.headers.get('cache-control'), 'no-store');
+    const spinBody = await spinResponse.json();
+    assert.equal(spinBody.winner.name, NINE_ACTIVE[0]);
+    assert.equal(spinBody.winner.year, EXPECTED_YEARS[0]);
+    assert.equal(spinBody.drawn, 1);
+    assert.equal(spinBody.finished, false);
+    assert.equal(JSON.stringify(spinBody).includes(NINE_ACTIVE[1]), false);
+
+    const staleResponse = await fetch(`${baseUrl}/api/spin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runId: 1, expectedDrawn: 0 })
+    });
+    assert.equal(staleResponse.status, 409);
+    assert.equal((await staleResponse.json()).code, 'STALE_STATE');
+    assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 1);
+
+    for (let i = 1; i < 9; i += 1) {
+      await spin({ runId: 1, expectedDrawn: i, actor: 'front', ip: '127.0.0.1' });
+    }
+
+    const summaryResponse = await fetch(`${baseUrl}/api/summary`);
+    assert.equal(summaryResponse.status, 200);
+    assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
+    const summary = await summaryResponse.json();
+    assert.equal(summary.winners.length, 9);
+    assert.deepEqual(summary.winners.map((winner) => winner.name), NINE_ACTIVE);
+
+    const missingResponse = await fetch(`${baseUrl}/api/tidak-ada`);
+    assert.equal(missingResponse.status, 404);
+    assert.match(missingResponse.headers.get('content-type'), /application\/json/);
+  });
 });
