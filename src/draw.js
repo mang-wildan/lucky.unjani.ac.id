@@ -552,3 +552,180 @@ export async function listResults() {
     drawnAt: row.drawn_at
   }));
 }
+
+async function readAdminEvent() {
+  const rows = await query(
+    'SELECT status, run_no, started_at, finished_at FROM events WHERE id = 1'
+  );
+  if (rows.length === 0) {
+    throw new Error('Event belum diinisialisasi. Jalankan npm run db:setup.');
+  }
+  return rows[0];
+}
+
+async function readPrizesSummary() {
+  const rows = await query(
+    `SELECT p.year, p.label, COUNT(*) AS total, COUNT(d.id) AS drawn
+     FROM prizes p
+     LEFT JOIN draws d ON d.prize_id = p.id
+     GROUP BY p.year, p.label
+     ORDER BY p.year DESC, p.label`
+  );
+  return rows.map((row) => {
+    const total = Number(row.total);
+    const drawn = Number(row.drawn);
+    return {
+      year: Number(row.year),
+      label: row.label,
+      total,
+      drawn,
+      remaining: total - drawn
+    };
+  });
+}
+
+async function readMonitorRows() {
+  const rows = await query(
+    `SELECT a.turn_no, p.name, pr.year AS prize_year, pr.label, d.drawn_at
+     FROM assignments a
+     JOIN participants p ON p.id = a.participant_id
+     JOIN prizes pr ON pr.id = a.prize_id
+     LEFT JOIN draws d ON d.assignment_id = a.id
+     ORDER BY a.turn_no`
+  );
+  return rows.map((row) => {
+    const drawn = row.drawn_at !== null && row.drawn_at !== undefined;
+    return {
+      turnNo: Number(row.turn_no),
+      name: row.name,
+      prewinner: Number(row.prize_year) === 2023,
+      drawn,
+      label: drawn ? row.label : null,
+      year: drawn ? Number(row.prize_year) : null,
+      drawnAt: drawn ? row.drawn_at : null
+    };
+  });
+}
+
+async function readParticipants() {
+  const rows = await query('SELECT id, name, active FROM participants ORDER BY name');
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    active: Boolean(Number(row.active))
+  }));
+}
+
+async function readPrewinners() {
+  const rows = await query(
+    `SELECT p.id, p.name, p.active
+     FROM prewinners w
+     JOIN participants p ON p.id = w.participant_id
+     ORDER BY p.name`
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    active: Boolean(Number(row.active))
+  }));
+}
+
+async function readAuditLogs() {
+  const rows = await query(
+    `SELECT id, actor, action, detail, ip, created_at
+     FROM audit_logs
+     ORDER BY id DESC
+     LIMIT 100`
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    actor: row.actor,
+    action: row.action,
+    detail: row.detail,
+    ip: row.ip,
+    createdAt: row.created_at
+  }));
+}
+
+export async function getAdminPageData() {
+  const [event, prizesByYear, participants, prewinners, logs] = await Promise.all([
+    readAdminEvent(),
+    readPrizesSummary(),
+    readParticipants(),
+    readPrewinners(),
+    readAuditLogs()
+  ]);
+
+  const activeCount = participants.filter((participant) => participant.active).length;
+  const monitor = event.status === 'draft' ? [] : await readMonitorRows();
+  let order;
+  if (event.status === 'draft') {
+    const prewinnerIds = new Set(prewinners.map((prewinner) => prewinner.id));
+    const activeParticipants = await query(
+      'SELECT id, name FROM participants WHERE active = 1 ORDER BY name'
+    );
+    order = activeParticipants.map((participant, index) => ({
+      turnNo: index + 1,
+      name: participant.name,
+      prewinner: prewinnerIds.has(participant.id)
+    }));
+  } else {
+    order = monitor.map((row) => ({
+      turnNo: row.turnNo,
+      name: row.name,
+      prewinner: row.prewinner
+    }));
+  }
+
+  const total = prizesByYear.reduce((sum, prize) => sum + prize.total, 0);
+  const drawn = prizesByYear.reduce((sum, prize) => sum + prize.drawn, 0);
+  const prewinnerReady = prewinners.length === 2 && prewinners.every((prewinner) => prewinner.active);
+  const stockReady =
+    total === REQUIRED_PRIZE_COUNT &&
+    (prizesByYear.find((prize) => prize.year === 2023)?.total ?? 0) === REQUIRED_2023_PRIZES &&
+    (prizesByYear.find((prize) => prize.year === 2026)?.total ?? 0) === REQUIRED_2026_PRIZES;
+
+  return {
+    event: {
+      status: event.status,
+      runNo: Number(event.run_no),
+      startedAt: event.started_at,
+      finishedAt: event.finished_at
+    },
+    activeCount,
+    requiredActive: REQUIRED_ACTIVE_COUNT,
+    canStart:
+      event.status === 'draft' &&
+      activeCount === REQUIRED_ACTIVE_COUNT &&
+      prewinnerReady &&
+      stockReady,
+    prewinners,
+    prewinnerReady,
+    prizeStockReady: stockReady,
+    participants,
+    order,
+    monitor,
+    prizesByYear,
+    drawn,
+    total,
+    remainingTotal: total - drawn,
+    logs
+  };
+}
+
+export async function getMonitorData() {
+  const event = await readAdminEvent();
+  const prizesByYear = await readPrizesSummary();
+  const monitor = event.status === 'draft' ? [] : await readMonitorRows();
+  const total = prizesByYear.reduce((sum, prize) => sum + prize.total, 0);
+  const drawn = prizesByYear.reduce((sum, prize) => sum + prize.drawn, 0);
+  return {
+    status: event.status,
+    runNo: Number(event.run_no),
+    drawn,
+    total,
+    remainingTotal: total - drawn,
+    prizesByYear,
+    monitor
+  };
+}

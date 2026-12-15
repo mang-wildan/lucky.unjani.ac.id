@@ -324,6 +324,7 @@ resultDialog.addEventListener('close', () => {
   const finished = state.status === 'finished';
   busy = false;
   renderState();
+  syncState();
   if (finished) {
     summaryTitle.focus({ preventScroll: true });
   } else {

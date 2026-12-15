@@ -10,8 +10,23 @@ import {
   issueSession,
   destroySession
 } from '../src/auth.js';
-import { query } from '../src/db.js';
-import { logAudit } from '../src/draw.js';
+import { query, nowWib } from '../src/db.js';
+import {
+  addParticipant,
+  renameParticipant,
+  setParticipantActive,
+  removeParticipant,
+  setPrewinners,
+  startEvent,
+  undoLastDraw,
+  resetEvent,
+  listResults,
+  logAudit,
+  getAdminPageData,
+  getMonitorData
+} from '../src/draw.js';
+import { DomainError } from '../src/validate.js';
+import { resultsToCsv } from '../src/csv.js';
 
 const router = express.Router();
 
@@ -73,8 +88,151 @@ router.post('/logout', requireAdmin, requireCsrf, async (req, res) => {
   return res.redirect(303, '/admin/login');
 });
 
-router.get('/', requireAdmin, (req, res) => {
-  return res.render('admin', { admin: req.session.admin });
+router.use(requireAdmin);
+
+function setFlash(req, type, message) {
+  req.session.flash = { type, message };
+}
+
+async function runAdminAction(req, res, action, { anchor = '', successMessage } = {}) {
+  try {
+    const result = await action();
+    setFlash(
+      req,
+      'success',
+      typeof successMessage === 'function' ? successMessage(result) : successMessage
+    );
+  } catch (error) {
+    if (!(error instanceof DomainError)) throw error;
+    setFlash(req, 'error', error.message);
+  }
+  return res.redirect(303, `/admin${anchor}`);
+}
+
+router.get('/', async (req, res) => {
+  const data = await getAdminPageData();
+  return res.render('admin', { admin: req.session.admin, ...data });
+});
+
+router.post('/participants', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => addParticipant(req.body.name, actor, req.ip),
+    { anchor: '#peserta', successMessage: 'Peserta ditambahkan.' }
+  );
+});
+
+router.post('/participants/:id/update', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => renameParticipant(req.params.id, req.body.name, actor, req.ip),
+    { anchor: '#peserta', successMessage: 'Nama peserta diperbarui.' }
+  );
+});
+
+router.post('/participants/:id/toggle', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  if (req.body.active !== '1' && req.body.active !== '0') {
+    setFlash(req, 'error', 'Status peserta tidak valid.');
+    return res.redirect(303, '/admin#peserta');
+  }
+  const active = req.body.active === '1';
+  return runAdminAction(
+    req,
+    res,
+    () => setParticipantActive(req.params.id, active, actor, req.ip),
+    {
+      anchor: '#peserta',
+      successMessage: (result) =>
+        `Status peserta diperbarui.${result.prewinnerRemoved ? ' Pilihan Mobil 2023 peserta itu ikut dihapus.' : ''}`
+    }
+  );
+});
+
+router.post('/participants/:id/delete', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => removeParticipant(req.params.id, actor, req.ip),
+    { anchor: '#peserta', successMessage: 'Peserta dihapus.' }
+  );
+});
+
+router.post('/prewinners', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  const ids = [req.body.winner1, req.body.winner2].filter(
+    (value) => typeof value === 'string' && value.trim() !== ''
+  );
+  if (ids.length !== 2) {
+    setFlash(req, 'error', 'Pilih tepat dua peserta berbeda untuk Mobil 2023.');
+    return res.redirect(303, '/admin#prewinner');
+  }
+  return runAdminAction(
+    req,
+    res,
+    () => setPrewinners(ids, actor, req.ip),
+    { anchor: '#prewinner', successMessage: 'Pilihan Mobil 2023 (rahasia) disimpan.' }
+  );
+});
+
+router.post('/event/start', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => startEvent(actor, req.ip),
+    {
+      anchor: '#monitor',
+      successMessage: 'Acara dimulai. Peserta dan pilihan Mobil 2023 sekarang terkunci.'
+    }
+  );
+});
+
+router.post('/event/undo', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => undoLastDraw(actor, req.ip),
+    {
+      anchor: '#monitor',
+      successMessage: (result) =>
+        `Undian terakhir (${result.removed.turnNo}) dibatalkan: ${result.removed.name} (${result.removed.label}).`
+    }
+  );
+});
+
+router.post('/event/reset', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => resetEvent(actor, req.ip),
+    {
+      anchor: '#acara',
+      successMessage: (result) =>
+        `Acara direset. ${result.removedDraws} hasil undian dihapus; peserta dan pilihan Mobil 2023 dipertahankan.`
+    }
+  );
+});
+
+router.get('/monitor.json', async (req, res) => {
+  return res.json(await getMonitorData());
+});
+
+router.get('/export.csv', async (req, res) => {
+  const results = await listResults();
+  const csv = resultsToCsv(results);
+  await logAudit(req.session.admin.username, 'export_csv', `Mengekspor ${results.length} hasil undian ke CSV.`, req.ip);
+  const stamp = nowWib().replace(/[^0-9]/g, '').slice(0, 12);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', `attachment; filename="hasil-undian-${stamp}.csv"`);
+  return res.send(csv);
 });
 
 export default router;

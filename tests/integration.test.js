@@ -25,7 +25,9 @@ const {
   undoLastDraw,
   resetEvent,
   getSummary,
-  listResults
+  listResults,
+  getAdminPageData,
+  getMonitorData
 } = await import('../src/draw.js');
 const { cleanName, DomainError } = await import('../src/validate.js');
 const { query, execute, closePool, nowWib } = await import('../src/db.js');
@@ -124,6 +126,37 @@ async function openLoginForm(baseUrl) {
     cookie: rawCookie.split(';')[0],
     rawCookie,
     csrfToken: html.match(/name="_csrf" value="([^"]+)"/)?.[1] || ''
+  };
+}
+
+async function adminLogin(baseUrl) {
+  const form = await openLoginForm(baseUrl);
+  const login = await fetch(`${baseUrl}/admin/login`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Cookie: form.cookie
+    },
+    body: new URLSearchParams({
+      username: TEST_ADMIN_USERNAME,
+      password: TEST_ADMIN_PASSWORD,
+      _csrf: form.csrfToken
+    })
+  });
+  if (login.status !== 303) {
+    throw new Error(`Login uji gagal dengan status ${login.status}.`);
+  }
+  const cookie = sessionCookie(login) || form.cookie;
+  const dashboard = await fetch(`${baseUrl}/admin`, {
+    headers: { Cookie: cookie }
+  });
+  const html = await dashboard.text();
+  return {
+    cookie,
+    csrf: html.match(/name="_csrf" value="([^"]+)"/)?.[1] || '',
+    html,
+    dashboardStatus: dashboard.status
   };
 }
 
@@ -756,6 +789,135 @@ test('login admin berhasil, dashboard terlindungi, logout menghapus sesi, dan au
     );
     assert.equal(
       Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'logout'"))[0].n),
+      1
+    );
+  });
+});
+
+test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async () => {
+  const initial = await getAdminPageData();
+  assert.equal(initial.event.status, 'draft');
+  assert.equal(initial.activeCount, 11);
+  assert.equal(initial.requiredActive, 9);
+  assert.equal(initial.canStart, false);
+  assert.equal(initial.prewinnerReady, false);
+  assert.deepEqual(initial.monitor, []);
+  assert.equal(initial.prizesByYear.reduce((sum, prize) => sum + prize.total, 0), 9);
+
+  await configureNine();
+  const configured = await getAdminPageData();
+  assert.equal(configured.activeCount, 9);
+  assert.equal(configured.prewinners.length, 2);
+  assert.equal(configured.prewinnerReady, true);
+  assert.equal(configured.canStart, true);
+  assert.deepEqual(configured.order.map((row) => row.name), NINE_ACTIVE);
+  assert.deepEqual(configured.order.map((row) => row.turnNo), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const prewinnerNames = configured.order.filter((row) => row.prewinner).map((row) => row.name).sort();
+  assert.deepEqual(prewinnerNames, ['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
+});
+
+test('data admin dan monitor mengikuti hasil undian yang tersimpan', async () => {
+  await startConfiguredEvent();
+  let data = await getAdminPageData();
+  assert.equal(data.event.status, 'running');
+  assert.equal(data.monitor.length, 9);
+  assert.ok(data.monitor.every((row) => row.drawn === false));
+
+  await spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' });
+  data = await getAdminPageData();
+  assert.equal(data.drawn, 1);
+  assert.equal(data.remainingTotal, 8);
+  assert.equal(data.monitor[0].drawn, true);
+  assert.equal(data.monitor[0].name, NINE_ACTIVE[0]);
+  assert.equal(data.monitor[0].label, 'Mobil 2023');
+  assert.equal(data.monitor[0].prewinner, true);
+  assert.match(data.monitor[0].drawnAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+
+  const live = await getMonitorData();
+  assert.equal(live.status, 'running');
+  assert.equal(live.drawn, 1);
+  assert.equal(live.remainingTotal, 8);
+  assert.equal(live.monitor[0].drawn, true);
+  assert.equal(live.prizesByYear.find((prize) => prize.year === 2023).remaining, 1);
+  assert.equal(live.prizesByYear.find((prize) => prize.year === 2026).remaining, 7);
+});
+
+test('form admin menambah peserta dengan CSRF dan monitor.json terlindungi', async () => {
+  await seedTestAdmin();
+  await withServer(async (baseUrl) => {
+    const unauthMonitor = await fetch(`${baseUrl}/admin/monitor.json`, { redirect: 'manual' });
+    assert.equal(unauthMonitor.status, 401);
+
+    const session = await adminLogin(baseUrl);
+    assert.equal(session.dashboardStatus, 200);
+    assert.match(session.html, /Dashboard Admin/);
+
+    const withoutCsrf = await fetch(`${baseUrl}/admin/participants`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: session.cookie
+      },
+      body: new URLSearchParams({ name: 'Fakultas Tanpa Token' })
+    });
+    assert.equal(withoutCsrf.status, 403);
+
+    const added = await fetch(`${baseUrl}/admin/participants`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: session.cookie
+      },
+      body: new URLSearchParams({
+        name: 'Fakultas Tambahan',
+        _csrf: session.csrf
+      })
+    });
+    assert.equal(added.status, 303);
+    assert.equal(added.headers.get('location'), '/admin#peserta');
+    assert.equal(
+      (await query('SELECT name FROM participants WHERE name = ?', ['Fakultas Tambahan'])).length,
+      1
+    );
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'participant_add'"))[0].n),
+      1
+    );
+
+    const monitor = await fetch(`${baseUrl}/admin/monitor.json`, {
+      headers: { Cookie: session.cookie }
+    });
+    assert.equal(monitor.status, 200);
+    assert.match(monitor.headers.get('content-type'), /application\/json/);
+    const payload = await monitor.json();
+    assert.equal(payload.status, 'draft');
+    assert.equal(payload.drawn, 0);
+    assert.deepEqual(payload.monitor, []);
+  });
+});
+
+test('export CSV admin berisi hasil terbaru dan mencatat audit', async () => {
+  await seedTestAdmin();
+  await startConfiguredEvent();
+  for (let i = 0; i < 9; i += 1) {
+    await spin({ runId: 1, expectedDrawn: i, actor: 'front', ip: '127.0.0.1' });
+  }
+  await withServer(async (baseUrl) => {
+    const session = await adminLogin(baseUrl);
+    assert.equal(session.dashboardStatus, 200);
+    const exportResponse = await fetch(`${baseUrl}/admin/export.csv`, {
+      headers: { Cookie: session.cookie }
+    });
+    assert.equal(exportResponse.status, 200);
+    assert.match(exportResponse.headers.get('content-type'), /text\/csv/);
+    assert.match(exportResponse.headers.get('content-disposition'), /attachment; filename="hasil-undian-/);
+    const csv = await exportResponse.text();
+    assert.match(csv, /No,Nama Peserta,Hadiah,Tahun,Waktu/);
+    assert.match(csv, /Fakultas Ekonomi dan Bisnis,Mobil 2023,2023/);
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'export_csv'"))[0].n),
       1
     );
   });

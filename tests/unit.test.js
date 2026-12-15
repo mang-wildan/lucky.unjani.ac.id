@@ -9,6 +9,7 @@ import {
   clearLoginFailures
 } from '../src/auth.js';
 import { formatWib, closePool } from '../src/db.js';
+import { csvField, resultsToCsv } from '../src/csv.js';
 
 test('formatWib mengonversi UTC ke WIB', () => {
   assert.equal(formatWib(new Date('2026-12-15T08:56:17.000Z')), '2026-12-15 15:56:17');
@@ -35,6 +36,33 @@ test('login limiter memblokir setelah 5 kegagalan lalu bersih setelah sukses', (
   assert.equal(isLoginLimited(ip), true);
   clearLoginFailures(ip);
   assert.equal(isLoginLimited(ip), false);
+});
+
+test('csvField mengutip nilai berbahaya dan menetralkan formula', () => {
+  assert.equal(csvField('Fakultas Hukum'), 'Fakultas Hukum');
+  assert.equal(csvField('Fakultas, Hukum'), '"Fakultas, Hukum"');
+  assert.equal(csvField('Fakultas "A"'), '"Fakultas ""A"""');
+  assert.equal(csvField('Baris\nDua'), '"Baris\nDua"');
+  assert.equal(csvField('=CMD()'), "'=CMD()");
+  assert.equal(csvField('+1+1'), "'+1+1");
+  assert.equal(csvField('@SUM(A1)'), "'@SUM(A1)");
+  assert.equal(csvField('  =1+1'), "'  =1+1");
+  assert.equal(csvField(null), '');
+});
+
+test('resultsToCsv menghasilkan header, BOM, dan baris yang aman', () => {
+  const csv = resultsToCsv([
+    {
+      turnNo: 1,
+      name: 'Fakultas "Uji", Satu',
+      label: 'Mobil 2023',
+      year: 2023,
+      drawnAt: '2026-12-15 16:00:00'
+    }
+  ]);
+  assert.ok(csv.startsWith('\uFEFFNo,Nama Peserta,Hadiah,Tahun,Waktu\r\n'));
+  assert.match(csv, /1,"Fakultas ""Uji"", Satu",Mobil 2023,2023,2026-12-15 16:00:00/);
+  assert.ok(csv.endsWith('\r\n'));
 });
 
 test.after(async () => {
