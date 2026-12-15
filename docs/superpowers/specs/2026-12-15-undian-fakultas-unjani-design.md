@@ -1,7 +1,7 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Menunggu approval** (belum ada kode yang ditulis)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
