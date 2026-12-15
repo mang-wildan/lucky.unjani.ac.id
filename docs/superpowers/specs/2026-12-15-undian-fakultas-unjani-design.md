@@ -1,13 +1,13 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan, diverifikasi, dengan amendemen **Unit Kerja + Nama** dan logo resmi
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
 ## 1. Ringkasan
 
-Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin menyiapkan daftar fakultas, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis nama peserta A–Z yang dihitung server. Halaman depan hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal nama + tahun setelah spin, dan ringkasan setelah semua undian selesai.
+Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal Nama + Unit Kerja + hadiah setelah spin, dan ringkasan setelah semua undian selesai.
 
 ### Keputusan pengguna
 
@@ -22,7 +22,7 @@ Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin menyiapkan daftar 
 
 ### Konsekuensi penting dari keputusan di atas
 
-Seed tetap berisi **11 fakultas** agar semua data tersedia, tetapi acara memakai **9 peserta aktif**. Dua fakultas yang tidak ikut cukup dinonaktifkan, bukan dihapus, sehingga masih bisa dipilih kembali sebelum acara dimulai.
+Seed tetap berisi **11 Unit Kerja** agar semua data tersedia, tetapi acara memakai **9 peserta aktif** yang masing-masing sudah memiliki Nama. Dua Unit Kerja yang tidak ikut cukup dinonaktifkan, bukan dihapus, sehingga masih bisa dipilih kembali sebelum acara dimulai. Kolom Nama pada seed sengaja kosong dan diisi admin sebelum acara dimulai.
 
 Angka "11" pada brief awal (progres dan ringkasan 11 pemenang) berubah menjadi **9**: "Undian ke-N dari 9", 9 titik progres, 9 pemenang, dan ringkasan 9 pemenang. Ini mengikuti komposisi hadiah 7 + 2 yang dipilih pengguna.
 
@@ -31,11 +31,11 @@ Angka "11" pada brief awal (progres dan ringkasan 11 pemenang) berubah menjadi *
 ### Tujuan
 
 - Hasil undian ditentukan **server** dari data MySQL. Browser tidak pernah menjadi sumber keputusan pemenang.
-- Urutan A–Z dihitung server dan dibekukan saat acara dimulai.
+- Urutan A–Z **berdasarkan Nama** dihitung server dan dibekukan saat acara dimulai.
 - Dua penerima Mobil 2023 ditetapkan admin dan tidak bocor ke halaman/API publik sebelum giliran spin-nya.
 - Satu peserta mendapat tepat satu hadiah; tidak ada peserta atau unit hadiah yang dobel.
 - Saat spin berlangsung, tampilan meyakinkan sebagai undian acak: roda berputar, berhenti, lalu hasil muncul. Semua segmen berlabel "MOBIL", sehingga posisi roda tidak membocorkan tahun.
-- Admin dapat mengelola peserta, memilih 2 penerima Mobil 2023, melihat urutan A–Z, memulai/mengatur ulang acara, memantau hasil, membaca audit log, dan mengekspor CSV.
+- Admin dapat mengelola peserta (Unit Kerja + Nama), memilih 2 penerima Mobil 2023, melihat urutan A–Z berdasarkan Nama, memulai/mengatur ulang acara, memantau hasil, membaca audit log, dan mengekspor CSV.
 - Aplikasi berjalan lintas perangkat: admin di laptop, layar depan di proyektor, keduanya membaca state yang sama dari server.
 - Pengalaman depan layak untuk proyektor: jelas dibaca dari jauh, responsif, dan menghormati `prefers-reduced-motion`.
 
@@ -127,8 +127,8 @@ Semua tabel wajib memakai prepared statement di kode aplikasi. Constraint unik d
 
 ### `participants`
 
-- `id`, `name` (unik secara case-insensitive), `active` (boolean), `created_at`, `updated_at`.
-- Seed: 11 nama fakultas berikut, semuanya aktif (urutan seed tidak penting; urutan undian selalu dihitung ulang):
+- `id`, `unit` (Unit Kerja, unik secara case-insensitive), `name` (Nama, boleh kosong saat draft), `active` (boolean), `created_at`, `updated_at`.
+- Seed: 11 Unit Kerja berikut, semuanya aktif (urutan seed tidak penting; urutan undian selalu dihitung ulang). Kolom Nama awalnya kosong:
   1. Fakultas Hukum
   2. Fakultas Kedokteran
   3. Fakultas Psikologi
@@ -141,8 +141,9 @@ Semua tabel wajib memakai prepared statement di kode aplikasi. Constraint unik d
   10. Fakultas Teknologi Manufaktur
   11. Fakultas Ekonomi dan Bisnis
 - `active = 0` berarti tidak ikut diundi; data tetap tersimpan.
-- Nama adalah nama yang diundi dan ditampilkan. Seed memakai nama fakultas.
-- Urutan A–Z **tidak disimpan** di tabel ini. Nama bisa berubah saat status draft, jadi urutan dihitung ulang oleh server saat acara dimulai.
+- **Unit Kerja** adalah fakultas/unit; **Nama** adalah nama peserta yang diundi dan ditampilkan. Admin mengisi Nama lewat panel peserta.
+- Saat mulai, semua peserta aktif wajib memiliki Nama yang tidak kosong. Nama boleh kosong selama acara masih draft agar admin dapat mengisi bertahap.
+- Urutan A–Z **berdasarkan Nama** tidak disimpan di tabel ini. Bila ada Nama yang sama, Unit Kerja menjadi pembeda urutan. Nama/Unit Kerja bisa berubah saat status draft, jadi urutan dihitung ulang oleh server saat acara dimulai.
 - Hanya boleh diubah saat event berstatus `draft`.
 
 ### `prizes`
@@ -187,8 +188,9 @@ Semua tabel wajib memakai prepared statement di kode aplikasi. Constraint unik d
 
 ### Sebelum mulai (`draft`)
 
-- Admin bisa menambah, mengubah nama, menghapus, dan mengaktifkan/menonaktifkan peserta.
+- Admin bisa menambah, mengubah Unit Kerja/Nama, menghapus, dan mengaktifkan/menonaktifkan peserta.
 - Jumlah peserta aktif harus **tepat 9** agar bisa mulai, sesuai jumlah hadiah.
+- Semua peserta aktif wajib memiliki **Nama** yang terisi sebelum acara bisa dimulai.
 - Admin memilih tepat 2 peserta aktif sebagai prewinner Mobil 2023 dengan dua dropdown (pilihan 1 dan pilihan 2, harus berbeda).
 - Tombol **Mulai** meminta konfirmasi dan baru berhasil bila semua syarat terpenuhi. Server memeriksa ulang, bukan hanya tombol yang di-disable.
 
@@ -196,7 +198,7 @@ Semua tabel wajib memakai prepared statement di kode aplikasi. Constraint unik d
 
 1. `START TRANSACTION`; kunci baris `events`.
 2. Pastikan status `draft`.
-3. Ambil peserta aktif dengan `ORDER BY name COLLATE utf8mb4_unicode_ci`; jumlah harus 9.
+3. Ambil peserta aktif dengan `ORDER BY name, unit COLLATE utf8mb4_unicode_ci`; jumlah harus 9 dan semua Nama terisi. Urutan utama adalah Nama, dengan Unit Kerja sebagai pembeda.
 4. Pastikan tepat 2 prewinner dan keduanya termasuk peserta aktif.
 5. Ambil 9 unit hadiah. Pasangkan unit 2023 ke dua prewinner, unit 2026 ke peserta aktif lainnya. Unit dalam tahun yang sama identik; pemasangan nomor unit tidak memengaruhi hasil.
 6. Buat 9 assignment dengan `turn_no` 1–9 mengikuti urutan A–Z.
@@ -215,7 +217,7 @@ Front meminta hasil **setelah animasi roda selesai**. Backend yang menentukan pe
 4. Insert ke `draws`; constraint unik menjadi penjaga terakhir.
 5. Insert audit log.
 6. Bila draw terakhir (ke-9) baru saja dibuat, ubah event menjadi `finished` dan isi `finished_at`.
-7. `COMMIT`; kembalikan nama peserta, label/tahun hadiah, jumlah draw terbaru, dan status selesai.
+7. `COMMIT`; kembalikan nama peserta, unit kerja, label/tahun hadiah, jumlah draw terbaru, dan status selesai.
 
 Rincian pengaman:
 
@@ -236,7 +238,7 @@ Rincian pengaman:
 | Endpoint | Isi | Catatan |
 |---|---|---|
 | `GET /api/state` | `status`, `drawn`, `total` (9), `runId` | Tanpa nama, tahun pemenang, urutan, jumlah peserta aktif, atau assignment |
-| `POST /api/spin` | Body JSON `{ runId, expectedDrawn }`; respons hanya hasil undian saat ini: nama, label/tahun hadiah, jumlah draw, status selesai | Hanya menerima JSON same-origin; memakai transaksi di atas |
+| `POST /api/spin` | Body JSON `{ runId, expectedDrawn }`; respons hanya hasil undian saat ini: nama, unit kerja, label/tahun hadiah, jumlah draw, status selesai | Hanya menerima JSON same-origin; memakai transaksi di atas |
 | `GET /api/summary` | 9 pemenang setelah event `finished`, terurut menurut giliran | Sebelum `finished`, tidak mengembalikan nama/pemenang |
 
 Semua respons API memakai `Cache-Control: no-store`. Halaman HTML dan aset front tidak memuat daftar peserta atau assignment. Tidak ada endpoint publik "preview urutan" atau "daftar hadiah per tahun".
@@ -267,7 +269,7 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
    - tombol **SPIN**.
 3. Pengguna menekan SPIN. Tombol dinonaktifkan. Roda berputar 5–8 putaran dengan `easeOutQuart` sekitar 4,5 detik dan berhenti di tengah salah satu segmen. Pendaratan dipilih acak di browser dan **tidak** memengaruhi pemenang.
 4. Setelah animasi selesai, front memanggil `POST /api/spin` dengan `runId` dan `expectedDrawn`. Selama menunggu respons, tampilkan status memuat yang tenang; tombol tetap nonaktif.
-5. Respons sukses: tampilkan modal hasil berisi nama peserta dan hadiah (mis. "Mobil 2023"), plus konfeti. Tahun tidak pernah tampil di roda.
+5. Respons sukses: tampilkan modal hasil berisi Nama peserta, Unit Kerja, dan hadiah (mis. "Mobil 2023"), plus konfeti. Tahun tidak pernah tampil di roda.
 6. Tombol modal "Lanjut" menutup modal, roda digambar ulang dengan sisa segmen, dan progres maju. Pada undian ke-9, tombol berubah menjadi "Lihat Ringkasan" dan front memuat `/api/summary`.
 7. Bila state `finished` saat halaman dibuka/di-refresh, front langsung menampilkan ringkasan 9 pemenang. Bila admin me-reset event, polling state mengembalikan layar ke kondisi menunggu.
 8. Bila API gagal atau mengembalikan `409`, tampilkan pesan yang jelas, muat ulang state, dan jangan menampilkan pemenang palsu.
@@ -278,7 +280,8 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 - Judul memakai **Russo One**; body memakai **Inter**. Kedua font di-self-host. Chakra Petch tidak dipakai agar hanya ada dua keluarga font.
 - CTA utama (SPIN, Lanjut) memakai latar emas dengan teks hijau gelap agar kontras tinggi. Hijau dipakai untuk permukaan, border, dan aksen pendukung.
 - Gaya: hijau gelap sinematik, glow halus, roda hijau-emas, tidak ramai. Ikon berupa SVG, tanpa emoji.
-- Ringkasan akhir: 9 kartu pemenang berisi nomor giliran, nama, dan tahun mobil.
+- Logo resmi UNJANI yang diunggah pengguna ditampilkan di atas latar putih pada layar depan, login admin, dan topbar admin; favicon berasal dari logo yang sama.
+- Ringkasan akhir: 9 kartu pemenang berisi nomor giliran, Nama, Unit Kerja, dan tahun mobil.
 - Admin memakai bahasa visual yang sama, tetapi lebih padat dan fungsional.
 
 ### Aksesibilitas
@@ -302,13 +305,13 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 ### Dashboard (satu halaman, beberapa bagian)
 
 1. **Status acara**: draft/berjalan/selesai, tombol Mulai, Batalkan undian terakhir, Reset (semua dengan konfirmasi, validasi server, dan audit).
-2. **Peserta**: tabel nama, status aktif, tombol aktif/nonaktif, edit, hapus, form tambah. Indikator "9 peserta aktif dari 9 yang dibutuhkan".
+2. **Peserta**: tabel Unit Kerja + Nama, status aktif, tombol aktif/nonaktif, edit inline kedua kolom, hapus, dan form tambah Unit Kerja + Nama. Indikator "9 peserta aktif dari 9 yang dibutuhkan" dan peringatan bila Nama aktif masih kosong.
 3. **Hadiah**: daftar stok tetap (7 Mobil 2026, 2 Mobil 2023) dan sisa per tahun. Tidak ada edit stok.
-4. **Pemenang Mobil 2023 (rahasia)**: dua dropdown peserta aktif, tombol simpan. Hanya untuk status draft.
-5. **Urutan Undian A–Z (rahasia)**: daftar peserta aktif terurut; setelah mulai memakai snapshot assignment.
-6. **Monitor**: tabel peserta dan hasil (sudah spin/belum, hadiah/tahun, waktu), sisa hadiah. Diperbarui dengan polling ringan saat berjalan.
+4. **Pemenang Mobil 2023 (rahasia)**: dua dropdown peserta aktif berlabel `Nama — Unit Kerja`, tombol simpan. Hanya untuk status draft.
+5. **Urutan Undian A–Z (rahasia)**: daftar peserta aktif terurut berdasarkan Nama (Unit Kerja sebagai sublabel); setelah mulai memakai snapshot assignment.
+6. **Monitor**: tabel Nama, Unit Kerja, dan hasil (sudah spin/belum, hadiah/tahun, waktu), sisa hadiah. Diperbarui dengan polling ringan saat berjalan.
 7. **Audit log**: tabel waktu, aktor, aksi, detail; 100 entri terbaru.
-8. **Export CSV** hasil undian: kolom No, Nama Peserta, Hadiah, Tahun, Waktu. Nilai yang diawali karakter formula (`=`, `+`, `-`, `@`) dinetralkan untuk mencegah CSV injection.
+8. **Export CSV** hasil undian: kolom No, Unit Kerja, Nama, Hadiah, Tahun, Waktu. Nilai yang diawali karakter formula (`=`, `+`, `-`, `@`) dinetralkan untuk mencegah CSV injection.
 
 ### Perilaku kunci
 
@@ -321,7 +324,7 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 ## 10. Keamanan
 
 - Semua query memakai prepared statement (`mysql2` execute dengan placeholder).
-- Validasi server: nama peserta (trim, 1–100 karakter, tanpa karakter kontrol, unik case-insensitive), ID integer, pilihan prewinner harus dua ID berbeda yang aktif, batas jumlah peserta aktif, status event, isi body JSON spin.
+- Validasi server: Unit Kerja (trim, wajib, 1–100 karakter, tanpa karakter kontrol, unik case-insensitive), Nama (trim, 0–100 karakter, tanpa karakter kontrol; wajib terisi untuk semua peserta aktif saat mulai), ID integer, pilihan prewinner harus dua ID berbeda yang aktif, batas jumlah peserta aktif, status event, isi body JSON spin.
 - Output EJS di-escape; tidak ada HTML pengguna yang dirender mentah.
 - Password: `scrypt` dengan salt acak, dibandingkan `timingSafeEqual`; tidak ada password default di repo.
 - Sesi: cookie `HttpOnly`, `SameSite=Lax`, `Secure` saat HTTPS; `trust proxy`; ID sesi digenerasi ulang setelah login; masa hidup terbatas.
@@ -339,10 +342,10 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 
 ## 11. Penanganan Kasus Tepi
 
-- Jumlah peserta aktif bukan 9, prewinner belum 2, atau prewinner nonaktif → server menolak start dengan pesan yang menunjuk bagian yang harus diperbaiki.
+- Jumlah peserta aktif bukan 9, ada peserta aktif tanpa Nama, prewinner belum 2, atau prewinner nonaktif → server menolak start dengan pesan yang menunjuk bagian yang harus diperbaiki.
 - Admin menonaktifkan prewinner → pilihan prewinner peserta itu dihapus; start terblokir sampai admin memilih pengganti.
 - Menambah peserta saat sudah ada 9 aktif → start terblokir sampai ada yang dinonaktifkan. Tidak ada auto-delete.
-- Nama duplikat/sama setelah trim/case → ditolak.
+- Unit Kerja duplikat/sama setelah trim/case → ditolak. Nama boleh sama; Unit Kerja menjadi pembeda urutan.
 - Dua tombol spin ditekan dari state sama → hanya satu yang mencatat draw; yang lain mendapat `409` dan sinkron.
 - Refresh di tengah animasi → belum ada draw yang tercatat; halaman kembali ke state terbaru.
 - Admin reset saat layar sedang beranimasi → request spin berikutnya ditolak; layar kembali ke draft.
@@ -356,24 +359,24 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 
 `npm test` memakai test runner bawaan Node dan database MySQL khusus test (nama DB berakhiran `_test` agar tidak menyentuh data acara). Cakupan minimal:
 
-- urutan A–Z menghasilkan giliran yang benar;
+- urutan A–Z berdasarkan Nama (dengan Unit Kerja sebagai pembeda) menghasilkan giliran yang benar;
 - dua prewinner mendapat unit Mobil 2023, tujuh peserta lain mendapat Mobil 2026;
 - 9 kali draw menghasilkan 9 peserta dan 9 unit hadiah berbeda tanpa duplikat;
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak bila jumlah aktif/prewinner tidak valid;
 - undo/reset mengembalikan state dan assignment dengan benar;
-- payload API publik tidak memuat nama peserta lain atau assignment.
+- payload API publik tidak memuat Nama/Unit Kerja peserta lain atau assignment.
 
 ### Verifikasi manual dan browser
 
-- Alur penuh: login → atur 9 aktif → pilih 2 prewinner → mulai → 9 spin di front → ringkasan → CSV → reset.
+- Alur penuh: login → isi Nama → atur 9 Unit Kerja aktif → pilih 2 prewinner → mulai → 9 spin di front → ringkasan → CSV → reset.
 - Cek jaringan: `/api/state` sebelum spin tidak memuat nama atau tahun pemenang; `/api/summary` sebelum selesai tidak mengembalikan pemenang.
 - Visual proyektor (1920×1080) dan ponsel; keyboard-only; `prefers-reduced-motion`; kontras; target sentuh; fokus modal.
 - Dokumentasikan limitasi dan hasil pengecekan di laporan akhir.
 
 ## 13. Rencana Serah Terima
 
-- `database/schema.sql` + `database/seed.sql` (11 fakultas, 9 unit hadiah, event draft).
+- `database/schema.sql` + `database/seed.sql` (11 Unit Kerja, 9 unit hadiah, event draft), ditambah migrasi `database/migrations/001-unit-kerja-dan-nama.sql` untuk database versi sebelumnya.
 - Aplikasi berjalan: halaman admin dan front.
 - Test logika inti yang dapat dijalankan.
 - README berisi langkah lokal (XAMPP/Node) dan AApanel (MySQL, environment, `npm ci --omit=dev`, buat admin, start Node project, reverse proxy HTTPS).
@@ -381,8 +384,8 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 
 ## 14. Keputusan yang Diajukan untuk Approval
 
-1. Seed 11 fakultas semuanya aktif; admin menonaktifkan 2 agar menjadi **9 peserta aktif** dan wajib memilih **2 prewinner** sebelum mulai. "Dari 11" pada brief menjadi "dari 9".
-2. Nama peserta adalah satu field nama yang diundi; seed memakai nama fakultas.
+1. Seed 11 Unit Kerja semuanya aktif; admin mengisi Nama, menonaktifkan 2 agar menjadi **9 peserta aktif**, dan wajib memilih **2 prewinner** sebelum mulai. "Dari 11" pada brief menjadi "dari 9".
+2. Peserta memiliki dua field: **Unit Kerja** (fakultas) dan **Nama** (orang yang diundi). Urutan A–Z memakai Nama, bukan Unit Kerja; hasil, monitor, dan CSV menampilkan keduanya.
 3. Front memanggil spin setelah animasi selesai; backend tetap satu-satunya penentu hasil. Pengaman `runId` + `expectedDrawn` dipakai.
 4. Undo undian terakhir disertakan (khusus admin, dengan konfirmasi), selain reset penuh.
 5. Reset mempertahankan data peserta, status aktif, dan pilihan prewinner; hanya hasil undian, assignment, dan status event yang direset. Audit log tetap.

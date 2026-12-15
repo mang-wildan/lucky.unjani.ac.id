@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Amendemen 2026-12-15:** Setelah implementasi awal, pengguna mengoreksi model peserta menjadi **Unit Kerja + Nama**; urutan A–Z memakai **Nama** dan hasil menampilkan keduanya. Logo resmi yang diunggah pengguna dipakai di atas latar putih. Langkah historis di bawah yang menyebut `name` sebagai nama fakultas sudah digantikan oleh design doc yang diperbarui dan migrasi `database/migrations/001-unit-kerja-dan-nama.sql`.
+
 **Goal:** Build the server-authoritative UNJANI faculty prize-draw app: 9 active participants, 9 prizes (7 Mobil 2026 + 2 Mobil 2023), a public projector wheel that never reveals names early, and a single-admin dashboard.
 
 **Architecture:** One Express app serves the static front page, public JSON API, and server-rendered EJS admin, all backed by MySQL. Draw state, alphabetical order, prewinner assignments, transactions, audit logs, and anti-double-spin constraints live on the server. The front is vanilla HTML/CSS/JS with no build step; admin forms are ordinary POST/redirect/GET requests.
@@ -12,8 +14,8 @@
 
 ## Global Constraints
 
-- Seed **11** participants (exact faculties listed in the spec), all active. An event starts only with **exactly 9 active participants**, **exactly 2 active prewinners**, and **9 prize units**: 7 Mobil 2026 + 2 Mobil 2023.
-- Order is server-side alphabetical A–Z (`utf8mb4_unicode_ci`), frozen into `assignments.turn_no` at start. The front must never receive order, names, prewinners, or year assignments before a spin.
+- Seed **11 Unit Kerja** (exact faculties listed in the spec), all active, with **Nama** empty. An event starts only with **exactly 9 active participants** who all have a Nama, **exactly 2 active prewinners**, and **9 prize units**: 7 Mobil 2026 + 2 Mobil 2023.
+- Order is server-side alphabetical A–Z **by Nama** (`utf8mb4_unicode_ci`, Unit Kerja as tie-breaker), frozen into `assignments.turn_no` at start. The front must never receive order, Nama/Unit Kerja, prewinners, or year assignments before a spin.
 - Public API payloads: `GET /api/state` = `{status, drawn, total, runId}` only; `GET /api/summary` returns winners only when `finished`; `POST /api/spin` returns only the current result.
 - The wheel spins first, then the front calls `/api/spin`; the backend alone decides the next participant. The spin transaction uses a row lock plus unique constraints. `runId` + `expectedDrawn` reject stale screens.
 - No localStorage/sessionStorage as data storage, no browser-side winner RNG, no external CDN at runtime, no framework build step.
