@@ -37,3 +37,15 @@ export function parsePositiveInt(value) {
   }
   return id;
 }
+
+export function parseNonNegativeInt(value) {
+  const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : '';
+  if (!/^(0|[1-9]\d*)$/.test(text)) {
+    throw new DomainError('Jumlah undian tidak valid.', 400, 'INVALID_REQUEST');
+  }
+  const count = Number(text);
+  if (!Number.isSafeInteger(count) || count > 4294967295) {
+    throw new DomainError('Jumlah undian tidak valid.', 400, 'INVALID_REQUEST');
+  }
+  return count;
+}

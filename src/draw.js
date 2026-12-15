@@ -1,5 +1,5 @@
 import { query, withTransaction, nowWib } from './db.js';
-import { DomainError, cleanName, parsePositiveInt } from './validate.js';
+import { DomainError, cleanName, parsePositiveInt, parseNonNegativeInt } from './validate.js';
 
 const REQUIRED_ACTIVE_COUNT = 9;
 const REQUIRED_PRIZE_COUNT = 9;
@@ -344,4 +344,204 @@ export async function getPublicState() {
     total: Number(row.total),
     runId: Number(row.run_no)
   };
+}
+
+function staleStateError() {
+  return new DomainError(
+    'Status undian sudah berubah. Muat ulang halaman lalu coba lagi.',
+    409,
+    'STALE_STATE'
+  );
+}
+
+export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } = {}) {
+  const requestRunId = parsePositiveInt(runId);
+  const requestExpectedDrawn = parseNonNegativeInt(expectedDrawn);
+
+  return withTransaction(async (connection) => {
+    const event = await lockEvent(connection);
+    if (event.status !== 'running') throw staleStateError();
+    if (Number(event.run_no) !== requestRunId) throw staleStateError();
+
+    const [countRows] = await connection.execute('SELECT COUNT(*) AS n FROM draws');
+    const drawnBefore = Number(countRows[0].n);
+    if (drawnBefore !== requestExpectedDrawn) throw staleStateError();
+
+    const [assignmentRows] = await connection.execute(
+      `SELECT a.id, a.turn_no, a.participant_id, a.prize_id, p.name, pr.label, pr.year AS prize_year
+       FROM assignments a
+       JOIN participants p ON p.id = a.participant_id
+       JOIN prizes pr ON pr.id = a.prize_id
+       WHERE NOT EXISTS (SELECT 1 FROM draws d WHERE d.assignment_id = a.id)
+       ORDER BY a.turn_no
+       LIMIT 1`
+    );
+    if (assignmentRows.length === 0) throw staleStateError();
+    const assignment = assignmentRows[0];
+    const now = nowWib();
+
+    try {
+      await connection.execute(
+        `INSERT INTO draws
+           (assignment_id, participant_id, prize_id, prize_year, turn_no, drawn_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          assignment.id,
+          assignment.participant_id,
+          assignment.prize_id,
+          assignment.prize_year,
+          assignment.turn_no,
+          now
+        ]
+      );
+    } catch (error) {
+      if (error.code === 'ER_DUP_ENTRY') throw staleStateError();
+      throw error;
+    }
+
+    const [prizeCountRows] = await connection.execute('SELECT COUNT(*) AS n FROM prizes');
+    const total = Number(prizeCountRows[0].n);
+    const [remainingRows] = await connection.execute(
+      `SELECT COUNT(*) AS n
+       FROM assignments a
+       WHERE NOT EXISTS (SELECT 1 FROM draws d WHERE d.assignment_id = a.id)`
+    );
+    const finished = Number(remainingRows[0].n) === 0;
+    if (finished) {
+      await connection.execute(
+        "UPDATE events SET status = 'finished', finished_at = ?, updated_at = ? WHERE id = 1",
+        [now, now]
+      );
+    }
+
+    await audit(
+      connection,
+      actor,
+      'spin',
+      `Undian ke-${assignment.turn_no}: "${assignment.name}" mendapat ${assignment.label}.`,
+      ip
+    );
+    return {
+      winner: {
+        name: assignment.name,
+        year: Number(assignment.prize_year),
+        label: assignment.label
+      },
+      drawn: drawnBefore + 1,
+      total,
+      finished
+    };
+  });
+}
+
+export async function undoLastDraw(actor, ip) {
+  return withTransaction(async (connection) => {
+    const event = await lockEvent(connection);
+    if (event.status !== 'running' && event.status !== 'finished') {
+      throw new DomainError('Belum ada undian yang bisa dibatalkan.', 409, 'NO_DRAWS');
+    }
+    const [rows] = await connection.execute(
+      `SELECT d.id, d.turn_no, d.prize_year, p.name, pr.label
+       FROM draws d
+       JOIN participants p ON p.id = d.participant_id
+       JOIN prizes pr ON pr.id = d.prize_id
+       ORDER BY d.turn_no DESC
+       LIMIT 1`
+    );
+    if (rows.length === 0) {
+      throw new DomainError('Belum ada undian yang bisa dibatalkan.', 409, 'NO_DRAWS');
+    }
+    const last = rows[0];
+    await connection.execute('DELETE FROM draws WHERE id = ?', [last.id]);
+    const now = nowWib();
+    await connection.execute(
+      "UPDATE events SET status = 'running', finished_at = NULL, updated_at = ? WHERE id = 1",
+      [now]
+    );
+    await audit(
+      connection,
+      actor,
+      'event_undo',
+      `Membatalkan undian ke-${last.turn_no}: "${last.name}" (${last.label}).`,
+      ip
+    );
+    return {
+      removed: {
+        name: last.name,
+        year: Number(last.prize_year),
+        label: last.label,
+        turnNo: Number(last.turn_no)
+      }
+    };
+  });
+}
+
+export async function resetEvent(actor, ip) {
+  return withTransaction(async (connection) => {
+    const event = await lockEvent(connection);
+    if (event.status === 'draft') {
+      throw new DomainError(
+        'Acara belum dimulai; tidak ada hasil yang perlu direset.',
+        409,
+        'EVENT_NOT_STARTED'
+      );
+    }
+    const [drawRows] = await connection.execute('SELECT COUNT(*) AS n FROM draws');
+    const removedDraws = Number(drawRows[0].n);
+    await connection.execute('DELETE FROM draws');
+    await connection.execute('DELETE FROM assignments');
+    const now = nowWib();
+    await connection.execute(
+      "UPDATE events SET status = 'draft', started_at = NULL, finished_at = NULL, updated_at = ? WHERE id = 1",
+      [now]
+    );
+    await audit(
+      connection,
+      actor,
+      'event_reset',
+      `Mereset acara: ${removedDraws} undian dan assignment dihapus. Peserta dan pilihan Mobil 2023 dipertahankan.`,
+      ip
+    );
+    return { removedDraws };
+  });
+}
+
+export async function getSummary() {
+  const eventRows = await query('SELECT status FROM events WHERE id = 1');
+  if (eventRows.length === 0) {
+    throw new Error('Event belum diinisialisasi. Jalankan npm run db:setup.');
+  }
+  if (eventRows[0].status !== 'finished') return null;
+  const rows = await query(
+    `SELECT d.turn_no, p.name, pr.label, pr.year AS prize_year
+     FROM draws d
+     JOIN participants p ON p.id = d.participant_id
+     JOIN prizes pr ON pr.id = d.prize_id
+     ORDER BY d.turn_no`
+  );
+  return {
+    winners: rows.map((row) => ({
+      turnNo: Number(row.turn_no),
+      name: row.name,
+      year: Number(row.prize_year),
+      label: row.label
+    }))
+  };
+}
+
+export async function listResults() {
+  const rows = await query(
+    `SELECT d.turn_no, p.name, pr.label, pr.year AS prize_year, d.drawn_at
+     FROM draws d
+     JOIN participants p ON p.id = d.participant_id
+     JOIN prizes pr ON pr.id = d.prize_id
+     ORDER BY d.turn_no`
+  );
+  return rows.map((row) => ({
+    turnNo: Number(row.turn_no),
+    name: row.name,
+    year: Number(row.prize_year),
+    label: row.label,
+    drawnAt: row.drawn_at
+  }));
 }

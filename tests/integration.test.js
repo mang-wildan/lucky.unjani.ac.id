@@ -16,7 +16,12 @@ const {
   removeParticipant,
   setPrewinners,
   startEvent,
-  getPublicState
+  getPublicState,
+  spin,
+  undoLastDraw,
+  resetEvent,
+  getSummary,
+  listResults
 } = await import('../src/draw.js');
 const { cleanName, DomainError } = await import('../src/validate.js');
 const { query, closePool } = await import('../src/db.js');
@@ -59,6 +64,14 @@ async function configureNine() {
   await setPrewinners(prewinnerIds, 'admin', '127.0.0.1');
   return prewinnerIds;
 }
+
+async function startConfiguredEvent() {
+  await configureNine();
+  return startEvent('admin', '127.0.0.1');
+}
+
+const PREWINNER_NAMES = new Set(['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
+const EXPECTED_YEARS = NINE_ACTIVE.map((name) => (PREWINNER_NAMES.has(name) ? 2023 : 2026));
 
 test('cleanName merapikan spasi dan menolak input tidak valid', () => {
   assert.equal(cleanName('  Fakultas   Hukum  '), 'Fakultas Hukum');
@@ -290,4 +303,149 @@ test('startEvent menolak prewinner nonaktif meski jumlah peserta aktif tetap 9',
   );
   assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'draft');
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM assignments'))[0].n), 0);
+});
+
+test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringkasan', async () => {
+  await startConfiguredEvent();
+
+  for (let i = 0; i < 9; i += 1) {
+    const result = await spin({
+      runId: 1,
+      expectedDrawn: i,
+      actor: 'front',
+      ip: '127.0.0.1'
+    });
+    assert.equal(result.winner.name, NINE_ACTIVE[i]);
+    assert.equal(result.winner.year, EXPECTED_YEARS[i]);
+    assert.equal(result.winner.label, `Mobil ${EXPECTED_YEARS[i]}`);
+    assert.equal(result.drawn, i + 1);
+    assert.equal(result.total, 9);
+    assert.equal(result.finished, i === 8);
+    if (i < 8) assert.equal(await getSummary(), null);
+  }
+
+  const event = (await query('SELECT status, finished_at FROM events WHERE id = 1'))[0];
+  assert.equal(event.status, 'finished');
+  assert.match(event.finished_at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  assert.deepEqual(await getPublicState(), { status: 'finished', drawn: 9, total: 9, runId: 1 });
+
+  const summary = await getSummary();
+  assert.equal(summary.winners.length, 9);
+  assert.deepEqual(summary.winners.map((winner) => winner.name), NINE_ACTIVE);
+  assert.deepEqual(summary.winners.map((winner) => winner.year), EXPECTED_YEARS);
+  assert.deepEqual(summary.winners.map((winner) => winner.turnNo), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+  const results = await listResults();
+  assert.equal(results.length, 9);
+  assert.equal(results[0].name, NINE_ACTIVE[0]);
+  assert.match(results[0].drawnAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'spin'"))[0].n), 9);
+});
+
+test('spin menolak state basi dan dua spin bersamaan hanya menghasilkan satu draw', async () => {
+  await startConfiguredEvent();
+
+  await assert.rejects(
+    spin({ runId: 1, expectedDrawn: 1, actor: 'front', ip: '127.0.0.1' }),
+    (error) => error instanceof DomainError && error.status === 409 && error.code === 'STALE_STATE'
+  );
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 0);
+
+  const outcomes = await Promise.allSettled([
+    spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' }),
+    spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' })
+  ]);
+  const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+  const rejected = outcomes.filter((outcome) => outcome.status === 'rejected');
+  assert.equal(fulfilled.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.ok(rejected[0].reason instanceof DomainError);
+  assert.equal(rejected[0].reason.status, 409);
+  assert.equal(rejected[0].reason.code, 'STALE_STATE');
+  assert.equal(fulfilled[0].value.winner.name, NINE_ACTIVE[0]);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 1);
+
+  await assert.rejects(
+    spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' }),
+    (error) => error.code === 'STALE_STATE'
+  );
+  await assert.rejects(
+    spin({ runId: 999, expectedDrawn: 1, actor: 'front', ip: '127.0.0.1' }),
+    (error) => error.code === 'STALE_STATE'
+  );
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 1);
+});
+
+test('spin ditolak sebelum acara dimulai dan sesudah selesai', async () => {
+  await assert.rejects(
+    spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' }),
+    (error) => error instanceof DomainError && error.code === 'STALE_STATE'
+  );
+
+  await startConfiguredEvent();
+  for (let i = 0; i < 9; i += 1) {
+    await spin({ runId: 1, expectedDrawn: i, actor: 'front', ip: '127.0.0.1' });
+  }
+  await assert.rejects(
+    spin({ runId: 1, expectedDrawn: 9, actor: 'front', ip: '127.0.0.1' }),
+    (error) => error instanceof DomainError && error.code === 'STALE_STATE'
+  );
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 9);
+});
+
+test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat diputar ulang', async () => {
+  await startConfiguredEvent();
+  for (let i = 0; i < 9; i += 1) {
+    await spin({ runId: 1, expectedDrawn: i, actor: 'front', ip: '127.0.0.1' });
+  }
+
+  const undone = await undoLastDraw('admin', '127.0.0.1');
+  assert.equal(undone.removed.name, NINE_ACTIVE[8]);
+  assert.equal(undone.removed.turnNo, 9);
+  const event = (await query('SELECT status, finished_at FROM events WHERE id = 1'))[0];
+  assert.equal(event.status, 'running');
+  assert.equal(event.finished_at, null);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 8);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM assignments'))[0].n), 9);
+  assert.equal(await getSummary(), null);
+
+  const replay = await spin({ runId: 1, expectedDrawn: 8, actor: 'front', ip: '127.0.0.1' });
+  assert.equal(replay.winner.name, NINE_ACTIVE[8]);
+  assert.equal(replay.finished, true);
+  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_undo'"))[0].n), 1);
+});
+
+test('undoLastDraw menolak bila belum ada draw', async () => {
+  await startConfiguredEvent();
+  await assert.rejects(
+    undoLastDraw('admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'NO_DRAWS'
+  );
+});
+
+test('resetEvent membersihkan hasil dan assignment tetapi mempertahankan peserta, prewinner, dan audit', async () => {
+  await startConfiguredEvent();
+  for (let i = 0; i < 9; i += 1) {
+    await spin({ runId: 1, expectedDrawn: i, actor: 'front', ip: '127.0.0.1' });
+  }
+  const auditBefore = Number((await query('SELECT COUNT(*) AS n FROM audit_logs'))[0].n);
+
+  const reset = await resetEvent('admin', '127.0.0.1');
+  assert.equal(reset.removedDraws, 9);
+  const event = (await query('SELECT status, started_at, finished_at FROM events WHERE id = 1'))[0];
+  assert.equal(event.status, 'draft');
+  assert.equal(event.started_at, null);
+  assert.equal(event.finished_at, null);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 0);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM assignments'))[0].n), 0);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM participants WHERE active = 1'))[0].n), 9);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM prewinners'))[0].n), 2);
+  assert.equal(Number((await query('SELECT COUNT(*) AS n FROM audit_logs'))[0].n), auditBefore + 1);
+  assert.equal(await getSummary(), null);
+  assert.deepEqual(await getPublicState(), { status: 'draft', drawn: 0, total: 9, runId: 1 });
+  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_reset'"))[0].n), 1);
+
+  const restarted = await startEvent('admin', '127.0.0.1');
+  assert.equal(restarted.runId, 2);
+  assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'running');
 });
