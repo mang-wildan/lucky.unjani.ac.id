@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#062E1B">
+  <title>Undian Fakultas UNJANI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/russo-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/front.js"></script>
+</head>
+<body class="front-page" data-view="loading">
+  <header class="front-header">
+    <div class="brand">
+      <svg class="brand-emblem" viewBox="0 0 72 72" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="36" cy="36" r="32" stroke="currentColor" stroke-width="2"/>
+        <circle cx="36" cy="36" r="22" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+        <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M36 4v13"/><path d="M36 55v13"/><path d="M4 36h13"/><path d="M55 36h13"/>
+          <path d="M13.4 13.4l9.2 9.2"/><path d="M49.4 49.4l9.2 9.2"/>
+          <path d="M58.6 13.4L49.4 22.6"/><path d="M22.6 49.4l-9.2 9.2"/>
+        </g>
+        <path d="M36 23.5l3.8 7.7 8.5 1.2-6.2 6 1.5 8.4L36 42.9l-7.6 3.9 1.5-8.4-6.2-6 8.5-1.2z" fill="currentColor"/>
+      </svg>
+      <p class="eyebrow">Seremoni Undian Hadiah</p>
+      <h1>Undian Fakultas <span>UNJANI</span></h1>
+      <p class="brand-sub">Universitas Jenderal Achmad Yani</p>
+    </div>
+  </header>
+
+  <main class="front-main" id="mainContent">
+    <section class="stage" id="stageSection" aria-labelledby="stageTitle">
+      <h2 class="sr-only" id="stageTitle">Roda undian hadiah</h2>
+
+      <div class="wheel-column">
+        <div class="wheel-shell">
+          <div class="wheel-pointer" aria-hidden="true">
+            <svg viewBox="0 0 44 72" fill="none" focusable="false">
+              <defs>
+                <linearGradient id="pointerGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FDE68A"/>
+                  <stop offset="1" stop-color="#F5C518"/>
+                </linearGradient>
+              </defs>
+              <path d="M22 70L7 36c4.6 2.4 9.6 3.6 15 3.6S37.4 38.4 42 36L22 70Z" fill="#062E1B"/>
+              <path d="M22 64L10.5 40.5c3.7 1.5 7.5 2.2 11.5 2.2s7.8-.7 11.5-2.2L22 64Z" fill="url(#pointerGold)"/>
+              <circle cx="22" cy="17" r="13" fill="url(#pointerGold)" stroke="#062E1B" stroke-width="3"/>
+              <circle cx="22" cy="17" r="5" fill="#062E1B"/>
+            </svg>
+          </div>
+          <canvas
+            id="wheelCanvas"
+            class="wheel-canvas"
+            role="img"
+            aria-label="Roda undian dengan 9 segmen berlabel MOBIL"
+          ></canvas>
+          <div class="wheel-hub" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="currentColor" focusable="false">
+              <path d="M16 2.5l3.1 8.2 8.8 1-6.6 5.5 2 8.7L16 21.4 8.7 25.9l2-8.7L4.1 11.7l8.8-1z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <aside class="control-panel" aria-label="Progres dan kontrol undian">
+        <div class="round-block">
+          <p class="round-kicker">Undian ke-</p>
+          <p class="round-counter">
+            <span class="round-number" id="drawNumber">1</span>
+            <span class="round-of">dari <span id="totalRounds">9</span></span>
+          </p>
+        </div>
+
+        <ol class="progress-dots" id="progressDots" aria-hidden="true"></ol>
+
+        <p class="status-text" id="statusText" role="status" aria-live="polite">Memuat status acara…</p>
+
+        <button class="spin-button" id="spinButton" type="button" disabled>
+          <span>SPIN</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="remaining-badge">
+          <span>Sisa hadiah</span>
+          <strong id="remainingCount">9</strong>
+        </div>
+      </aside>
+    </section>
+
+    <section class="summary-screen" id="summarySection" aria-labelledby="summaryTitle" hidden>
+      <header class="summary-heading">
+        <p class="eyebrow">Acara Selesai</p>
+        <h2 id="summaryTitle" tabindex="-1">Daftar Pemenang</h2>
+        <p class="summary-sub">Selamat kepada para pemenang undian.</p>
+      </header>
+      <p class="summary-status" id="summaryStatus" role="status" hidden>Memuat daftar pemenang…</p>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </section>
+  </main>
+
+  <footer class="front-footer">
+    <p>Panitia Undian Fakultas UNJANI</p>
+  </footer>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <dialog
+    class="result-dialog"
+    id="resultDialog"
+    aria-labelledby="resultTitle"
+    aria-describedby="resultName resultPrize"
+    aria-modal="true"
+  >
+    <canvas class="confetti-layer" id="confettiCanvas" aria-hidden="true"></canvas>
+    <div class="result-card">
+      <div class="result-medallion" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="currentColor" focusable="false">
+          <path d="M16 2.5l3.1 8.2 8.8 1-6.6 5.5 2 8.7L16 21.4 8.7 25.9l2-8.7L4.1 11.7l8.8-1z"/>
+        </svg>
+      </div>
+      <p class="eyebrow result-eyebrow">Undian ke-<span id="resultTurn">1</span> selesai</p>
+      <h2 class="result-title" id="resultTitle">SELAMAT!</h2>
+      <p class="result-name" id="resultName"></p>
+      <p class="result-prize" id="resultPrize"></p>
+      <button class="result-button" id="resultContinue" type="button" autofocus>Lanjut</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">
+      Aplikasi ini memerlukan JavaScript untuk menampilkan roda undian.
+      Aktifkan JavaScript di browser, lalu muat ulang halaman.
+    </div>
+  </noscript>
+</body>
+</html>

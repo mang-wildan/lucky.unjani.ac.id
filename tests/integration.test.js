@@ -2,6 +2,7 @@ import 'dotenv/config';
 import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 
 const testDbName = process.env.TEST_DB_NAME || 'unjani_undian_test';
 if (!testDbName.endsWith('_test')) {
@@ -75,6 +76,19 @@ async function startConfiguredEvent() {
 
 const PREWINNER_NAMES = new Set(['Fakultas Ekonomi dan Bisnis', 'Fakultas Teknik']);
 const EXPECTED_YEARS = NINE_ACTIVE.map((name) => (PREWINNER_NAMES.has(name) ? 2023 : 2026));
+const ALL_FACULTIES = [
+  'Fakultas Hukum',
+  'Fakultas Kedokteran',
+  'Fakultas Psikologi',
+  'Fakultas Kedokteran Gigi',
+  'Fakultas Ilmu Sosial dan Ilmu Politik',
+  'Fakultas Ilmu dan Teknologi Kesehatan',
+  'Fakultas Sains dan Informatika',
+  'Fakultas Farmasi',
+  'Fakultas Teknik',
+  'Fakultas Teknologi Manufaktur',
+  'Fakultas Ekonomi dan Bisnis'
+];
 
 async function withServer(fn) {
   const server = createApp().listen(0, '127.0.0.1');
@@ -551,5 +565,45 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     const missingResponse = await fetch(`${baseUrl}/api/tidak-ada`);
     assert.equal(missingResponse.status, 404);
     assert.match(missingResponse.headers.get('content-type'), /application\/json/);
+  });
+});
+
+test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async () => {
+  const resource = (relativePath) => readFile(new URL(`../public/${relativePath}`, import.meta.url), 'utf8');
+  const html = await resource('index.html');
+  const css = await resource('style.css');
+  const jsFiles = await Promise.all([
+    resource('js/front.js'),
+    resource('js/wheel.js'),
+    resource('js/confetti.js')
+  ]);
+  const allSources = [html, css, ...jsFiles];
+
+  for (const name of ALL_FACULTIES) {
+    for (const source of allSources) {
+      assert.equal(source.includes(name), false, `Nama "${name}" bocor di aset front.`);
+    }
+  }
+  for (const source of [html, ...jsFiles]) {
+    assert.equal(source.includes('Mobil 2023'), false);
+    assert.equal(source.includes('Mobil 2026'), false);
+    assert.equal(/2023|2026/.test(source), false);
+  }
+});
+
+test('halaman front disajikan dengan header keamanan dan aset yang benar', async () => {
+  await withServer(async (baseUrl) => {
+    const page = await fetch(`${baseUrl}/`);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-type'), /text\/html/);
+    assert.ok(page.headers.get('content-security-policy'));
+    const html = await page.text();
+    assert.match(html, /Undian Fakultas/);
+    for (const name of ALL_FACULTIES) assert.equal(html.includes(name), false);
+
+    for (const assetPath of ['/style.css', '/js/front.js', '/js/wheel.js', '/js/confetti.js', '/favicon.svg']) {
+      const asset = await fetch(`${baseUrl}${assetPath}`);
+      assert.equal(asset.status, 200, assetPath);
+    }
   });
 });
