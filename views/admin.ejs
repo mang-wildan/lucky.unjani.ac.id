@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#062E1B">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard Admin · Undian Fakultas UNJANI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/russo-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin-page">
+  <header class="admin-topbar">
+    <div class="admin-brand">
+      <svg class="brand-emblem" viewBox="0 0 72 72" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="36" cy="36" r="32" stroke="currentColor" stroke-width="2"/>
+        <circle cx="36" cy="36" r="22" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+        <path d="M36 23.5l3.8 7.7 8.5 1.2-6.2 6 1.5 8.4L36 42.9l-7.6 3.9 1.5-8.4-6.2-6 8.5-1.2z" fill="currentColor"/>
+      </svg>
+      <div>
+        <p class="eyebrow">Panel Panitia</p>
+        <h1>Undian Fakultas <span>UNJANI</span></h1>
+      </div>
+    </div>
+    <div class="admin-actions">
+      <a class="button-ghost" href="/" target="_blank" rel="noopener">Buka Layar Undian</a>
+      <span class="admin-user">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M4.5 20c.8-3.7 3.6-6 7.5-6s6.7 2.3 7.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span><%= admin.username %></span>
+      </span>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="button-ghost" type="submit">Keluar</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">Panel Panitia</p>
+        <h2>Dashboard Admin</h2>
+        <p class="admin-sub">Kelola peserta, pilihan rahasia, dan jalannya undian dari satu tempat.</p>
+      </div>
+    </div>
+
+    <% if (locals.flash) { %>
+      <div class="alert <%= flash.type === 'error' ? 'alert-error' : 'alert-success' %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>">
+        <%= flash.message %>
+      </div>
+    <% } %>
+
+    <section class="placeholder-card">
+      <h3>Dashboard siap dilengkapi</h3>
+      <p>Data peserta, pilihan Mobil 2023, monitor, dan audit log akan tampil di halaman ini.</p>
+    </section>
+  </main>
+</body>
+</html>

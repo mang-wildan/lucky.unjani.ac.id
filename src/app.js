@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import publicRouter from '../routes/public.js';
+import adminRouter from '../routes/admin.js';
+import { createSessionMiddleware } from './auth.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -11,6 +13,8 @@ export function createApp() {
   const app = express();
   if (config.trustProxy) app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  app.set('views', path.join(root, 'views'));
+  app.set('view engine', 'ejs');
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -34,6 +38,7 @@ export function createApp() {
   app.use(express.json({ limit: '10kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
+  app.use('/admin', createSessionMiddleware(), adminRouter);
   app.use(express.static(path.join(root, 'public'), { index: 'index.html', extensions: false }));
   app.use('/api', publicRouter);
 

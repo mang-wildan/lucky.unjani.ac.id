@@ -28,7 +28,8 @@ const {
   listResults
 } = await import('../src/draw.js');
 const { cleanName, DomainError } = await import('../src/validate.js');
-const { query, closePool } = await import('../src/db.js');
+const { query, execute, closePool, nowWib } = await import('../src/db.js');
+const { hashPassword } = await import('../src/auth.js');
 
 beforeEach(async () => {
   await resetTestDb();
@@ -89,6 +90,42 @@ const ALL_FACULTIES = [
   'Fakultas Teknologi Manufaktur',
   'Fakultas Ekonomi dan Bisnis'
 ];
+const TEST_ADMIN_USERNAME = 'admin';
+const TEST_ADMIN_PASSWORD = 'TestAdmin-2026!';
+
+function setCookieHeaders(response) {
+  if (typeof response.headers.getSetCookie === 'function') {
+    return response.headers.getSetCookie();
+  }
+  const cookie = response.headers.get('set-cookie');
+  return cookie ? [cookie] : [];
+}
+
+function sessionCookie(response) {
+  const header = setCookieHeaders(response)[0] || '';
+  return header.split(';')[0];
+}
+
+async function seedTestAdmin() {
+  const passwordHash = await hashPassword(TEST_ADMIN_PASSWORD);
+  await execute(
+    'INSERT INTO admins (username, password_hash, created_at) VALUES (?, ?, ?)',
+    [TEST_ADMIN_USERNAME, passwordHash, nowWib()]
+  );
+}
+
+async function openLoginForm(baseUrl) {
+  const response = await fetch(`${baseUrl}/admin/login`, { redirect: 'manual' });
+  const html = await response.text();
+  const rawCookie = setCookieHeaders(response)[0] || '';
+  return {
+    response,
+    html,
+    cookie: rawCookie.split(';')[0],
+    rawCookie,
+    csrfToken: html.match(/name="_csrf" value="([^"]+)"/)?.[1] || ''
+  };
+}
 
 async function withServer(fn) {
   const server = createApp().listen(0, '127.0.0.1');
@@ -605,5 +642,121 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
       const asset = await fetch(`${baseUrl}${assetPath}`);
       assert.equal(asset.status, 200, assetPath);
     }
+  });
+});
+
+test('admin dilindungi login dan form login memiliki sesi, CSRF, dan cookie aman', async () => {
+  await seedTestAdmin();
+  await withServer(async (baseUrl) => {
+    const unauthenticated = await fetch(`${baseUrl}/admin`, { redirect: 'manual' });
+    assert.equal(unauthenticated.status, 302);
+    assert.equal(unauthenticated.headers.get('location'), '/admin/login');
+
+    const form = await openLoginForm(baseUrl);
+    assert.equal(form.response.status, 200);
+    assert.equal(form.response.headers.get('cache-control'), 'no-store');
+    assert.match(form.html, /Masuk Admin/);
+    assert.match(form.cookie, /=.+/);
+    assert.match(form.csrfToken, /^[0-9a-f]{64}$/);
+    assert.match(form.rawCookie, /HttpOnly/i);
+    assert.match(form.rawCookie, /SameSite=Lax/i);
+
+    const withoutCsrf = await fetch(`${baseUrl}/admin/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: form.cookie
+      },
+      body: new URLSearchParams({
+        username: TEST_ADMIN_USERNAME,
+        password: TEST_ADMIN_PASSWORD
+      })
+    });
+    assert.equal(withoutCsrf.status, 403);
+  });
+});
+
+test('login admin berhasil, dashboard terlindungi, logout menghapus sesi, dan audit tercatat', async () => {
+  await seedTestAdmin();
+  await withServer(async (baseUrl) => {
+    const form = await openLoginForm(baseUrl);
+
+    const failedLogin = await fetch(`${baseUrl}/admin/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: form.cookie
+      },
+      body: new URLSearchParams({
+        username: TEST_ADMIN_USERNAME,
+        password: 'password-salah',
+        _csrf: form.csrfToken
+      })
+    });
+    assert.equal(failedLogin.status, 401);
+    const failedHtml = await failedLogin.text();
+    assert.match(failedHtml, /Username atau password salah/);
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'login_failed'"))[0].n),
+      1
+    );
+
+    const successfulLogin = await fetch(`${baseUrl}/admin/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: form.cookie
+      },
+      body: new URLSearchParams({
+        username: TEST_ADMIN_USERNAME,
+        password: TEST_ADMIN_PASSWORD,
+        _csrf: form.csrfToken
+      })
+    });
+    assert.equal(successfulLogin.status, 303);
+    assert.equal(successfulLogin.headers.get('location'), '/admin');
+    const adminCookie = sessionCookie(successfulLogin) || form.cookie;
+    assert.match(adminCookie, /=.+/);
+
+    const dashboard = await fetch(`${baseUrl}/admin`, {
+      headers: { Cookie: adminCookie }
+    });
+    assert.equal(dashboard.status, 200);
+    assert.equal(dashboard.headers.get('cache-control'), 'no-store');
+    const dashboardHtml = await dashboard.text();
+    assert.match(dashboardHtml, /Dashboard Admin/);
+    const dashboardCsrf = dashboardHtml.match(/name="_csrf" value="([^"]+)"/)?.[1] || '';
+    assert.match(dashboardCsrf, /^[0-9a-f]{64}$/);
+
+    const logout = await fetch(`${baseUrl}/admin/logout`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: adminCookie
+      },
+      body: new URLSearchParams({ _csrf: dashboardCsrf })
+    });
+    assert.equal(logout.status, 303);
+    assert.equal(logout.headers.get('location'), '/admin/login');
+
+    const afterLogout = await fetch(`${baseUrl}/admin`, {
+      redirect: 'manual',
+      headers: { Cookie: adminCookie }
+    });
+    assert.equal(afterLogout.status, 302);
+    assert.equal(afterLogout.headers.get('location'), '/admin/login');
+
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'login_success'"))[0].n),
+      1
+    );
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'logout'"))[0].n),
+      1
+    );
   });
 });

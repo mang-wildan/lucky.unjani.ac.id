@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#062E1B">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Masuk Admin · Undian Fakultas UNJANI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/russo-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin-page login-page">
+  <main class="login-shell">
+    <div class="login-brand">
+      <svg class="brand-emblem" viewBox="0 0 72 72" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="36" cy="36" r="32" stroke="currentColor" stroke-width="2"/>
+        <circle cx="36" cy="36" r="22" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+        <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M36 4v13"/><path d="M36 55v13"/><path d="M4 36h13"/><path d="M55 36h13"/>
+          <path d="M13.4 13.4l9.2 9.2"/><path d="M49.4 49.4l9.2 9.2"/>
+          <path d="M58.6 13.4L49.4 22.6"/><path d="M22.6 49.4l-9.2 9.2"/>
+        </g>
+        <path d="M36 23.5l3.8 7.7 8.5 1.2-6.2 6 1.5 8.4L36 42.9l-7.6 3.9 1.5-8.4-6.2-6 8.5-1.2z" fill="currentColor"/>
+      </svg>
+      <p class="eyebrow">Seremoni Undian Hadiah</p>
+      <p class="login-brand-title">Undian Fakultas <span>UNJANI</span></p>
+    </div>
+
+    <section class="login-card" aria-labelledby="loginTitle">
+      <p class="eyebrow">Area Panitia</p>
+      <h1 id="loginTitle">Masuk Admin</h1>
+      <p class="login-sub">Masukkan akun panitia untuk mengelola acara.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form method="post" action="/admin/login" class="form-stack">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            class="input"
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            maxlength="50"
+            value="<%= username %>"
+            autofocus
+          >
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            class="input"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <button class="button-primary" type="submit">Masuk</button>
+      </form>
+    </section>
+
+    <p class="login-foot"><a class="link" href="/">Kembali ke layar undian</a></p>
+  </main>
+</body>
+</html>

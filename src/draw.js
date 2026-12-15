@@ -1,4 +1,4 @@
-import { query, withTransaction, nowWib } from './db.js';
+import { query, execute, withTransaction, nowWib } from './db.js';
 import { DomainError, cleanName, parsePositiveInt, parseNonNegativeInt } from './validate.js';
 
 const REQUIRED_ACTIVE_COUNT = 9;
@@ -37,11 +37,18 @@ async function findParticipant(connection, id) {
   return rows[0] ?? null;
 }
 
+const AUDIT_INSERT = 'INSERT INTO audit_logs (actor, action, detail, ip, created_at) VALUES (?, ?, ?, ?, ?)';
+
+function auditValues(actor, action, detail, ip) {
+  return [String(actor || 'system').slice(0, 50), action, detail ?? null, ip ?? null, nowWib()];
+}
+
 async function audit(connection, actor, action, detail, ip) {
-  await connection.execute(
-    'INSERT INTO audit_logs (actor, action, detail, ip, created_at) VALUES (?, ?, ?, ?, ?)',
-    [String(actor || 'system').slice(0, 50), action, detail ?? null, ip ?? null, nowWib()]
-  );
+  await connection.execute(AUDIT_INSERT, auditValues(actor, action, detail, ip));
+}
+
+export async function logAudit(actor, action, detail, ip) {
+  await execute(AUDIT_INSERT, auditValues(actor, action, detail, ip));
 }
 
 function duplicateNameError(error, name) {
