@@ -253,7 +253,7 @@ export async function startEvent(actor, ip) {
     }
 
     const [prizeRows] = await connection.execute(
-      'SELECT id, label, year, unit_no FROM prizes ORDER BY year, unit_no'
+      'SELECT id, label, `year`, unit_no FROM prizes ORDER BY `year`, unit_no'
     );
     const prizes2023 = prizeRows.filter((row) => Number(row.year) === 2023);
     const prizes2026 = prizeRows.filter((row) => Number(row.year) === 2026);
@@ -375,7 +375,7 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
     if (drawnBefore !== requestExpectedDrawn) throw staleStateError();
 
     const [assignmentRows] = await connection.execute(
-      `SELECT a.id, a.turn_no, a.participant_id, a.prize_id, p.name, pr.label, pr.year AS prize_year
+      `SELECT a.id, a.turn_no, a.participant_id, a.prize_id, p.name, pr.label, pr.\`year\` AS prize_year
        FROM assignments a
        JOIN participants p ON p.id = a.participant_id
        JOIN prizes pr ON pr.id = a.prize_id
@@ -520,7 +520,7 @@ export async function getSummary() {
   }
   if (eventRows[0].status !== 'finished') return null;
   const rows = await query(
-    `SELECT d.turn_no, p.name, pr.label, pr.year AS prize_year
+    `SELECT d.turn_no, p.name, pr.label, pr.\`year\` AS prize_year
      FROM draws d
      JOIN participants p ON p.id = d.participant_id
      JOIN prizes pr ON pr.id = d.prize_id
@@ -538,7 +538,7 @@ export async function getSummary() {
 
 export async function listResults() {
   const rows = await query(
-    `SELECT d.turn_no, p.name, pr.label, pr.year AS prize_year, d.drawn_at
+    `SELECT d.turn_no, p.name, pr.label, pr.\`year\` AS prize_year, d.drawn_at
      FROM draws d
      JOIN participants p ON p.id = d.participant_id
      JOIN prizes pr ON pr.id = d.prize_id
@@ -565,11 +565,11 @@ async function readAdminEvent() {
 
 async function readPrizesSummary() {
   const rows = await query(
-    `SELECT p.year, p.label, COUNT(*) AS total, COUNT(d.id) AS drawn
+    `SELECT p.\`year\`, p.label, COUNT(*) AS total, COUNT(d.id) AS drawn
      FROM prizes p
      LEFT JOIN draws d ON d.prize_id = p.id
-     GROUP BY p.year, p.label
-     ORDER BY p.year DESC, p.label`
+     GROUP BY p.\`year\`, p.label
+     ORDER BY p.\`year\` DESC, p.label`
   );
   return rows.map((row) => {
     const total = Number(row.total);
@@ -586,7 +586,7 @@ async function readPrizesSummary() {
 
 async function readMonitorRows() {
   const rows = await query(
-    `SELECT a.turn_no, p.name, pr.year AS prize_year, pr.label, d.drawn_at
+    `SELECT a.turn_no, p.name, pr.\`year\` AS prize_year, pr.label, d.drawn_at
      FROM assignments a
      JOIN participants p ON p.id = a.participant_id
      JOIN prizes pr ON pr.id = a.prize_id

@@ -112,6 +112,7 @@ async function pollMonitor() {
 }
 
 if (eventStatus === 'running') {
+  // ponytail: polling 4 detik cukup untuk satu layar admin; pakai SSE/WebSocket bila butuh latensi lebih rendah.
   window.setInterval(() => {
     if (!document.hidden) pollMonitor();
   }, 4000);

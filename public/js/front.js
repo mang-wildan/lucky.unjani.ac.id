@@ -344,6 +344,7 @@ if (document.fonts?.ready) {
 
 renderState();
 await syncState();
+// ponytail: polling ringan 3 detik; satu acara tidak membutuhkan WebSocket.
 window.setInterval(() => {
   if (!document.hidden) syncState();
 }, POLL_INTERVAL_MS);

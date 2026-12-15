@@ -330,7 +330,7 @@ test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', a
   assert.equal(event.finished_at, null);
 
   const assignments = await query(`
-    SELECT a.turn_no, a.participant_id, p.name, pr.year AS prize_year, pr.label, a.prize_id
+    SELECT a.turn_no, a.participant_id, p.name, pr.\`year\` AS prize_year, pr.label, a.prize_id
     FROM assignments a
     JOIN participants p ON p.id = a.participant_id
     JOIN prizes pr ON pr.id = a.prize_id
@@ -341,8 +341,8 @@ test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', a
     assert.equal(Number(row.prize_year), prewinnerIds.includes(row.participant_id) ? 2023 : 2026);
   }
   assert.equal(Number((await query('SELECT COUNT(DISTINCT prize_id) AS n FROM assignments'))[0].n), 9);
-  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE year = 2023"))[0].n), 2);
-  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE year = 2026"))[0].n), 7);
+  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE `year` = 2023"))[0].n), 2);
+  assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE `year` = 2026"))[0].n), 7);
 
   assert.deepEqual(await getPublicState(), { status: 'running', drawn: 0, total: 9, runId: 1 });
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_start'"))[0].n), 1);

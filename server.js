@@ -3,7 +3,14 @@ import { createApp } from './src/app.js';
 import { config } from './src/config.js';
 import { closePool } from './src/db.js';
 
-const app = createApp();
+let app;
+try {
+  app = createApp();
+} catch (error) {
+  console.error(`Gagal memulai aplikasi: ${error.message}`);
+  process.exit(1);
+}
+
 const server = app.listen(config.port, config.host, () => {
   console.log(`Undian Fakultas UNJANI berjalan di http://${config.host}:${config.port}`);
 });
