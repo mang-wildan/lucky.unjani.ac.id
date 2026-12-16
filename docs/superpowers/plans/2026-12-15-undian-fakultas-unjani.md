@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Amendemen 2026-12-15:** Setelah implementasi awal, pengguna mengoreksi model peserta menjadi **Unit Kerja + Nama**; urutan A–Z memakai **Nama** dan hasil menampilkan keduanya. Logo resmi yang diunggah pengguna dipakai di atas latar putih. Langkah historis di bawah yang menyebut `name` sebagai nama fakultas sudah digantikan oleh design doc yang diperbarui dan migrasi `database/migrations/001-unit-kerja-dan-nama.sql`.
+> **Amendemen 2026-12-15/16:** Setelah implementasi awal, pengguna mengoreksi model peserta menjadi **Unit Kerja + Nama**; urutan A–Z memakai **Nama**, sedangkan pengumuman publik hanya menampilkan **Unit Kerja + hadiah**. Logo resmi yang diunggah pengguna dipakai di atas latar putih, dan tema aplikasi diubah menjadi latar putih. Langkah historis di bawah yang menyebut `name` sebagai nama fakultas sudah digantikan oleh design doc yang diperbarui dan migrasi `database/migrations/001-unit-kerja-dan-nama.sql`.
 
 **Goal:** Build the server-authoritative UNJANI faculty prize-draw app: 9 active participants, 9 prizes (7 Mobil 2026 + 2 Mobil 2023), a public projector wheel that never reveals names early, and a single-admin dashboard.
 

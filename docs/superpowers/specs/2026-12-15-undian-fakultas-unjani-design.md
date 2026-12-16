@@ -1,13 +1,13 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan, diverifikasi, dengan amendemen **Unit Kerja + Nama** dan logo resmi
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
 ## 1. Ringkasan
 
-Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal Nama + Unit Kerja + hadiah setelah spin, dan ringkasan setelah semua undian selesai.
+Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan berlatar putih hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal Unit Kerja + hadiah setelah spin, dan ringkasan Unit Kerja + hadiah setelah semua undian selesai.
 
 ### Keputusan pengguna
 
@@ -217,7 +217,7 @@ Front meminta hasil **setelah animasi roda selesai**. Backend yang menentukan pe
 4. Insert ke `draws`; constraint unik menjadi penjaga terakhir.
 5. Insert audit log.
 6. Bila draw terakhir (ke-9) baru saja dibuat, ubah event menjadi `finished` dan isi `finished_at`.
-7. `COMMIT`; kembalikan nama peserta, unit kerja, label/tahun hadiah, jumlah draw terbaru, dan status selesai.
+7. `COMMIT`; kembalikan unit kerja, label/tahun hadiah, jumlah draw terbaru, dan status selesai. Nama peserta tidak disertakan dalam respons publik.
 
 Rincian pengaman:
 
@@ -238,8 +238,8 @@ Rincian pengaman:
 | Endpoint | Isi | Catatan |
 |---|---|---|
 | `GET /api/state` | `status`, `drawn`, `total` (9), `runId` | Tanpa nama, tahun pemenang, urutan, jumlah peserta aktif, atau assignment |
-| `POST /api/spin` | Body JSON `{ runId, expectedDrawn }`; respons hanya hasil undian saat ini: nama, unit kerja, label/tahun hadiah, jumlah draw, status selesai | Hanya menerima JSON same-origin; memakai transaksi di atas |
-| `GET /api/summary` | 9 pemenang setelah event `finished`, terurut menurut giliran | Sebelum `finished`, tidak mengembalikan nama/pemenang |
+| `POST /api/spin` | Body JSON `{ runId, expectedDrawn }`; respons hanya hasil undian saat ini: unit kerja, label/tahun hadiah, jumlah draw, status selesai | Hanya menerima JSON same-origin; memakai transaksi di atas. Nama peserta tidak dikirim ke front. |
+| `GET /api/summary` | 9 pemenang setelah event `finished`, terurut menurut giliran (unit kerja + hadiah) | Sebelum `finished`, tidak mengembalikan pemenang |
 
 Semua respons API memakai `Cache-Control: no-store`. Halaman HTML dan aset front tidak memuat daftar peserta atau assignment. Tidak ada endpoint publik "preview urutan" atau "daftar hadiah per tahun".
 
@@ -252,7 +252,7 @@ Semua respons API memakai `Cache-Control: no-store`. Halaman HTML dan aset front
 ### Yang boleh diketahui publik
 
 - Jumlah total hadiah (9) dan jumlah undian yang sudah terjadi.
-- Nama dan tahun hanya untuk undian yang sudah selesai dan sedang ditampilkan.
+- Unit Kerja dan tahun hanya untuk undian yang sudah selesai dan sedang ditampilkan. Nama peserta tidak pernah dikirim ke front.
 - Setelah semua selesai, ringkasan 9 pemenang.
 
 ### Catatan
@@ -269,19 +269,19 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
    - tombol **SPIN**.
 3. Pengguna menekan SPIN. Tombol dinonaktifkan. Roda berputar 5–8 putaran dengan `easeOutQuart` sekitar 4,5 detik dan berhenti di tengah salah satu segmen. Pendaratan dipilih acak di browser dan **tidak** memengaruhi pemenang.
 4. Setelah animasi selesai, front memanggil `POST /api/spin` dengan `runId` dan `expectedDrawn`. Selama menunggu respons, tampilkan status memuat yang tenang; tombol tetap nonaktif.
-5. Respons sukses: tampilkan modal hasil berisi Nama peserta, Unit Kerja, dan hadiah (mis. "Mobil 2023"), plus konfeti. Tahun tidak pernah tampil di roda.
+5. Respons sukses: tampilkan modal hasil berisi Unit Kerja dan hadiah (mis. "Mobil 2023"), tanpa Nama peserta, plus konfeti. Tahun tidak pernah tampil di roda.
 6. Tombol modal "Lanjut" menutup modal, roda digambar ulang dengan sisa segmen, dan progres maju. Pada undian ke-9, tombol berubah menjadi "Lihat Ringkasan" dan front memuat `/api/summary`.
 7. Bila state `finished` saat halaman dibuka/di-refresh, front langsung menampilkan ringkasan 9 pemenang. Bila admin me-reset event, polling state mengembalikan layar ke kondisi menunggu.
 8. Bila API gagal atau mengembalikan `409`, tampilkan pesan yang jelas, muat ulang state, dan jangan menampilkan pemenang palsu.
 
 ### Perilaku visual
 
-- Latar `#062E1B`, surface `#0C3B24` / `#124A2D`, border `#1F6B3C`, hijau `#0E8A43` / `#2FBF71`, emas `#F5C518` / `#FBBF24`, teks `#F0F4F1`, muted `#A3B9A9`.
+- Latar `#FFFFFF`, surface `#FFFFFF`, surface-2 `#F5F9F6`, border `#D7E4DA`, teks `#0B2A1C`, muted `#4F6357`, hijau `#0E7A3C` / `#127342`, emas gelap `#8A6500` untuk teks/aksen, serta emas terang `#F5C518` / `#FBBF24` untuk tombol dan roda.
 - Judul memakai **Russo One**; body memakai **Inter**. Kedua font di-self-host. Chakra Petch tidak dipakai agar hanya ada dua keluarga font.
-- CTA utama (SPIN, Lanjut) memakai latar emas dengan teks hijau gelap agar kontras tinggi. Hijau dipakai untuk permukaan, border, dan aksen pendukung.
-- Gaya: hijau gelap sinematik, glow halus, roda hijau-emas, tidak ramai. Ikon berupa SVG, tanpa emoji.
+- CTA utama (SPIN, Lanjut) memakai latar emas terang dengan teks hijau gelap agar kontras tinggi. Permukaan utama putih; hijau dipakai untuk teks utama, border, dan aksen pendukung.
+- Gaya: latar putih bersih, aksen hijau–emas, roda hijau-emas, tidak ramai. Ikon berupa SVG, tanpa emoji.
 - Logo resmi UNJANI yang diunggah pengguna ditampilkan di atas latar putih pada layar depan, login admin, dan topbar admin; favicon berasal dari logo yang sama.
-- Ringkasan akhir: 9 kartu pemenang berisi nomor giliran, Nama, Unit Kerja, dan tahun mobil.
+- Ringkasan akhir: 9 kartu pemenang berisi nomor giliran, Unit Kerja, dan tahun mobil; Nama peserta tidak ditampilkan.
 - Admin memakai bahasa visual yang sama, tetapi lebih padat dan fungsional.
 
 ### Aksesibilitas
@@ -365,7 +365,7 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak bila jumlah aktif/prewinner tidak valid;
 - undo/reset mengembalikan state dan assignment dengan benar;
-- payload API publik tidak memuat Nama/Unit Kerja peserta lain atau assignment.
+- payload API publik tidak memuat Nama peserta atau assignment; Nama tetap tidak dikirim bahkan setelah spin.
 
 ### Verifikasi manual dan browser
 
@@ -385,7 +385,7 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 ## 14. Keputusan yang Diajukan untuk Approval
 
 1. Seed 11 Unit Kerja semuanya aktif; admin mengisi Nama, menonaktifkan 2 agar menjadi **9 peserta aktif**, dan wajib memilih **2 prewinner** sebelum mulai. "Dari 11" pada brief menjadi "dari 9".
-2. Peserta memiliki dua field: **Unit Kerja** (fakultas) dan **Nama** (orang yang diundi). Urutan A–Z memakai Nama, bukan Unit Kerja; hasil, monitor, dan CSV menampilkan keduanya.
+2. Peserta memiliki dua field: **Unit Kerja** (fakultas) dan **Nama** (orang yang diundi). Urutan A–Z memakai Nama, bukan Unit Kerja. Pengumuman publik (modal dan ringkasan) hanya menampilkan Unit Kerja + hadiah; monitor admin dan CSV tetap menampilkan Nama untuk kebutuhan panitia.
 3. Front memanggil spin setelah animasi selesai; backend tetap satu-satunya penentu hasil. Pengaman `runId` + `expectedDrawn` dipakai.
 4. Undo undian terakhir disertakan (khusus admin, dengan konfirmasi), selain reset penuh.
 5. Reset mempertahankan data peserta, status aktif, dan pilihan prewinner; hanya hasil undian, assignment, dan status event yang direset. Audit log tetap.

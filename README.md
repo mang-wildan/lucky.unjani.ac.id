@@ -1,6 +1,6 @@
 # Undian Fakultas UNJANI
 
-Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal Nama + Unit Kerja + hadiah, dan ringkasan 9 pemenang.
+Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal hasil berisi **Unit Kerja + hadiah**, dan ringkasan 9 pemenang berdasarkan Unit Kerja.
 
 ## Fitur
 
@@ -11,7 +11,7 @@ Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** un
 - Roda proyektor dengan segmen `MOBIL` sebanyak sisa hadiah, tombol SPIN, animasi 5–8 putaran `easeOutQuart` ±4,5 detik, modal hasil, konfeti, dan ringkasan akhir.
 - Backend sebagai satu-satunya penentu pemenang; spin berjalan dalam transaksi dengan row lock dan constraint unik.
 - Monitor admin real-time sederhana, undo undian terakhir, reset acara, audit log, dan ekspor CSV.
-- Tema hijau–emas UNJANI, logo resmi di atas latar putih, font self-hosted, responsif, fokus keyboard terlihat, dan `prefers-reduced-motion`.
+- Tema latar putih dengan aksen hijau–emas UNJANI, logo resmi di atas latar putih, font self-hosted, responsif, fokus keyboard terlihat, dan `prefers-reduced-motion`.
 - Tidak memakai `localStorage`/`sessionStorage` sebagai database; tidak ada CDN runtime.
 
 ## Teknologi
@@ -110,7 +110,7 @@ Prasyarat: Node.js 20+, npm, dan MySQL/MariaDB yang berjalan. Di XAMPP, nyalakan
 2. Pada panel **Peserta**, isi kolom **Nama** untuk setiap Unit Kerja yang ikut, lalu nonaktifkan 2 Unit Kerja yang tidak ikut sehingga tersisa **9 peserta aktif** yang semuanya bernama.
 3. Pada panel **Pemenang Mobil 2023**, pilih dua peserta aktif yang berbeda (label `Nama — Unit Kerja`) lalu simpan. Pilihan ini hanya tampil di admin.
 4. Tekan **Mulai Undian** dan konfirmasi. Peserta, urutan A–Z, dan pilihan 2023 dikunci.
-5. Buka layar depan di proyektor. Tekan **SPIN**; setelah animasi selesai, modal menampilkan Nama, Unit Kerja, dan tahun mobil. Progres dan sisa hadiah berkurang.
+5. Buka layar depan di proyektor. Tekan **SPIN**; setelah animasi selesai, modal menampilkan Unit Kerja dan hadiah. Nama peserta tidak ditampilkan di layar depan. Progres dan sisa hadiah berkurang.
 6. Pantau hasil di panel **Monitor** admin. Panel ini memperbarui diri saat halaman admin terlihat.
 7. Bila perlu, **Batalkan Undian Terakhir** atau **Reset Acara** (keduanya dengan konfirmasi).
 8. **Ekspor CSV** mengunduh hasil yang sudah ada (kolom Unit Kerja dan Nama) dan tercatat di audit log.
@@ -121,7 +121,7 @@ Catatan perilaku:
 - **Undo** menghapus draw terakhir. Assignment tetap; event yang tadinya `finished` kembali `running`.
 - **Reset** menghapus semua draw dan assignment, status kembali `draft`. Peserta, status aktif, pilihan prewinner, dan audit log dipertahankan.
 - Setelah semua 9 undian selesai, layar depan menampilkan ringkasan 9 pemenang.
-- Nama, Unit Kerja peserta, urutan, prewinner, dan assignment tidak pernah dikirim ke front sebelum giliran spin-nya.
+- Nama peserta tidak pernah dikirim ke layar depan. Unit Kerja, urutan, prewinner, dan assignment tidak pernah dikirim ke front sebelum giliran spin-nya.
 
 ## Test
 
@@ -137,7 +137,7 @@ Yang diperiksa antara lain:
 - spin berurutan, ringkasan, undo, reset;
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak secara atomik bila konfigurasi tidak lengkap, termasuk peserta aktif yang belum memiliki Nama;
-- payload API publik dan aset front tidak membocorkan Nama/Unit Kerja/assignment;
+- payload API publik dan aset front tidak membocorkan Nama peserta, Unit Kerja, atau assignment;
 - login, cookie, CSRF, logout, route admin, monitor JSON, dan ekspor CSV;
 - validasi Unit Kerja/Nama, hash scrypt, pembatasan login, waktu WIB, dan netralisasi formula CSV.
 
@@ -148,7 +148,7 @@ Yang diperiksa antara lain:
 - Sesi admin memakai cookie `HttpOnly`, `SameSite=Lax`, aman saat HTTPS; sesi diregenerasi saat login.
 - Semua form admin memiliki CSRF token. Endpoint spin publik hanya menerima JSON same-origin dan tidak mengaktifkan CORS.
 - `helmet` mengatur CSP tanpa inline script/style, `frame-ancestors 'none'`, dan header keamanan lain.
-- Assignment, pemenang 2023, urutan, serta daftar Nama/Unit Kerja peserta tidak pernah ada di HTML/JS/API publik sebelum hasilnya keluar.
+- Nama peserta tidak pernah ada di HTML/JS/API publik. Unit Kerja, pemenang 2023, urutan, dan assignment tidak pernah ada di HTML/JS/API publik sebelum hasilnya keluar.
 - Error publik dibuat generik; detail error hanya masuk log server.
 - Login dibatasi 5 kegagalan per 10 menit per IP (in-memory, satu proses).
 
@@ -230,12 +230,12 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 ## Keputusan Desain Singkat
 
 - **9 dari 11 Unit Kerja:** seed tetap 11 Unit Kerja semua aktif dengan Nama kosong; admin mengisi Nama lalu menonaktifkan 2. Acara berjalan dengan 9 peserta aktif, 9 hadiah (7 Mobil 2026 + 2 Mobil 2023), 9 undian, dan ringkasan 9 pemenang.
-- **Nama, bukan Unit Kerja:** urutan A–Z dihitung dari Nama. Unit Kerja ditampilkan sebagai identitas pendamping di modal, monitor, ringkasan, dan CSV.
+- **Nama untuk urutan, Unit Kerja untuk hasil:** urutan A–Z dihitung dari Nama. Modal hasil dan ringkasan publik menampilkan Unit Kerja + hadiah tanpa Nama; panel admin tetap menampilkan Nama untuk pengelolaan, dan CSV memuat Unit Kerja + Nama.
 - **Rahasia di server:** prewinner hanya disimpan di DB dan hanya tampil di admin. Front tidak pernah menerima urutan, Nama/Unit Kerja, atau peta tahun sebelum hasilnya keluar.
 - **Urutan A–Z dibekukan saat mulai:** `assignments` menyimpan snapshot giliran dan hadiah; setelah itu konfigurasi dikunci.
 - **Spin setelah animasi:** roda berputar dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
 - **Dua lapis anti-double-spin:** `runId` + `expectedDrawn` menolak layar basi; row lock event dan unique constraint melindungi integritas di DB.
-- **Tema hijau–emas, logo resmi latar putih, font self-hosted:** logo yang diberikan pengguna dipakai di layar depan, login admin, topbar admin, dan favicon; tombol utama emas dengan teks hijau gelap agar kontras tinggi; tidak ada ketergantungan CDN saat acara.
+- **Latar putih, aksen hijau–emas, logo resmi:** logo yang diberikan pengguna dipakai di layar depan, login admin, topbar admin, dan favicon; tombol utama emas dengan teks hijau gelap agar kontras tinggi; font self-hosted dan tidak ada ketergantungan CDN saat acara.
 - **Ponytail:** sesi dan throttle login di memori proses, polling alih-alih WebSocket, satu event, dan stok hadiah tetap. Ceiling ini disadari dan dicatat di kode/dokumen.
 
 ## Limitasi
