@@ -49,7 +49,8 @@ export const VARIANTS = [
     revealText: 'Kartu pilihan kembali dan terbuka…',
     stageTitle: 'Dek kartu undian',
     anticipateMs: 3000,
-    revealMs: 1300
+    revealMs: 1300,
+    sound: true
   },
   {
     id: '5',
@@ -140,7 +141,8 @@ export const VARIANTS = [
     revealText: 'Penunjuk mengunci hasil…',
     stageTitle: 'Roda undian hadiah',
     anticipateMs: 3600,
-    revealMs: 1400
+    revealMs: 1400,
+    sound: true
   }
 ];
 

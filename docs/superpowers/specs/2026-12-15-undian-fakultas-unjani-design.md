@@ -475,6 +475,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Efek Suara Roda/Kartu dan Panel Ringkas "Undian ke-1 dari 9"
+
+1. **Suara:** modul lokal `public/js/sound.js` (Web Audio API, tanpa file audio) untuk Roda (angin, tik melambat, kunci, lonceng hasil) dan Kartu (tap tumpukan, sapuan, enam tik riffle, sebar, pilih, buka, lonceng, hadiah). AudioContext hanya dibuat setelah gestur; tidak ada autoplay.
+2. **Kontrol:** tombol "Suara aktif / Suara mati" 44 px hanya untuk Roda dan Kartu, `aria-pressed`, fokus terlihat, preferensi di `localStorage`; mute menghentikan node aktif dan menjeda konteks; varian lain tetap bisu.
+3. **Panel kanan:** blok besar `UNDIAN KE- / 1 / DARI 9` menjadi satu baris kecil `Undian ke-1 dari 9`; nama fakultas pemenang tampil di bawahnya setelah undian selesai sampai undian berikutnya dimulai. Nomor maju dan nama dikosongkan saat tombol ditekan; sinkronisasi/undo/reset membersihkan nama lama.
+4. **Guard:** `--choreo-version: 11`.
+5. **Verifikasi:** instrumentasi audio, mute/persistensi, reduced motion, dua undian nyata, tujuh lebar, guard 11, 35 test; Gate antislop scoped PASS di laporan verifikasi bagian 17.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

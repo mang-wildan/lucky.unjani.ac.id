@@ -6,6 +6,7 @@ import {
   rosetteBadge,
   ensureChoreographyStyles
 } from './_shared.js';
+import { playCue, stopCues } from '../sound.js';
 
 const BACK_COUNT = 8;
 const CARD_COUNT = BACK_COUNT + 1;
@@ -380,6 +381,7 @@ export function createStage(root) {
   }
 
   function reset() {
+    stopCues();
     cancelAnimations(wrapper);
     cancelAnimations(screenRays);
     screenRays.classList.remove('is-revealed');
@@ -406,6 +408,21 @@ export function createStage(root) {
     const size = Math.max(300, wrapper.clientWidth || 760);
     const gatherScale = shuffleScale * 1.03;
     const runs = [];
+
+    playCue('stack');
+    playCue('whoosh', { delayMs: total * 0.08, durationMs: 560 });
+    for (const [offset, variant] of [
+      [0.47, 0],
+      [0.52, 1],
+      [0.56, 2],
+      [0.61, 3],
+      [0.65, 4],
+      [0.7, 5]
+    ]) {
+      playCue('riffle', { delayMs: total * offset, variant });
+    }
+    playCue('scatter', { delayMs: total * 0.75 });
+    playCue('select', { delayMs: total * 0.88 });
 
     for (let index = 0; index < CARD_COUNT; index += 1) {
       const isMain = index === BACK_COUNT;
@@ -564,6 +581,7 @@ export function createStage(root) {
     if (!spreadPoses.length || !scatterPoses.length) buildPoses();
 
     if (durationMs <= 0) {
+      playCue('chime');
       cancelAnimations(wrapper);
       cancelAnimations(screenRays);
       for (const back of backs) {
@@ -580,6 +598,10 @@ export function createStage(root) {
     const total = Math.max(900, Number(durationMs) || 1300);
     const size = Math.max(300, wrapper.clientWidth || 760);
     const runs = [];
+
+    playCue('flip');
+    playCue('chime', { delayMs: total * 0.24 });
+    playCue('prize', { delayMs: total * 0.58 });
 
     for (const back of backs) {
       const start = scatterEndPoses[back.index];

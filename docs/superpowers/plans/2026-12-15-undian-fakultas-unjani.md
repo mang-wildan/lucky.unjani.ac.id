@@ -451,6 +451,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-16 (lanjutan) - Efek Suara Roda/Kartu dan Panel Ringkas "Undian ke-1 dari 9"
+
+1. **Suara:** buat `public/js/sound.js`; cue Roda di `roda.js`, cue Kartu di `kartu.js`; prime pada klik; stopCues pada reset, tutup modal, ganti varian, destroy; reduced motion memutar lonceng singkat.
+2. **Kontrol:** tombol suara 44 px dengan ikon inline, label "Suara aktif/mati", `aria-pressed`, `localStorage`, hanya tampil untuk Roda/Kartu.
+3. **Panel:** baris kecil `Undian ke-1 dari 9` + `#roundFaculty` di bawahnya; logika `lastWinner`, `beginRoundDisplay`, `setRoundLine`, sinkronisasi di `front.js`; CSS baru; hapus aturan angka besar.
+4. **Guard:** 11; indeks varian `sound: true`.
+5. **Verifikasi:** audio node counts, mute/persistensi, keyboard, dua undian nyata, Roda/mobile/tujuh lebar, guard 11, 35 test; screenshot utama, 11 varian, hero Roda/Kartu, modal diperbarui.
+6. **Deployment:** salin aset statis tanpa restart; event operator runId 8 tetap berjalan; tab lama refresh sekali.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

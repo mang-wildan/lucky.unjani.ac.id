@@ -59,11 +59,21 @@
 
       <aside class="control-panel" aria-label="Progres dan kontrol undian">
         <div class="round-block">
-          <p class="round-kicker">Undian ke-</p>
-          <p class="round-counter">
-            <span class="round-number" id="drawNumber">1</span>
-            <span class="round-of">dari <span id="totalRounds">9</span></span>
-          </p>
+          <div class="round-head">
+            <p class="round-line">Undian ke-<span class="round-number" id="drawNumber">1</span> dari <span id="totalRounds">9</span></p>
+            <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Matikan efek suara" hidden>
+              <svg class="sound-icon sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+                <path d="M16 8.5a5 5 0 0 1 0 7M18.7 5.8a9 9 0 0 1 0 12.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <svg class="sound-icon sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+                <path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span class="sound-toggle-label" id="soundToggleLabel">Suara aktif</span>
+            </button>
+          </div>
+          <p class="round-faculty" id="roundFaculty" hidden></p>
         </div>
 
         <ol class="progress-dots" id="progressDots" aria-hidden="true"></ol>

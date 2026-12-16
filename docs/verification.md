@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 7`, `drawn = 6/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 10` (lihat bagian 16).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 8`, `drawn = 0/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 11` (lihat bagian 17).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -751,4 +751,81 @@ Laporan **scoped** untuk edit identitas; blok di luar edit tidak berubah.
 - Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 6/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
 - Tab lama perlu **muat ulang sekali** untuk memuat nama, footer, dan logo baru; guard 10 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup.
 - Gate: **PASS** seluruh blok 16.3; tidak ada FAIL.
+
+## 17. Amendemen 2026-12-16: Efek Suara Roda/Kartu dan Panel Ringkas "Undian ke-1 dari 9"
+
+Permintaan operator: tambahkan efek suara pada Roda Undian dan Kartu Terpilih; buat "Undian ke-1 dari 9" di panel kanan menjadi satu baris kecil dengan nama fakultas pemenang di bawahnya. Operator memilih opsi **Panel kanan saja** saat diklarifikasi. Mode antislop tetap **DURING**.
+
+### 17.1 Efek suara
+
+- **Modul baru `public/js/sound.js`:** sintesis Web Audio API lokal, tanpa file audio atau aset baru. AudioContext dibuat malas hanya setelah gestur pengguna (klik tombol atau toggle suara); tidak ada autoplay saat halaman dimuat.
+- **Roda Undian:** sapuan angin saat roda mengencang, derak tik yang makin melambat mengikuti putaran, hentakan kunci saat penunjuk mendarat, lalu lonceng dan percikan saat plakat hasil naik. Reduced motion memutar lonceng singkat.
+- **Kartu Terpilih:** tap tumpukan, sapuan melebar, enam tik riffle pada tiga lintasan kocok, sapuan saat kartu berterbangan, lonceng kecil saat kartu terpilih, bunyi kartu terbuka, lonceng nama, dan ting hadiah. Reduced motion memutar lonceng singkat.
+- **Kontrol suara:** tombol 44 px "Suara aktif / Suara mati" (ikon speaker dan speaker-x) di panel, hanya tampil saat varian aktif Roda atau Kartu. Tombol memakai `aria-pressed`, `aria-label` dinamis, fokus terlihat 3 px emas, dan tersimpan di `localStorage` (`undian-sound`). Saat dimatikan, seluruh node aktif dan terjadwal dihentikan dan AudioContext dijeda; saat dinyalakan kembali, konteks dilanjutkan.
+- **Varian lain:** tidak memiliki tombol suara dan tidak membuat AudioContext; tidak ada bunyi.
+- **Volume:** master 0,9 dengan compressor; setiap cue memakai gain rendah (0,02-0,19); tidak ada klip atau ketukan keras.
+- **Siklus hidup:** `stopCues()` dipanggil saat reset, tutup modal, ganti varian, dan destroy; bunyi tidak berlanjut setelah panggung selesai.
+
+### 17.2 Panel ringkas
+
+- Blok besar `UNDIAN KE- / 1 / DARI 9` diganti satu baris kecil `Undian ke-1 dari 9` (nomor emas, teks muted, `white-space: nowrap`). Di kanan baris ada tombol suara.
+- Di bawah baris, `#roundFaculty` menampilkan nama fakultas pemenang setelah undian selesai; sebelum hasil diketahui elemen disembunyikan.
+- Perilaku nomor: sebelum undian pertama `Undian ke-1 dari 9`; saat tombol ditekan, nomor maju ke ronde yang sedang diundi dan nama dikosongkan; setelah hasil, nomor tetap pada ronde yang selesai dan nama pemenang muncul. Setelah modal ditutup, pasangan nomor + nama tetap tampil sampai undian berikutnya dimulai. Saat ronde berikutnya ditekan, nomor maju dan nama dikosongkan.
+- Sinkronisasi: jika state berubah dari tab lain, undo, reset, atau event selesai, nama lama dibuang bila tidak cocok dengan `drawn`; setelah muat ulang halaman, nama disembunyikan karena belum ada hasil di sesi itu. Mode pratinjau menampilkan "Fakultas Contoh".
+- Tata letak: panel tumbuh 31 px saat nama tampil (424 → 455 px di 1920); stage Roda/Kartu menyesuaikan lewat observer; tidak ada tabrakan panel, plakat, atau footer.
+
+### 17.3 Perubahan file
+
+- Baru: `public/js/sound.js`.
+- Diubah: `public/index.html` (round block, tombol suara, ikon inline), `public/js/front.js` (impor suara, toggle, prime, stopCues, `lastWinner`, `setRoundLine`, `beginRoundDisplay`, renderProgress/renderState, alur preview dan nyata), `public/style.css` (gaya round line/faculty/sound toggle; aturan blok besar lama dihapus), `public/js/variants/index.js` (`sound: true` untuk Roda dan Kartu), `public/js/variants/roda.js` (cue suara), `public/js/variants/kartu.js` (cue suara), `public/variants.css` + `_shared.js` (guard 11), README, dokumen, dan gambar.
+- Tidak ada perubahan backend, API, database, admin, atau alur undian.
+
+### 17.4 Verifikasi
+
+- **Audio (instrumentasi `createOscillator`/`createBufferSource`):**
+  - Roda idle: 0 oscillator, 0 buffer, 0 AudioContext. Setelah klik 900 ms: 36 oscillator, 36 buffer, 1 konteks; saat modal: 46/41. Toggle: `aria-pressed=false`, label "Suara mati", `localStorage=off`; putaran saat mute tidak menambah node (46/41 tetap); setelah reload preferensi mati bertahan (0 audio); dinyalakan kembali: label "Suara aktif", `localStorage=on`.
+  - Kartu idle: 0/0/0; setelah klik 900 ms: 15 oscillator, 19 buffer, 1 konteks; saat modal 28/21.
+  - Bola: toggle tersembunyi; idle dan putaran 0 audio, 0 konteks.
+  - Reduced motion Kartu: 6 oscillator (lonceng singkat), 1 konteks.
+  - Semua 0 error.
+- **Tombol suara:** 110×44 px (103×44 di 320-390), terlihat di Roda dan Kartu, tersembunyi di varian lain; keyboard: Tab pertama skip link, Tab kedua tombol suara, fokus 3 px emas, Enter mengganti "Suara mati"/"Suara aktif".
+- **Panel (alur nyata Kartu, 2 undian):** awal "Undian ke-1 dari 9", nama tersembunyi, tinggi baris 20 px, `nowrap`, tombol 110×44, tanpa overflow. Setelah undian 1 dan modal ditutup: "Undian ke-1 dari 9" + "Fakultas Kedokteran" (baris bawah 418, nama atas 436); panel 455 px. Saat undian 2 dimulai: "Undian ke-2 dari 9", nama tersembunyi; setelah selesai: "Undian ke-2 dari 9" + "Fakultas Kedokteran Gigi". Status kembali "Tekan Tarik Kartu untuk membuka dek."; tanpa overflow; `scrollHeight = 1080`.
+- **Roda setelah nama tampil:** panggung 873 px; panel 455 px; plakat bawah 1037, tepi atas footer 1038; tidak ada tabrakan panel/plakat/footer; `scrollHeight = 1080`; tanpa overflow.
+- **Mobile 390 reduced:** baris "Undian ke-1 dari 9" satu baris; tombol 103×44; nama "Fakultas Contoh" tepat di bawah baris; tanpa overflow; `scrollHeight = 1014`.
+- **Tujuh lebar (1440, 1280, 1024, 768, 390, 360, 320):** baris 113-120×18-19 px, satu baris; `round-head` tinggi 44 px tanpa overflow; tombol 103-107×44; tanpa overflow horizontal.
+- **Guard 11:** sentinel 10 disuntikkan; reload otomatis; versi 11, satu panggung, baris "Undian ke-1 dari 9", tombol suara tampil, 0 animasi.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 31 file lulus.
+- **Screenshot:** `halaman-utama-desktop.png`, `halaman-utama-mobile.png`, `11-varian.png`, `roda-undian.png`, `kartu-terpilih.png`, dan `modal-hasil-desktop.png` diperbarui. Storyboard dan hero lain yang masih menampilkan panel lama tetap menjadi bukti koreografi; chrome panel terbaru ada di gambar utama, 11 varian, serta hero Roda dan Kartu.
+
+### 17.5 antislop Delivery Gate (lingkup: suara Roda/Kartu dan panel ringkas)
+
+Laporan **scoped** untuk dua perubahan; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** copy baru tanpa em dash; label "Suara aktif", "Suara mati", "Undian ke-1 dari 9" jelas.
+- **R-03 PASS:** 320-1920 diuji; baris satu baris, tombol 44 px, nama muat di panel; tanpa overflow; Roda/Kartu tidak terpotong; panel tumbuh 31 px dan layout menyesuaikan.
+- **R-17 PASS:** angka undian dari state; nama fakultas dari pemenang nyata; mode pratinjau memakai data contoh yang berlabel pratinjau.
+- **R-23 PASS:** tanpa file audio atau aset baru; bunyi disintesis; ikon speaker inline SVG; logo dan aset lain tidak berubah.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** teks baris muted 6,45:1, nama fakultas 15,42:1, tombol suara 15,42:1 (mati 6,45:1), fokus 5,33:1.
+- **R-26 PASS:** toggle suara benar-benar mematikan dan menyalakan bunyi; tombol putar/modal tetap berfungsi; toggle hanya tampil saat ada bunyi, jadi tidak ada kontrol mati.
+- **R-27 PASS:** state idle, draft, selesai, preview, dan error tetap jelas; sebelum hasil nama disembunyikan; setelah hasil nama tampil.
+- **R-32 PASS:** tombol suara native, fokus terlihat, `aria-pressed`, label dinamis; Tab dan Enter diuji; modal, Escape, skip link tidak berubah.
+- **R-33 PASS:** perubahan di sumber; tanpa skrip patch; salinan kerja dibersihkan.
+- **R-35 PASS:** dijalankan; preview Roda/Kartu/Bola, reduced motion, dua undian nyata, tujuh lebar, guard; 0 error.
+- **R-36, R-37, R-38 PASS:** tanpa klaim atau data karangan; arah visual tetap; nama pemenang nyata.
+- **R-39 PASS:** tanpa animasi atau loop baru; suara tidak autoplay; ditenagai gestur; berhenti saat reset/modal tutup/ganti varian; reduced motion mendapat lonceng singkat; gerak tetap di bawah 5 detik.
+- **R-40 PASS:** tanpa media atau skrip pihak ketiga; Web Audio API native.
+- **Purpose-Gate:** suara memperkuat momen seremoni (R-01/R-19): tik roda dan riffle kartu mengikuti gerak nyata, lonceng menandai hasil; bukan bunyi hias acak. Toggle adalah kontrol nyata (R-09), bukan badge dekoratif. **R-12/R-13 PASS:** tidak ada bayangan atau glow baru; panel tetap datar; tombol suara memakai border tipis fungsional. **R-06 PASS:** tipografi tetap. **R-08 PASS:** panah tetap hanya di tombol aksi utama.
+- **Liveliness PASS:** panel kini lebih tenang: satu baris nomor, nama pemenang yang jelas, tombol suara kecil; panggung tetap fokus; suara menambah ritme tanpa mengubah visual.
+- **Craftsmanship PASS:** C-1 alasan tiap cue dan tata letak tertulis; C-2 semua kontrol berfungsi; C-3 tidak ada elemen pengisi; C-4 semua state/lebar/audio diuji; C-5 data nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30, R-31 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tombol 44 px, fokus 3 px emas, `aria-pressed`, label state; tanpa emoji; suara bisa dimatikan dan diingat; baris tidak membungkus; nama panjang muat; mobile tanpa overflow; komentar secukupnya.
+
+**Blok di luar edit:** alur undian, modal, ringkasan, varian lain, admin, API, database. Guard 11 hanya memaksa reload saat tab lama memuat modul varian.
+
+### 17.6 Deployment
+
+- Yang berubah: `public/js/sound.js` (baru), `public/index.html`, `public/js/front.js`, `public/style.css`, `public/variants.css`, `public/js/variants/{_shared,index,roda,kartu}.js`, README, dokumen, dan gambar.
+- Server live tidak di-restart. Sebelum deployment, operator memulai event baru: `runId = 8`, `drawn = 0/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
+- Tab lama perlu **muat ulang sekali** untuk memuat tombol suara, panel ringkas, dan bunyi; guard 11 memuat ulang otomatis saat tab lama beralih varian. Suara default aktif dan dapat dimatikan lewat tombol "Suara aktif". Sesi admin tetap hidup.
+- Gate: **PASS** seluruh blok 17.5; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

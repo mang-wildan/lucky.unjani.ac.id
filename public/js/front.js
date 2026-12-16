@@ -1,5 +1,13 @@
 import { launchConfetti } from './confetti.js';
 import {
+  isSoundEnabled,
+  playCue,
+  primeSound,
+  setSoundEnabled,
+  soundSupported,
+  stopCues
+} from './sound.js';
+import {
   DEFAULT_VARIANT_KEY,
   findVariant,
   resolveVariant
@@ -21,9 +29,12 @@ const spinButton = byId('spinButton');
 const spinLabel = byId('spinLabel');
 const drawNumber = byId('drawNumber');
 const totalRounds = byId('totalRounds');
+const roundFaculty = byId('roundFaculty');
 const progressDots = byId('progressDots');
 const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
+const soundToggle = byId('soundToggle');
+const soundToggleLabel = byId('soundToggleLabel');
 const resultDialog = byId('resultDialog');
 const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
@@ -61,6 +72,7 @@ let summaryLoadingKey = '';
 let stopConfetti = null;
 let toastTimer = 0;
 let lastStatusMessage = '';
+let lastWinner = null;
 
 if (previewMode) {
   document.body.classList.add('is-preview');
@@ -127,6 +139,18 @@ function updateVariantChrome(variant) {
   document.title = `Undian Hadiah UNJANI - ${variant.name}`;
   stageTitle.textContent = variant.stageTitle;
   spinLabel.textContent = variant.cta;
+  updateSoundToggle();
+}
+
+function updateSoundToggle() {
+  if (!soundToggle) return;
+  const available = soundSupported && Boolean(activeVariant?.sound);
+  soundToggle.hidden = !available;
+  if (!available) return;
+  const on = isSoundEnabled();
+  soundToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+  soundToggle.setAttribute('aria-label', on ? 'Matikan efek suara' : 'Nyalakan efek suara');
+  if (soundToggleLabel) soundToggleLabel.textContent = on ? 'Suara aktif' : 'Suara mati';
 }
 
 function updateControls() {
@@ -148,13 +172,32 @@ function updateControls() {
   }
 }
 
+function setRoundLine(round, unit) {
+  drawNumber.textContent = String(round);
+  if (!roundFaculty) return;
+  roundFaculty.textContent = unit || '';
+  roundFaculty.hidden = !unit;
+}
+
+function beginRoundDisplay() {
+  lastWinner = null;
+  setRoundLine(Math.min(state.total, state.drawn + 1), '');
+}
+
 function renderProgress(total, drawn, status) {
   const safeTotal = Math.max(1, Number(total) || 1);
   const safeDrawn = Math.min(safeTotal, Math.max(0, Number(drawn) || 0));
   const nextRound = Math.min(safeTotal, safeDrawn + 1);
+  const showingResult =
+    status !== 'finished' &&
+    Boolean(lastWinner) &&
+    (previewMode || lastWinner.turnNo === safeDrawn);
 
   popText(totalRounds, String(safeTotal), 2);
-  popText(drawNumber, String(nextRound), 8);
+  setRoundLine(
+    showingResult ? lastWinner.turnNo : nextRound,
+    showingResult ? lastWinner.unit : ''
+  );
   popText(remainingCount, String(Math.max(0, safeTotal - safeDrawn)), 4);
 
   while (progressDots.children.length < safeTotal) {
@@ -180,6 +223,9 @@ function showStage() {
 }
 
 function renderState() {
+  if (!previewMode && lastWinner && lastWinner.turnNo !== state.drawn) {
+    lastWinner = null;
+  }
   if (previewMode) {
     document.body.dataset.view = 'preview';
     showStage();
@@ -341,6 +387,7 @@ async function switchVariant(nextVariant) {
       await sleep(190);
     }
     stage?.destroy?.();
+    stopCues();
     stage = null;
     stageFailed = false;
     activeVariant = nextVariant;
@@ -417,6 +464,8 @@ function isCompleteWinner(payload) {
 async function runPreviewDemo() {
   const variant = activeVariant;
   const isReduced = reduced();
+  if (variant?.sound) primeSound();
+  beginRoundDisplay();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -431,6 +480,8 @@ async function runPreviewDemo() {
       durationMs: isReduced ? 0 : variant.revealMs,
       reducedMotion: isReduced
     });
+    lastWinner = { turnNo: 1, unit: MOCK_WINNER.unit };
+    setRoundLine(1, MOCK_WINNER.unit);
     document.body.classList.remove('is-spinning');
     showResult({
       preview: true,
@@ -459,6 +510,8 @@ async function handleSpin() {
   const variant = activeVariant;
   const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
   const isReduced = reduced();
+  if (variant.sound) primeSound();
+  beginRoundDisplay();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -511,6 +564,8 @@ async function handleSpin() {
       drawn: Number(payload.drawn) || state.drawn + 1,
       total: Number(payload.total) || state.total
     };
+    lastWinner = { turnNo: state.drawn, unit: payload.winner.unit };
+    setRoundLine(lastWinner.turnNo, lastWinner.unit);
 
     setStatus(variant.revealText);
     await stage.reveal(payload.winner, {
@@ -545,6 +600,7 @@ resultDialog.addEventListener('cancel', (event) => {
 
 resultDialog.addEventListener('close', () => {
   document.body.classList.remove('dialog-open', 'is-spinning');
+  stopCues();
   if (stopConfetti) {
     stopConfetti();
     stopConfetti = null;
@@ -562,6 +618,13 @@ resultDialog.addEventListener('close', () => {
 });
 
 spinButton.addEventListener('click', handleSpin);
+
+soundToggle?.addEventListener('click', () => {
+  const next = !isSoundEnabled();
+  setSoundEnabled(next);
+  updateSoundToggle();
+  if (next) playCue('toggle');
+});
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && booted && !previewMode) syncState();

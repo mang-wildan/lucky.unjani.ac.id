@@ -8,6 +8,7 @@ import {
   rosetteBadge,
   ensureChoreographyStyles
 } from './_shared.js';
+import { playCue, stopCues } from '../sound.js';
 
 const TAU = Math.PI * 2;
 const INK = '#062E1B';
@@ -570,6 +571,7 @@ export function createStage(root) {
         spinState.resolved = true;
         rotation = spinState.targetRotation;
         wrapper.classList.remove('is-spinning');
+        playCue('lock');
         const resolve = spinState.resolve;
         spinState = null;
         speedBoost = 0;
@@ -601,6 +603,7 @@ export function createStage(root) {
   }
 
   function reset() {
+    stopCues();
     if (spinState) {
       const resolve = spinState.resolve;
       spinState = null;
@@ -668,6 +671,7 @@ export function createStage(root) {
     const charge = Math.min(520, safeDuration * 0.14);
 
     wrapper.classList.add('is-spinning');
+    playCue('rodaSpin', { durationMs: safeDuration, chargeMs: charge });
 
     const pointerBase = 'translateX(-50%) translateY(0) rotate(0deg)';
     animate(
@@ -732,6 +736,7 @@ export function createStage(root) {
     layoutStage();
 
     if (safeDuration <= 0) {
+      playCue('chime');
       cancelAnimations(wrapper);
       cancelAnimations(screenRays);
       revealState = null;
@@ -748,6 +753,7 @@ export function createStage(root) {
     const total = Math.max(900, safeDuration);
     const was = wasAnticipated;
     revealState = { start: performance.now(), duration: total };
+    playCue('reveal');
     startLoop();
     const runs = [];
     const size = cssSize || 600;
@@ -932,6 +938,7 @@ export function createStage(root) {
   }
 
   function destroy() {
+    stopCues();
     destroyed = true;
     stopLoop();
     window.clearTimeout(settleTimer);
