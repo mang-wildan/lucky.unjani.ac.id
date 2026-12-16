@@ -29,27 +29,27 @@ export const VARIANTS = [
     id: '3',
     key: 'amplop',
     name: 'Amplop Bersegel',
-    description: 'Kipas amplop gading bersegel emas; satu amplop terbuka dan menarik keluar kartu hasil.',
+    description: 'Sembilan amplop bersegel emas dikocok, satu terpilih, segelnya pecah, lalu surat hasil terbuka.',
     cta: 'Buka Amplop',
-    readyText: 'Tekan Buka Amplop untuk mengundi.',
+    readyText: 'Tekan Buka Amplop untuk memilih amplop.',
     busyText: 'Amplop sedang diacak…',
-    revealText: 'Membuka segel…',
+    revealText: 'Memecah segel dan membuka surat…',
     stageTitle: 'Amplop bersegel undian',
-    anticipateMs: 2500,
-    revealMs: 1300
+    anticipateMs: 2900,
+    revealMs: 1600
   },
   {
     id: '4',
     key: 'kartu',
     name: 'Kartu Terpilih',
-    description: 'Dek kartu hijau berbalik 3D untuk memperlihatkan kartu Unit Kerja dan hadiah.',
+    description: 'Dek kartu hijau di-riffle, satu kartu terangkat dan berputar 3D memperlihatkan hasil.',
     cta: 'Tarik Kartu',
-    readyText: 'Tekan Tarik Kartu untuk mengundi.',
+    readyText: 'Tekan Tarik Kartu untuk mengocok dek.',
     busyText: 'Kartu sedang dikocok…',
-    revealText: 'Membalik kartu…',
+    revealText: 'Membalik kartu pilihan…',
     stageTitle: 'Dek kartu undian',
-    anticipateMs: 2200,
-    revealMs: 1000
+    anticipateMs: 2700,
+    revealMs: 1500
   },
   {
     id: '5',
@@ -107,14 +107,14 @@ export const VARIANTS = [
     id: '9',
     key: 'tipografi',
     name: 'Tipografi Kinetik',
-    description: 'Kata MOBIL raksasa bergerak, lalu nama fakultas tampil sebagai tipografi.',
+    description: 'Poster tiga kata UNDIAN, FAKULTAS, MOBIL; huruf menari lalu nama pemenang tersusun.',
     cta: 'Undi',
-    readyText: 'Tekan Undi untuk memulai.',
-    busyText: 'Kata-kata sedang bergerak…',
+    readyText: 'Tekan Undi untuk memulai pertunjukan huruf.',
+    busyText: 'Huruf-huruf sedang menari…',
     revealText: 'Mengunci nama pemenang…',
     stageTitle: 'Tipografi kinetik undian',
-    anticipateMs: 2200,
-    revealMs: 900
+    anticipateMs: 2600,
+    revealMs: 1500
   },
   {
     id: '10',

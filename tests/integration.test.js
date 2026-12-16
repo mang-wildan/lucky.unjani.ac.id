@@ -842,6 +842,11 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
     assert.equal(source.includes('Mobil 2026'), false);
     assert.equal(/2023|2026/.test(source), false);
   }
+  for (const file of ['motifs/seal-rosette.svg', 'motifs/kartu-back.svg']) {
+    const motif = await resource(`img/${file}`);
+    assert.equal(/<script|<foreignObject|<image\b/i.test(motif), false, `${file} memuat elemen aktif.`);
+    assert.equal(/(?:href|src)="https?:/i.test(motif), false, `${file} memuat referensi eksternal.`);
+  }
   assert.match(html, /href="\/variants\.css"/);
   assert.match(html, /src="\/js\/front\.js"/);
   assert.equal(/https?:\/\//.test(html), false, 'Front tidak boleh memuat aset dari CDN eksternal.');
@@ -894,6 +899,8 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
       '/img/variants/domino.svg',
       '/img/variants/roda.svg',
       '/img/stage-orbit.svg',
+      '/img/motifs/seal-rosette.svg',
+      '/img/motifs/kartu-back.svg',
       '/img/logo-unjani.png',
       '/img/favicon.png'
     ]) {

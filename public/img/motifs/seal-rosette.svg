@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="sealTitle sealDesc" fill="none">
+<title id="sealTitle">Rosette Segel UNJANI</title>
+<desc id="sealDesc">Emblem rosette delapan kelopak dengan cincin titik dan bintang emas berlapis.</desc>
+<defs>
+<linearGradient id="sr-gold" x1="20" y1="9" x2="78" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8D6"/><stop offset=".16" stop-color="#FDE68A"/><stop offset=".44" stop-color="#F3CE58"/><stop offset=".7" stop-color="#E7B82D"/><stop offset="1" stop-color="#8A6500"/></linearGradient>
+<linearGradient id="sr-star" x1="39" y1="29" x2="58" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFBE8"/><stop offset=".3" stop-color="#FDE68A"/><stop offset=".62" stop-color="#F5C518"/><stop offset="1" stop-color="#D9A21B"/></linearGradient>
+<radialGradient id="sr-green" cx="42" cy="40" r="32" gradientUnits="userSpaceOnUse"><stop stop-color="#1B774A"/><stop offset=".52" stop-color="#0F5A32"/><stop offset="1" stop-color="#062516"/></radialGradient>
+<radialGradient id="sr-boss" cx=".36" cy=".3" r=".82"><stop stop-color="#FFFBE8"/><stop offset=".42" stop-color="#FDE68A"/><stop offset=".8" stop-color="#E7B82D"/><stop offset="1" stop-color="#8A6500"/></radialGradient>
+<filter id="sr-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#2A1E00" flood-opacity=".42"/></filter>
+</defs>
+<g filter="url(#sr-shadow)">
+<path d="M23.1 37.7C20.4 40 16.8 40.7 13.9 39.5C11.3 38.4 10.2 35.4 9.9 32.2C12.3 30.2 15.3 28.8 17.8 29.9C20.8 31.1 22.8 34.1 23.1 37.7ZM37.7 23.1C34.1 22.8 31.1 20.8 29.9 17.8C28.8 15.3 30.2 12.3 32.2 9.9C35.4 10.2 38.4 11.3 39.5 13.9C40.7 16.8 40 20.4 37.7 23.1ZM58.3 23.1C56 20.4 55.3 16.8 56.5 13.9C57.6 11.3 60.6 10.2 63.8 9.9C65.8 12.3 67.2 15.3 66.1 17.8C64.9 20.8 61.9 22.8 58.3 23.1ZM72.9 37.7C73.2 34.1 75.2 31.1 78.2 29.9C80.7 28.8 83.7 30.2 86.1 32.2C85.8 35.4 84.7 38.4 82.1 39.5C79.2 40.7 75.6 40 72.9 37.7ZM72.9 58.3C75.6 56 79.2 55.3 82.1 56.5C84.7 57.6 85.8 60.6 86.1 63.8C83.7 65.8 80.7 67.2 78.2 66.1C75.2 64.9 73.2 61.9 72.9 58.3ZM58.3 72.9C61.9 73.2 64.9 75.2 66.1 78.2C67.2 80.7 65.8 83.7 63.8 86.1C60.6 85.8 57.6 84.7 56.5 82.1C55.3 79.2 56 75.6 58.3 72.9ZM37.7 72.9C40 75.6 40.7 79.2 39.5 82.1C38.4 84.7 35.4 85.8 32.2 86.1C30.2 83.7 28.8 80.7 29.9 78.2C31.1 75.2 34.1 73.2 37.7 72.9ZM23.1 58.3C22.8 61.9 20.8 64.9 17.8 66.1C15.3 67.2 12.3 65.8 9.9 63.8C10.2 60.6 11.3 57.6 13.9 56.5C16.8 55.3 20.4 56 23.1 58.3Z" fill="#C9961A" stroke="#5A4200" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M24 48C22.4 54.6 17.6 59 12.4 59C8 59 5 54.6 3.6 48C5 41.4 8 37 12.4 37C17.6 37 22.4 41.4 24 48ZM31 31C25.2 34.6 18.7 34.3 15 30.6C11.9 27.5 12.9 22.3 16.6 16.6C22.3 12.9 27.5 11.9 30.6 15C34.3 18.7 34.6 25.2 31 31ZM48 24C41.4 22.4 37 17.6 37 12.4C37 8 41.4 5 48 3.6C54.6 5 59 8 59 12.4C59 17.6 54.6 22.4 48 24ZM65 31C61.4 25.2 61.7 18.7 65.4 15C68.5 11.9 73.7 12.9 79.4 16.6C83.1 22.3 84.1 27.5 81 30.6C77.3 34.3 70.8 34.6 65 31ZM72 48C73.6 41.4 78.4 37 83.6 37C88 37 91 41.4 92.4 48C91 54.6 88 59 83.6 59C78.4 59 73.6 54.6 72 48ZM65 65C70.8 61.4 77.3 61.7 81 65.4C84.1 68.5 83.1 73.7 79.4 79.4C73.7 83.1 68.5 84.1 65.4 81C61.7 77.3 61.4 70.8 65 65ZM48 72C54.6 73.6 59 78.4 59 83.6C59 88 54.6 91 48 92.4C41.4 91 37 88 37 83.6C37 78.4 41.4 73.6 48 72ZM31 65C34.6 70.8 34.3 77.3 30.6 81C27.5 84.1 22.3 83.1 16.6 79.4C12.9 73.7 11.9 68.5 15 65.4C18.7 61.7 25.2 61.4 31 65Z" fill="url(#sr-gold)" stroke="#5A4200" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M48 16.2L48 9.4 M70.5 25.5L75.3 20.7 M79.8 48L86.6 48 M70.5 70.5L75.3 75.3 M48 79.8L48 86.6 M25.5 70.5L20.7 75.3 M16.2 48L9.4 48 M25.5 25.5L20.7 20.7" stroke="#8A6500" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M45.3 15.7L44.7 8.5 M68.9 23.3L73.6 17.8 M15.7 50.7L8.5 51.3 M23.3 27.1L17.8 22.4" stroke="#FFF9DE" stroke-opacity=".72" stroke-width="1.25" stroke-linecap="round"/>
+</g>
+<circle cx="48" cy="48" r="30.8" fill="#4A3600"/>
+<circle cx="48" cy="48" r="30" fill="url(#sr-green)"/>
+<circle cx="48" cy="48" r="29.1" stroke="url(#sr-gold)" stroke-width="1.5"/>
+<path d="M20.7 38.1A29 29 0 0 1 35.3 21.9" stroke="#FFF9DE" stroke-opacity=".82" stroke-width="1.05" stroke-linecap="round"/>
+<g fill="#FDE68A" stroke="#6B4F00" stroke-width=".55"><circle cx="71.4" cy="54.3" r="2.1"/><circle cx="65.1" cy="65.1" r="2.1"/><circle cx="54.3" cy="71.4" r="2.1"/><circle cx="41.7" cy="71.4" r="2.1"/><circle cx="30.9" cy="65.1" r="2.1"/><circle cx="24.6" cy="54.3" r="2.1"/><circle cx="24.6" cy="41.7" r="2.1"/><circle cx="30.9" cy="30.9" r="2.1"/><circle cx="41.7" cy="24.6" r="2.1"/><circle cx="54.3" cy="24.6" r="2.1"/><circle cx="65.1" cy="30.9" r="2.1"/><circle cx="71.4" cy="41.7" r="2.1"/></g>
+<circle cx="48" cy="48" r="20.4" stroke="#FDE68A" stroke-opacity=".82" stroke-width="1.2"/>
+<path d="M62.6 54L52.1 52.1L54 62.6L48 53.8L42 62.6L43.9 52.1L33.4 54L42.2 48L33.4 42L43.9 43.9L42 33.4L48 42.2L54 33.4L52.1 43.9L62.6 42L53.8 48Z" fill="url(#sr-gold)" stroke="#5A4200" stroke-width=".8" stroke-linejoin="round"/>
+<path d="M66.7 48L54.2 50.6L61.2 61.2L50.6 54.2L48 66.7L45.4 54.2L34.8 61.2L41.8 50.6L29.3 48L41.8 45.4L34.8 34.8L45.4 41.8L48 29.3L50.6 41.8L61.2 34.8L54.2 45.4Z" fill="url(#sr-star)" stroke="#5A4200" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M48 31.8L50.2 45.8L48 47.4L45.8 45.8Z" fill="#FFFBE8" opacity=".55"/>
+<circle cx="48" cy="48" r="5.9" fill="url(#sr-boss)" stroke="#5A4200" stroke-width="1.2"/>
+<circle cx="48" cy="48" r="3.5" fill="#0B3A23" stroke="#FDE68A" stroke-opacity=".8" stroke-width=".65"/>
+<path d="M48 45.2L48.9 47.1L50.8 48L48.9 48.9L48 50.8L47.1 48.9L45.2 48L47.1 47.1Z" fill="#FDE68A"/>
+<circle cx="45.9" cy="45.9" r="1.2" fill="#FFFBE8" opacity=".72"/>
+</svg>

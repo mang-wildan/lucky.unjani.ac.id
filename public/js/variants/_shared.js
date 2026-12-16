@@ -103,3 +103,37 @@ export function wrapText(text, maxChars, maxLines) {
 export function setResultText(node, value) {
   if (node) node.textContent = value == null ? '' : String(value);
 }
+
+export function setMaskedWords(node, value) {
+  if (!node) return [];
+  node.replaceChildren();
+  const words = String(value ?? '').trim().split(/\s+/).filter(Boolean);
+  const inners = [];
+  words.forEach((word, index) => {
+    const mask = document.createElement('span');
+    mask.className = 'reveal-word';
+    const inner = document.createElement('span');
+    inner.className = 'reveal-word-inner';
+    inner.textContent = word;
+    mask.append(inner);
+    node.append(mask);
+    if (index < words.length - 1) {
+      node.append(document.createTextNode(' '));
+    }
+    inners.push(inner);
+  });
+  return inners;
+}
+
+export function rosetteBadge(className = '') {
+  const badge = document.createElement('span');
+  badge.className = `rosette-badge ${className}`.trim();
+  const img = document.createElement('img');
+  img.src = '/img/motifs/seal-rosette.svg';
+  img.alt = '';
+  img.width = 96;
+  img.height = 96;
+  img.setAttribute('aria-hidden', 'true');
+  badge.append(img);
+  return badge;
+}

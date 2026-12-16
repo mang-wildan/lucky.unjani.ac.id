@@ -1,7 +1,7 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
@@ -420,6 +420,19 @@ Keputusan implementasi:
 - **Status lama:** CSS `.wheel-*`, `public/js/wheel.js`, dan markup roda dihapus. Dokumen bagian awal yang menyebut roda merupakan catatan historis sebelum amendemen ini.
 
 Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Koreografi Tiga Panggung
+
+Menindaklanjuti umpan balik bahwa **Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** terasa monoton, ketiga panggung ditingkatkan tanpa mengubah backend, skema, kontrak varian, atau alur undian:
+
+1. **Amplop Bersegel** menjadi ritual empat fase: kipas dirapatkan, dibuka lebar bergelombang dengan sapuan cahaya, disilang, lalu amplop terpilih terangkat. Saat reveal, segel lilin hijau pecah menjadi dua, flap membuka 3D, aura dan cincin meledak, surat naik sambil membuka lipatan, lalu crest, nama Unit Kerja per kata, dan hadiah muncul bertahap. Segel dan crest memakai motif baru `seal-rosette.svg`.
+2. **Kartu Terpilih** menjadi urutan shuffle nyata: kipas menutup menjadi dek, terbelah dua paket, di-riffle saling menyilang, lalu membuka kembali. Kartu utama mengecil dan terangkat selama shuffle agar paket terlihat. Reveal berupa tumble 3D multi-sumbu dengan overshoot, cincin, percikan, lalu konten kartu tersusun per kata. Punggung kartu memakai ornamen foil `kartu-back.svg`.
+3. **Tipografi Kinetik** menjadi poster tiga kata UNDIAN, FAKULTAS, MOBIL dengan cincin teks dan ticker. Antisipasi menggerakkan 18 huruf secara bertahap (menyebar, menyilang, kembali), memutar cincin, dan melintaskan ticker. Reveal mengeluarkan tiga kata ke arah berbeda, lalu menyusun hasil kata demi kata dengan garis emas dan hadiah.
+4. **Motion direction:** panggung seremoni jarang dipicu, jadi gerak ekspresif diizinkan (2,6–2,9 detik antisipasi, 1,5–1,6 detik reveal). Tidak ada loop baru di ketiga panggung; gerak hanya saat aksi dan berhenti di hasil. Properti dominan `transform`/`opacity`/`clip-path`; reduced motion melewati seluruh koreografi.
+5. **Aset:** dua SVG orisinal baru, tanpa font/teks/script/referensi eksternal. Test aset memeriksa keduanya.
+6. **Verifikasi:** 35 test lulus; alur nyata ketiga varian diuji di DB tes termasuk nama Unit Kerja panjang; mobile 390×844, reduced motion, preview, dan 11 varian normal diperiksa. Detail ada di [laporan verifikasi](../../verification.md).
 
 ---
 

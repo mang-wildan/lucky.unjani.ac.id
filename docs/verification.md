@@ -2,9 +2,9 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, serta **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion)
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), lalu **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
-- Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001`; database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
+- Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
 ## 1. Test Otomatis
 
@@ -21,7 +21,8 @@ Cakupan baru/terubah:
 - `setDisplayVariant` menerima id maupun kunci 11 varian, menolak nilai tak dikenal (`INVALID_VARIANT`), menyimpan `events.display_variant`, mencatat audit `variant_set`, dan mempertahankan pilihan melewati start → spin → reset.
 - `getAdminPageData` mengirim `displayVariant`, `activeVariant`, dan `variantOptions` (11 opsi berurutan 01–11); `getPublicState` menambah kunci `variant` tanpa membocorkan detail lain.
 - Route `POST /admin/settings/variant` diuji lewat HTTP: wajib CSRF, validasi nilai, redirect `#tampilan`, flash sukses/gagal, dan perubahan pada `GET /api/state`.
-- Test aset front membaca `index.html`, `style.css`, `variants.css`, `js/front.js`, `js/confetti.js`, dan **seluruh 13 modul** di `public/js/variants/` (11 varian + metadata + helper), serta memastikan 11 ikon varian, `stage-orbit.svg`, font self-hosted, dan logo tersaji.
+- Test aset front membaca `index.html`, `style.css`, `variants.css`, `js/front.js`, `js/confetti.js`, dan **seluruh 13 modul** di `public/js/variants/` (11 varian + metadata + helper), serta memastikan 11 ikon varian, `stage-orbit.svg`, dua motif baru (`seal-rosette.svg`, `kartu-back.svg`), font self-hosted, dan logo tersaji.
+- Motif SVG baru diperiksa bebas `<script>`, `<foreignObject>`, `<image>`, atau referensi `http(s)` eksternal.
 - Test aset tetap memastikan tidak ada Nama peserta, nama Unit Kerja, tahun hadiah (`Mobil 2023`/`Mobil 2026`), atau URL CDN di aset front; string data contoh pratinjau (`Fakultas Contoh`/`Mobil Contoh`) tidak memakai data acara.
 - Cakupan sebelumnya tetap lulus: urutan A–Z berbasis Nama, prewinner, transaksi spin, anti-double-spin, undo/reset, admin, CSRF, CSV, dan audit log.
 
@@ -96,17 +97,52 @@ Verifikasi tambahan:
 
 ## 6. Keadaan Lokal Setelah Verifikasi
 
-- Database pengembangan `unjani_undian` **tidak direset dan tidak di-spin**; migrasi 002 hanya menambah kolom. Data operator (peserta, prewinner, akun admin, hasil 9 undian) dipertahankan.
-- Event pengembangan berstatus `finished`, `runId = 3`, `drawn = 9/9`, `display_variant = 'bola'`; halaman live di `http://127.0.0.1:3000/` menampilkan ringkasan 9 pemenang. Server pengembangan sudah dijalankan ulang dengan kode baru.
-- Server sementara port `3001` sudah dihentikan setelah verifikasi; database tes `unjani_undian_test` tetap terpisah. Fixture, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
-- Restart server pengembangan membuat sesi admin lama berakhir; operator perlu login ulang. Hasil acara tidak terpengaruh.
+- Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 5`, `drawn = 3/9`, `display_variant = 'roda'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru. Sesi admin operator tetap hidup.
+- Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
+- Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
 ## 7. Bukti Visual
 
 - [Pratinjau 11 varian](screenshots/11-varian.png)
+- [Storyboard koreografi tiga panggung](screenshots/koreografi-tiga-varian.png)
 - [Panel Tampilan Layar Depan di admin](screenshots/admin-tampilan.png)
 - [Lembar aset ikon SVG dan ornamen orbit](screenshots/ikon-varian.png)
+- [Amplop Bersegel](screenshots/amplop-bersegel.png) · [Kartu Terpilih](screenshots/kartu-terpilih.png) · [Tipografi Kinetik](screenshots/tipografi-kinetik.png)
 - [Modal hasil desktop](screenshots/modal-hasil-desktop.png)
 - [Modal hasil mobile](screenshots/modal-hasil-mobile.png)
 - [Ringkasan desktop](screenshots/ringkasan-desktop.png)
 - [Ringkasan mobile](screenshots/ringkasan-mobile.png)
+
+## 8. Amendemen Lanjutan 2026-12-16: Koreografi Amplop, Kartu, Tipografi
+
+### 8.1 Arah motion
+
+- **Design Read:** panggung seremoni undian kampus untuk penonton proyektor, gaya institusional hijau-emas; dial **ENERGY 3 / RHYTHM 3 / MOTION 3**. Tiap undian jarang dan disengaja, jadi koreografi ekspresif adalah tujuannya.
+- **Weighting:** primer Jhey Tompkins (eksperimen CSS/WAAPI), sekunder Jakub Krehel (polish produksi), frequency gate Emil Kowalski. Waktu antisipasi 2,6–2,9 detik dan reveal 1,5–1,6 detik; semuanya dipicu tombol operator.
+- **Tanpa loop baru:** tiga panggung kembali tenang di keadaan idle dan hasil. Gerak hanya berjalan selama aksi; tidak ada pulsa, float, atau loop baru di ketiganya. Reduced motion melewati seluruh koreografi.
+- **Properti:** dominan `transform`, `opacity`, `clip-path`, dengan `filter` terbatas pada transisi redup amplop dan sheen tipis. Tidak ada animasi layout.
+- **Skill motion:** pencarian `find-skills` menemukan dan memasang `animation-vocabulary`, `animation-performance`, dan `design-motion-principles`; prinsip frequency gate, transform/opacity, dan accessibility dipakai untuk koreografi ini.
+
+### 8.2 Koreografi yang diverifikasi
+
+- **Amplop Bersegel** (`amplop.js`): 2,9 detik antisipasi dengan empat fase (rapatkan kipas, buka lebar bergelombang, silang, kembali), sapuan cahaya, goyangan segel, dan amplop terpilih terangkat. Reveal 1,6 detik: segel lilin hijau pecah menjadi dua (clip-path zigzag), glyph rosette memudar, flap membuka 3D, aura dan dua cincin meledak, surat naik sambil membuka lipatan, lalu crest, nama Unit Kerja per kata, hadiah, dan sheen muncul bertahap. Segel hijau dan crest memakai `seal-rosette.svg`.
+- **Kartu Terpilih** (`kartu.js`): 2,7 detik antisipasi dengan lima fase (tutup dek, belah dua paket, riffle menyilang, kumpul, buka kipas), kartu utama mengecil dan terangkat agar paket terlihat, lalu sheen. Reveal 1,5 detik: kartu berputar 3D dengan tumble `rotateY` 102° → 198° → 177° → 180° plus `rotateZ`/`rotateX`, cincin dan percikan, lalu crest, kicker, nama Unit Kerja per kata, garis emas, hadiah, footer, dan sheen. Punggung kartu memakai ornamen `kartu-back.svg`.
+- **Tipografi Kinetik** (`tipografi.js`): poster tiga kata UNDIAN, FAKULTAS, MOBIL dengan cincin teks dan ticker. Antisipasi 2,6 detik: 18 huruf menyebar, menyilang, dan kembali dalam gelombang bertahap; cincin berputar; ticker melintas. Reveal 1,5 detik: tiga kata keluar ke arah berbeda, ticker melintas balik, cincin berputar, lalu hasil tersusun: crest, kicker, nama Unit Kerja per kata (mask), garis emas, dan hadiah.
+- **Aset:** `public/img/motifs/seal-rosette.svg` (96×96, 5,9 KB) dan `public/img/motifs/kartu-back.svg` (320×470, 13,2 KB), keduanya SVG lokal tanpa `<text>`, font, script, atau referensi eksternal.
+
+### 8.3 Verifikasi browser
+
+- **Alur nyata (DB tes, server 3005):** tiga undian nyata pada event tes `running`: Amplop Bersegel (`Undian ke-1`, Fakultas Kedokteran / Mobil 2023, 4,95 detik), Kartu Terpilih (`Undian ke-2`, Fakultas Kedokteran Gigi / Mobil 2026, 4,92 detik), Tipografi Kinetik (`Undian ke-3`, Fakultas Ilmu Sosial dan Ilmu Politik / Mobil 2026, 4,40 detik). Semua: modal benar, fokus di `#resultContinue`, fokus kembali ke `#spinButton` setelah **Lanjut**, state `drawn` 1 → 2 → 3, sisa hadiah 8 → 7 → 6, **0 error JavaScript**, tanpa overflow horizontal. Bukti: [storyboard](screenshots/koreografi-tiga-varian.png), [Amplop](screenshots/amplop-bersegel.png), [Kartu](screenshots/kartu-terpilih.png), [Tipografi](screenshots/tipografi-kinetik.png).
+- **Teks panjang:** `Fakultas Ilmu Sosial dan Ilmu Politik` diuji di ketiga panggung pada 1920×1080 dan 390×844. Nama dan hadiah muat di amplop (2 baris), kartu (3 baris), dan tipografi (2 baris); `scrollWidth = 390` pada mobile, tanpa overflow halaman.
+- **Reduced motion:** pada ketiga varian, modal muncul 252–498 ms setelah klik, animasi berjalan 0, keadaan akhir benar (amplop terbuka, kartu terbalik, tipografi menampilkan hasil), fokus modal benar, **0 error**.
+- **Preview:** fase aksi ketiga varian direkam dalam slow motion (CDP playback 0,25×) dan frame jeda untuk memeriksa urutan; tidak ada error. 11 varian mode normal dimuat ulang di 1920×1080; semuanya `overflowX = false`. Contact sheet diperbarui: [11-varian.png](screenshots/11-varian.png).
+- **Admin:** 11 kartu dengan ikon termuat, deskripsi baru untuk tiga varian tampil di server tes, tata letak `#tampilan` tidak berubah; tangkapan diperbarui: [admin-tampilan.png](screenshots/admin-tampilan.png).
+- **Test:** `npm test` 35/35 lulus di salinan kerja; `npm audit --omit=dev` 0 vulnerability; `node --check` seluruh file JS lulus.
+
+### 8.4 Catatan deployment
+
+- Perubahan hanya pada aset front, CSS, modul varian, test, dan dokumentasi. **Backend dan skema database tidak berubah**, jadi server live tidak perlu di-restart.
+- Server live `http://127.0.0.1:3000` sengaja tidak di-restart saat event operator sedang berjalan; file statis baru langsung tersaji untuk halaman yang dimuat ulang. Deskripsi kartu admin untuk tiga varian berasal dari modul yang di-cache server, jadi teks deskripsi barunya akan tampil setelah server di-restart berikutnya; animasi barunya sudah aktif tanpa restart.
+- Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

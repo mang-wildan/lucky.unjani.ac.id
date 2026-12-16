@@ -364,3 +364,16 @@ Amendemen lanjutan yang sudah dieksekusi (menggantikan task pemilih footer/`?var
 7. **Dokumentasi & bukti:** README, laporan verifikasi, addendum spec/plan, screenshot `11-varian.png`, `admin-tampilan.png`, modal/ringkasan baru; migrasi 002 diterapkan ke DB pengembangan dan server dijalankan ulang.
 
 Status: selesai dan terverifikasi; lihat [laporan verifikasi](../../verification.md).
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Koreografi Tiga Panggung
+
+Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
+
+1. **Amplop Bersegel:** tulis ulang `amplop.js` + aturan CSS; tambah segel dua belahan (clip-path zigzag), glyph rosette, interior hijau, crest, surat 3D, aura, cincin ledak, percikan, sapuan cahaya, dan kata per kata. Durasi 2,9 dtk + 1,6 dtk.
+2. **Kartu Terpilih:** tulis ulang `kartu.js` + CSS; tambah ornamen punggung `kartu-back.svg`, fase deck → split → riffle → fan, tumble 3D (`rotateY`/`rotateZ`/`rotateX`), cincin, percikan, crest, kata per kata, footer ornamen. Durasi 2,7 dtk + 1,5 dtk.
+3. **Tipografi Kinetik:** tulis ulang `tipografi.js` + CSS; poster tiga kata, animasi per huruf, cincin teks SVG, ticker, reveal kata per kata, crest, hadiah. Durasi 2,6 dtk + 1,5 dtk.
+4. **Shared:** `setMaskedWords` dan `rosetteBadge` di `_shared.js`; motif `seal-rosette.svg` dan `kartu-back.svg`; deskripsi/timing di `index.js`.
+5. **Verifikasi:** 35 test lulus; alur nyata tiga varian di DB tes; teks panjang desktop/mobile; reduced motion; preview slow-motion; screenshot storyboard dan hero; 11-varian dan admin diperbarui.
+6. **Deployment:** salin aset statis ke server live tanpa restart; server live tidak dihentikan agar acara operator tetap berjalan.
