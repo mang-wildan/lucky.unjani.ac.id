@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -973,3 +973,52 @@ Laporan **scoped** untuk penggantian ikon di result card; blok di luar edit tida
 - Tab layar depan perlu **muat ulang sekali** untuk memuat logo baru; guard 13 memuat ulang otomatis saat tab lama beralih varian. Sesi admin dan event tetap berjalan.
 - Gate: **PASS** seluruh blok 19.3; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.
+
+## 20. Deploy Produksi 2026-12-16: Server 72, `lucky.unjani.ac.id`
+
+Deploy produksi pertama aplikasi Undian Hadiah UNJANI di server 72 (`103.145.101.72`, alias SSH `server72`, port 2211), domain `https://lucky.unjani.ac.id`. Tidak ada perubahan kode UI pada langkah ini; kode yang di-deploy adalah commit `18cfba2`. Aplikasi lain di server, termasuk `dev.screen.unjani.ac.id`, tidak diubah.
+
+### 20.1 Kondisi awal dan target
+
+- DNS `lucky.unjani.ac.id` sudah A ke `103.145.101.72`.
+- Server belum memiliki vhost `lucky.unjani.ac.id`; request HTTPS jatuh ke server default `dev.screen.unjani.ac.id` sehingga sertifikat tidak cocok dan yang tampil adalah UNJANI CMS Display.
+- Server: CentOS Stream 10, aaPanel/BT nginx, MariaDB 10.11.16, belum ada Node.js, port 3000 bebas, repo GitHub `mang-wildan/lucky.unjani.ac.id` publik.
+- Tujuan: memasang aplikasi di domain yang sama tanpa mengganggu situs atau database lain.
+
+### 20.2 Yang dipasang
+
+- **Node.js v24.24.0** di `/www/server/nodejs/v24.24.0` (symlink `current`, `/usr/local/bin/node`, `npm`, `npx`).
+- **Aplikasi:** clone repo ke `/www/wwwroot/lucky.unjani.ac.id`, commit `18cfba2`, branch `master`, owner `www:www`; `npm ci --omit=dev`.
+- **Database:** MariaDB `unjani_undian`, user `undian_app` dengan hak hanya pada database itu; `npm run db:setup` menerapkan schema dan seed. Hasil: event `draft`, `run_no = 0`, 11 peserta seed, 9 hadiah, 1 admin.
+- **Konfigurasi:** `.env` produksi di direktori aplikasi, mode 600, owner `www`; berisi `NODE_ENV=production`, `HOST=127.0.0.1`, `PORT=3000`, `TRUST_PROXY=1`, kredensial DB, `SESSION_SECRET` acak. Tidak masuk repo dan tidak dicatat di dokumen.
+- **Admin:** akun `admin` dibuat lewat `npm run admin:create -- admin`; password awal diserahkan terpisah dan tidak ditulis di repo/dokumen.
+- **Service:** `/etc/systemd/system/undian-lucky.service`, `User=www`, `WorkingDirectory=/www/wwwroot/lucky.unjani.ac.id`, `ExecStart=/www/server/nodejs/v24.24.0/bin/node server.js`, `Restart=always`, enabled. Satu proses; log ke journald.
+- **Nginx:** `/www/server/panel/vhost/nginx/lucky.unjani.ac.id.conf`; HTTP 80 mengalihkan ke HTTPS (kecuali `/.well-known/acme-challenge/`), HTTPS 443 reverse proxy ke `127.0.0.1:3000` dengan `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`. Vhost lain tidak disentuh.
+- **TLS:** Let's Encrypt ECC melalui acme.sh (`/opt/acme.sh`, home `/root/.acme.sh`), webroot `/www/wwwroot/lucky.unjani.ac.id`; sertifikat dipasang ke `/www/server/panel/vhost/cert/lucky.unjani.ac.id/{fullchain,privkey}.pem`; reload nginx; cron renew `15 3 * * * /opt/acme.sh/acme.sh --cron --home /root/.acme.sh`.
+- **Kebersihan:** script deploy dan file password sementara dihapus dari `/tmp`; `safe.directory` Git ditambahkan untuk root; tidak ada perubahan pada `dev.screen` atau situs lain.
+
+### 20.3 Verifikasi produksi
+
+- **DNS dan TLS:** A `103.145.101.72`; `http://lucky.unjani.ac.id/` → `301 https://lucky.unjani.ac.id/`; HTTPS 200; sertifikat Let's Encrypt (`CN=lucky.unjani.ac.id`, SAN hanya domain itu), berlaku 16 Desember 2026 sampai 16 Maret 2027; HTTP/2 aktif.
+- **Header:** CSP Helmet (`default-src 'self'; frame-ancestors 'none'; ...`), HSTS tunggal `max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`. Header HSTS ganda dari nginx dihapus setelah verifikasi.
+- **Beranda (1920×1080, Chromium):** `https://lucky.unjani.ac.id/` memuat "Undian Hadiah UNJANI - Kocok Bola", H1 "UNDIAN HADIAH UNJANI", "Undian ke-1 dari 9", nama giliran tersembunyi, tombol "Kocok" nonaktif, tombol suara tersembunyi (varian Bola), logo selesai dimuat 62 px, footer "© Universitas Jenderal Achmad Yani", view `draft`, 0 animasi berjalan, tanpa overflow, 0 error.
+- **Admin:** `/admin` tanpa sesi → 302 ke `/admin/login`; login `admin` berhasil; dashboard "Dashboard Admin · Undian Hadiah UNJANI", H1 "UNDIAN HADIAH UNJANI", form mulai tersedia, tidak ada nama lama; 0 error. Tidak ada konfigurasi peserta atau prewinner yang diubah saat verifikasi.
+- **Pratinjau Kartu:** `/?preview=kartu` menampilkan "Undian ke-1 dari 9" + "Fakultas Contoh", tombol "Suara aktif", modal dengan logo UNJANI 84×84 (tanpa SVG bintang, `mix-blend-mode: multiply`), "PRATINJAU TAMPILAN", "SELAMAT!", "Fakultas Contoh"; 0 error.
+- **Aset:** `/img/logo-unjani.png` 200 `image/png` 256.274 byte; `/style.css` 200 39.899 byte; `/js/sound.js` 200 8.401 byte; `/admin/login` 200.
+- **State:** sebelum dan sesudah verifikasi identik: `{"status":"draft","drawn":0,"total":9,"runId":0,"variant":"bola","nextUnit":null}`.
+- **Service:** `undian-lucky.service` active dan enabled; mendengarkan `127.0.0.1:3000`; log startup "Undian Hadiah UNJANI berjalan di http://127.0.0.1:3000". Peringatan `MemoryStore` dari `express-session` muncul sesuai desain satu proses; sesi admin hilang saat restart dan admin perlu login ulang.
+- **Situs lain:** `https://dev.screen.unjani.ac.id/` tetap menyajikan "UNJANI CMS Display - Dashboard Utama"; tidak ada vhost atau database lain yang diubah.
+- **Repo dan test:** kode di server sama dengan commit `18cfba2`; test lokal 35/35, audit 0 vulnerability, 32 file JS lulus `node --check`. Database tes tidak dibuat di produksi.
+- **Bukti gambar:** [produksi-beranda.png](screenshots/produksi-beranda.png), [produksi-admin.png](screenshots/produksi-admin.png), [produksi-preview-modal.png](screenshots/produksi-preview-modal.png).
+
+### 20.4 Status awal dan langkah operator
+
+- Aplikasi produksi masih **draft** dan belum memiliki undian. Tampilan default `01 Kocok Bola`.
+- Langkah berikutnya di `/admin`: isi Nama untuk 11 peserta, nonaktifkan 2 Unit Kerja, tetapkan 2 penerima Mobil 2023, lalu **Mulai Undian**.
+- Ganti password admin awal setelah serah terima: `ADMIN_PASSWORD='...' npm run admin:create -- admin` di `/www/wwwroot/lucky.unjani.ac.id` (atau minta reset).
+- Backup database otomatis belum dikonfigurasi oleh deploy ini; siapkan backup MariaDB lewat aaPanel atau `mysqldump` sebelum acara.
+- Panduan operasional ada di README bagian **Deploy Produksi (server 72)**.
+
+### 20.5 Gate
+
+Tidak ada perubahan UI, copy, atau aset visual pada langkah deploy ini; antislop Delivery Gate tidak berlaku untuk pekerjaan deployment. Verifikasi difokuskan pada akses domain, TLS, service, database, keamanan sesi admin, integritas situs lain, dan state aplikasi; semua bukti tercatat di 20.3.

@@ -267,7 +267,47 @@ Target yang disiapkan: **CentOS + AApanel + Nginx + Node.js 20 LTS + MySQL/Maria
    `Host` dan `X-Forwarded-Proto` penting untuk pengecekan origin spin dan cookie `Secure`. Jangan menunjuk document root Nginx langsung ke root proyek; gunakan reverse proxy ke Node agar `.env` dan source tidak tersaji.
 8. Aktifkan SSL/HTTPS di AApanel, lalu uji login admin dan satu spin. Bila memakai HTTPS di belakang proxy, `TRUST_PROXY=1` harus aktif.
 
-Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkungan ini; verifikasi lokal dilakukan di Windows + XAMPP MariaDB. Detail pengujian ada di [docs/verification.md](docs/verification.md).
+Catatan: deploy produksi pertama sudah dijalankan pada 2026-12-16 ke server 72 untuk `https://lucky.unjani.ac.id`; lihat bagian **Deploy Produksi (server 72)** di bawah. Verifikasi lokal dilakukan di Windows + XAMPP MariaDB; detail pengujian ada di [docs/verification.md](docs/verification.md).
+
+## Deploy Produksi (server 72)
+
+Deploy produksi pertama dijalankan 2026-12-16 ke server 72. Aplikasi lain di server ini, termasuk `dev.screen.unjani.ac.id`, tidak diubah.
+
+| Komponen | Nilai |
+|---|---|
+| URL | https://lucky.unjani.ac.id (A 103.145.101.72) |
+| Server | CentOS Stream 10, aaPanel/BT nginx, SSH alias `server72` port 2211 |
+| Direktori aplikasi | `/www/wwwroot/lucky.unjani.ac.id` (branch `master`) |
+| Runtime | Node v24.24.0, npm 11.21.3 (`/www/server/nodejs/v24.24.0`) |
+| Service | `undian-lucky.service` (systemd, user `www`, `127.0.0.1:3000`, enabled, restart otomatis) |
+| Database | MariaDB 10.11.16, `unjani_undian`, user `undian_app` (hak hanya DB aplikasi) |
+| Konfigurasi | `.env` produksi di direktori aplikasi, mode 600, owner `www`; tidak masuk repo |
+| Nginx | `/www/server/panel/vhost/nginx/lucky.unjani.ac.id.conf`; HTTP 80 ke HTTPS; reverse proxy ke `127.0.0.1:3000`; HSTS dari Helmet |
+| TLS | Let's Encrypt ECC via acme.sh (`/opt/acme.sh`, `/root/.acme.sh`); sertifikat di `/www/server/panel/vhost/cert/lucky.unjani.ac.id/`; auto-renew cron 03:15; berlaku sampai 16 Maret 2027 |
+| Status awal | `draft`, `runId = 0`, 11 peserta seed, 9 hadiah, akun admin `admin`; belum ada undian |
+
+Perintah operasional:
+
+```bash
+ssh server72
+systemctl status undian-lucky
+journalctl -u undian-lucky -f
+curl -s http://127.0.0.1:3000/api/state
+
+# Update dari GitHub
+git -C /www/wwwroot/lucky.unjani.ac.id pull --ff-only origin master
+cd /www/wwwroot/lucky.unjani.ac.id && npm ci --omit=dev
+systemctl restart undian-lucky
+```
+
+Catatan operasional:
+
+- Jalankan **satu proses** Node; sesi admin tersimpan di memori proses. Restart service membuat admin perlu login ulang; hasil acara tetap di MariaDB.
+- Database baru dibuat dengan `npm run db:setup`. Untuk upgrade database yang sudah berisi data, terapkan migrasi di `database/migrations/` terlebih dahulu dan jangan jalankan seed ulang tanpa memeriksa.
+- Sertifikat diperbarui otomatis oleh cron acme.sh; `--reloadcmd` me-reload nginx. Uji perpanjangan dengan `/opt/acme.sh/acme.sh --cron --home /root/.acme.sh`.
+- Password admin awal diberikan terpisah saat serah terima; ganti dengan `ADMIN_PASSWORD='...' npm run admin:create -- admin` di direktori aplikasi.
+- Log aplikasi ada di journald (`journalctl -u undian-lucky`), bukan file di dalam repo.
+- Isi `.env`, password database, dan `SESSION_SECRET` tidak dicatat di repo atau dokumen.
 
 ## Variabel Lingkungan
 
@@ -316,7 +356,7 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - Sesi dan throttle login disimpan di memori satu proses. Restart Node membuat admin harus login ulang; hasil acara tetap di MySQL.
 - Belum ada migrations framework otomatis. Instalasi baru memakai schema saat ini; database lama perlu menjalankan `database/migrations/001-unit-kerja-dan-nama.sql` dan/atau `database/migrations/002-display-variant.sql` sekali sesuai versi asalnya.
 - Export hanya CSV; belum ada PDF.
-- Diverifikasi di Chromium; Firefox/Safari dan hosting CentOS/AApanel nyata belum diuji.
+- Diverifikasi di Chromium; Firefox/Safari belum diuji. Deploy produksi CentOS Stream 10 + aaPanel + Nginx + MariaDB sudah dijalankan di server 72 untuk `lucky.unjani.ac.id` (lihat bagian Deploy Produksi).
 - Front membutuhkan JavaScript modern (native `<dialog>`, ES modules, fetch, ResizeObserver).
 - Varian dipilih lewat panel admin dan disimpan di server; tidak ada pemilih tampilan di footer layar publik. Mode `?preview=` hanya untuk pratinjau aman dan tidak mengubah acara. Semua modul memakai Web Animations API, Canvas 2D, CSS, dan SVG lokal; pengujian visual 11 varian dilakukan di Chromium.
 
