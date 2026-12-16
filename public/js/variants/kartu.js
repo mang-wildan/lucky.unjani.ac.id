@@ -3,7 +3,8 @@ import {
   animate,
   cancelAnimations,
   setMaskedWords,
-  rosetteBadge
+  rosetteBadge,
+  ensureChoreographyStyles
 } from './_shared.js';
 
 const BACK_ANGLES = [-31, -23, -15, -8, 8, 15, 23, 31];
@@ -34,6 +35,9 @@ function backArt() {
 }
 
 export function createStage(root) {
+  if (!ensureChoreographyStyles()) {
+    return { setState() {}, anticipate: async () => {}, reveal: async () => {}, reset() {}, refresh() {} };
+  }
   const wrapper = el('div', 'vm vm-kartu');
   const fan = el('div', 'kartu-fan');
   const aura = el('div', 'kartu-aura');

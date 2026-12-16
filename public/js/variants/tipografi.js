@@ -3,7 +3,8 @@ import {
   animate,
   cancelAnimations,
   setMaskedWords,
-  rosetteBadge
+  rosetteBadge,
+  ensureChoreographyStyles
 } from './_shared.js';
 
 const EASE = {
@@ -42,6 +43,9 @@ function buildRing() {
 }
 
 export function createStage(root) {
+  if (!ensureChoreographyStyles()) {
+    return { setState() {}, anticipate: async () => {}, reveal: async () => {}, reset() {}, refresh() {} };
+  }
   const wrapper = el('div', 'vm vm-type');
   const ring = buildRing();
 

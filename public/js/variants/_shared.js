@@ -137,3 +137,13 @@ export function rosetteBadge(className = '') {
   badge.append(img);
   return badge;
 }
+
+export function ensureChoreographyStyles() {
+  const root = document.querySelector('.front-page');
+  const version = root
+    ? getComputedStyle(root).getPropertyValue('--choreo-version').trim()
+    : '';
+  if (version === '2') return true;
+  window.location.reload();
+  return false;
+}

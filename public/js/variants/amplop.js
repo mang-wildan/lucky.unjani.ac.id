@@ -3,7 +3,8 @@ import {
   animate,
   cancelAnimations,
   setMaskedWords,
-  rosetteBadge
+  rosetteBadge,
+  ensureChoreographyStyles
 } from './_shared.js';
 
 const BACK_ANGLES = [-33, -25, -17, -8, 8, 17, 25, 33];
@@ -33,6 +34,9 @@ function sealGlyph() {
 }
 
 export function createStage(root) {
+  if (!ensureChoreographyStyles()) {
+    return { setState() {}, anticipate: async () => {}, reveal: async () => {}, reset() {}, refresh() {} };
+  }
   const wrapper = el('div', 'vm vm-amplop');
   const stack = el('div', 'env-stack');
   const backs = BACK_ANGLES.map((angle, index) => {

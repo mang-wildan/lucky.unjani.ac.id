@@ -139,10 +139,12 @@ Verifikasi tambahan:
 - **Reduced motion:** pada ketiga varian, modal muncul 252–498 ms setelah klik, animasi berjalan 0, keadaan akhir benar (amplop terbuka, kartu terbalik, tipografi menampilkan hasil), fokus modal benar, **0 error**.
 - **Preview:** fase aksi ketiga varian direkam dalam slow motion (CDP playback 0,25×) dan frame jeda untuk memeriksa urutan; tidak ada error. 11 varian mode normal dimuat ulang di 1920×1080; semuanya `overflowX = false`. Contact sheet diperbarui: [11-varian.png](screenshots/11-varian.png).
 - **Admin:** 11 kartu dengan ikon termuat, deskripsi baru untuk tiga varian tampil di server tes, tata letak `#tampilan` tidak berubah; tangkapan diperbarui: [admin-tampilan.png](screenshots/admin-tampilan.png).
-- **Test:** `npm test` 35/35 lulus di salinan kerja; `npm audit --omit=dev` 0 vulnerability; `node --check` seluruh file JS lulus.
+- **Guard halaman lama:** dengan penanda `--choreo-version` dipaksa kembali ke versi lama, pemanggilan modul baru memicu reload otomatis; setelah reload halaman memuat CSS baru (`--choreo-version: 2`) dan panggung `vm-amplop` tampil normal. Ini mencegah mode campuran CSS lama + JS baru pada tab operator yang sudah terbuka.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan diulang di tree live setelah deploy; `npm audit --omit=dev` 0 vulnerability; `node --check` seluruh file JS lulus.
 
 ### 8.4 Catatan deployment
 
 - Perubahan hanya pada aset front, CSS, modul varian, test, dan dokumentasi. **Backend dan skema database tidak berubah**, jadi server live tidak perlu di-restart.
 - Server live `http://127.0.0.1:3000` sengaja tidak di-restart saat event operator sedang berjalan; file statis baru langsung tersaji untuk halaman yang dimuat ulang. Deskripsi kartu admin untuk tiga varian berasal dari modul yang di-cache server, jadi teks deskripsi barunya akan tampil setelah server di-restart berikutnya; animasi barunya sudah aktif tanpa restart.
+- Tab layar depan yang sudah terbuka sebelum deploy tidak perlu di-refresh paksa: saat operator memilih salah satu dari tiga varian baru, guard `--choreo-version` memuat ulang halaman sekali agar CSS dan JS baru sinkron. Tab yang tetap di varian lama (mis. Roda Undian) tidak terpengaruh.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

@@ -3460,6 +3460,10 @@
     0 0 0 3px rgba(245, 197, 24, 0.1);
 }
 
+.front-page.front-v2 {
+  --choreo-version: 2;
+}
+
 .rosette-badge img {
   display: block;
   width: 72%;
