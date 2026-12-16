@@ -465,6 +465,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Identitas "Undian Hadiah UNJANI", Footer ©, Logo Tanpa Card
+
+1. **Nama aplikasi:** "Undian Fakultas UNJANI" menjadi "Undian Hadiah UNJANI" di judul, header, boot, varian (Domino, Kartu, Marmer, Nota, Tipografi), admin, login, log server, test, dan dokumentasi.
+2. **Footer:** "© Universitas Jenderal Achmad Yani", satu baris terpusat.
+3. **Logo:** `.brand-logo` di header, login, dan admin tampil tanpa card; latar, radius, dan bayangan dihapus; `mix-blend-mode: multiply` membuat latar putih logo menyatu dengan halaman. File logo tidak berubah; tidak ada aset baru. Logo boot screen tetap memakai bingkainya sendiri.
+4. **Guard:** `--choreo-version: 10`.
+5. **Verifikasi:** 8 lebar, desktop/mobile, login, admin, varian, ringkasan, guard 10, 35 test; Gate antislop scoped PASS di laporan verifikasi bagian 16.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

@@ -124,7 +124,7 @@ function showToast(message) {
 
 function updateVariantChrome(variant) {
   document.body.dataset.variant = variant.id;
-  document.title = `Undian Fakultas UNJANI - ${variant.name}`;
+  document.title = `Undian Hadiah UNJANI - ${variant.name}`;
   stageTitle.textContent = variant.stageTitle;
   spinLabel.textContent = variant.cta;
 }

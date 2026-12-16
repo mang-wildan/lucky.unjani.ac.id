@@ -83,7 +83,7 @@ export function createStage(root) {
   const rule = el('span', 'kartu-rule');
   const prize = el('p', 'kartu-prize');
   const foot = el('div', 'kartu-foot');
-  foot.append(el('span', 'kartu-foot-line'), el('span', 'kartu-foot-text', 'UNDIAN FAKULTAS UNJANI'));
+  foot.append(el('span', 'kartu-foot-line'), el('span', 'kartu-foot-text', 'UNDIAN HADIAH UNJANI'));
   const frontSheen = el('span', 'kartu-sheen kartu-sheen--front');
   frontFace.append(crest, kicker, unit, rule, prize, foot, frontSheen);
 

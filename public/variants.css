@@ -253,7 +253,6 @@
   flex: none;
   width: clamp(48px, 4vw, 62px);
   margin: 0;
-  border-radius: 16px;
 }
 
 .front-v2 .brand-copy {
@@ -3253,7 +3252,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 9;
+  --choreo-version: 10;
 }
 
 .rosette-badge img {

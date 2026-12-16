@@ -25,7 +25,7 @@ export function createStage(root) {
   watermark.setAttribute('aria-hidden', 'true');
 
   const paperHead = el('div', 'nota-paper-head');
-  const paperBrand = el('p', 'nota-paper-brand', 'Undian Fakultas UNJANI');
+  const paperBrand = el('p', 'nota-paper-brand', 'Undian Hadiah UNJANI');
   const turn = el('p', 'nota-turn', 'Undian ke-1');
   paperHead.append(paperBrand, turn);
 

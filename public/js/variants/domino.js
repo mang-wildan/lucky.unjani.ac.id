@@ -17,7 +17,7 @@ export function createStage(root) {
 
   const cover = el('div', 'domino-plaque-cover');
   const mark = el('span', 'domino-plaque-mark');
-  const coverTitle = el('p', 'domino-plaque-title', 'Undian Fakultas UNJANI');
+  const coverTitle = el('p', 'domino-plaque-title', 'Undian Hadiah UNJANI');
   const coverSub = el('p', 'domino-plaque-sub', 'Hasil undian');
   cover.append(mark, coverTitle, coverSub);
   plaque.append(result, cover);

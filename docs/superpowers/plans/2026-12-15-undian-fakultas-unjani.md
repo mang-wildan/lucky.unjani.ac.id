@@ -441,6 +441,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-16 (lanjutan) - Identitas "Undian Hadiah UNJANI", Footer ©, Logo Tanpa Card
+
+1. **Teks:** footer "© Universitas Jenderal Achmad Yani"; nama "Undian Hadiah UNJANI" di index, front, varian, admin, login, server log, test, README.
+2. **Logo:** hapus background, radius, dan bayangan `.brand-logo`; tambah `mix-blend-mode: multiply`; hapus override radius di front, login, admin.
+3. **Guard:** 10.
+4. **Verifikasi:** 8 lebar, desktop/mobile, login/admin, varian, ringkasan, guard 10; 35 test; screenshot utama, 11 varian, modal, ringkasan, admin diperbarui.
+5. **Deployment:** salin aset ke live tanpa restart; event operator tetap berjalan; tab lama refresh sekali.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
