@@ -600,88 +600,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 0 clamp(20px, 4vw, 56px) clamp(12px, 2vh, 20px);
-  text-align: left;
-}
-
-.variant-status {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  padding: 6px 14px 6px 6px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 8px 22px rgba(6, 46, 27, 0.06);
-  text-align: left;
-}
-
-.variant-status-icon {
-  display: block;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  box-shadow: 0 4px 12px rgba(6, 46, 27, 0.12);
-}
-
-.variant-status-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.variant-status-label {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-}
-
-.variant-status-copy strong {
-  color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.25;
-  text-transform: none;
-}
-
-.variant-status-tag {
-  padding: 5px 10px;
-  border: 1px solid rgba(138, 101, 0, 0.34);
-  border-radius: 999px;
-  background: rgba(245, 197, 24, 0.14);
-  color: var(--gold);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-}
-
-.variant-status-exit {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--gold);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-transform: none;
-}
-
-.variant-status-exit:hover {
-  text-decoration-thickness: 2px;
+  justify-content: center;
+  padding: 0 clamp(20px, 4vw, 56px) clamp(14px, 2.2vh, 22px);
+  text-align: center;
 }
 
 @media (max-width: 980px) {
@@ -712,26 +633,9 @@
     display: none;
   }
 
-  .front-v2 .front-footer {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
   .front-v2 .stage-mount::before {
     width: min(138%, 560px);
     opacity: 0.42;
-  }
-
-  .variant-status {
-    justify-content: flex-start;
-    width: 100%;
-    border-radius: 18px;
-  }
-
-  .variant-status-exit {
-    flex-basis: 100%;
-    padding: 0 4px;
   }
 
   .vm {
@@ -3407,7 +3311,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 7;
+  --choreo-version: 8;
 }
 
 .rosette-badge img {

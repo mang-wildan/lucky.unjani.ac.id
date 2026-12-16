@@ -446,6 +446,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Footer Tanpa Blok Status Tampilan
+
+1. **Penghapusan:** blok `.variant-status` di footer layar depan dihapus seluruhnya: ikon varian, label "Tampilan aktif", nama varian, tag "Pratinjau", dan tautan "Kembali ke tampilan acara".
+2. **Footer baru:** hanya satu baris "Panitia Undian Fakultas UNJANI", terpusat di semua lebar.
+3. **Mode pratinjau:** tetap ditandai oleh pill "Mode pratinjau" di header desktop, status panel "Mode pratinjau: ...", dan eyebrow modal; pilihan tampilan tetap di admin.
+4. **Kode:** referensi JS dihapus; 100 baris CSS status dihapus; guard `--choreo-version: 8`.
+5. **Verifikasi:** 8 lebar, Roda, Kartu, preview, modal, ringkasan, reduced motion, guard 8, 35 test; Gate antislop scoped PASS di laporan verifikasi bagian 14.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

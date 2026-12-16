@@ -428,3 +428,13 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 3. **Verifikasi:** slow motion 0,15x, 8 lebar layar (320-1920), 4 undian nyata, reduced motion, guard 7, idle 0, tanpa kartu di luar layar atau menabrak panel; 35 test.
 4. **Dokumentasi:** bagian 13 laporan verifikasi; `kartu-koreografi.png`, `kartu-terpilih.png`, `koreografi-tiga-varian.png`, `11-varian.png` diperbarui.
 5. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab Kartu lama perlu refresh sekali.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) - Hapus Blok Status Tampilan di Footer
+
+1. **HTML:** hapus `<div class="variant-status" id="variantStatus">` beserta ikon, label, nama varian, tag, dan tautan keluar; footer hanya `<p>Panitia Undian Fakultas UNJANI</p>`.
+2. **JS:** hapus referensi `variantIcon`, `variantName`, `variantStatusLabel`, `variantTag`, `previewExit`.
+3. **CSS:** hapus aturan `.variant-status*`; footer satu baris terpusat; guard 8.
+4. **Verifikasi:** footer satu anak di 8 lebar; Roda menyesuaikan (panggung 873 px, tanpa tabrakan); preview tetap jelas; mobile 390 tanpa overflow; ringkasan dan screenshot utama diperbarui; 35 test.
+5. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab lama refresh sekali.

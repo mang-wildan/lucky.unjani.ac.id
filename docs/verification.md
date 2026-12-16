@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, lalu **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, lalu **penghapusan blok status tampilan di footer layar depan**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 7`, `drawn = 2/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 7` (lihat bagian 13).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 7`, `drawn = 6/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 8` (lihat bagian 14).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -575,4 +575,59 @@ Laporan **scoped** untuk edit satu panggung; blok di luar edit tidak berubah.
 - Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 2/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
 - Tab Kartu yang sudah terbuka masih memegang koreografi lama; **muat ulang sekali** untuk memuat urutan baru. Guard 7 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup; deskripsi kartu admin baru tampil setelah restart berikutnya.
 - Gate: **PASS** seluruh blok 13.4; tidak ada FAIL.
+
+## 14. Amendemen 2026-12-16: Penghapusan Blok Status Tampilan di Footer
+
+Permintaan operator: hapus blok `.variant-status` di footer layar depan (ikon varian, label "Tampilan aktif", nama varian, tag "Pratinjau", dan tautan "Kembali ke tampilan acara"). Mode antislop tetap **DURING**.
+
+### 14.1 Perubahan
+
+- `public/index.html`: blok `<div class="variant-status" id="variantStatus">` dihapus. Footer kini hanya berisi `<p>Panitia Undian Fakultas UNJANI</p>`.
+- `public/js/front.js`: referensi `variantIcon`, `variantName`, `variantStatusLabel`, `variantTag`, dan `previewExit` dihapus dari konstanta dan `updateVariantChrome()`. Tidak ada kode yang membaca elemen yang sudah tidak ada.
+- `public/variants.css`: seluruh aturan `.variant-status*` (100 baris) dihapus, termasuk aturan mobile. Footer dibuat satu baris terpusat (`justify-content: center`, `text-align: center`, padding bawah 14-22 px). Guard dinaikkan ke 8.
+- `public/js/variants/_shared.js`: guard 8.
+- Dokumentasi: README, laporan ini, addendum spec/plan; gambar `halaman-utama-desktop.png`, `halaman-utama-mobile.png`, `11-varian.png`, `modal-hasil-desktop.png`, `modal-hasil-mobile.png`, `ringkasan-desktop.png`, dan `ringkasan-mobile.png` diperbarui. Storyboard dan hero panggung yang menampilkan footer lama tetap menjadi bukti koreografi; chrome footer terbaru ada di gambar utama, 11 varian, modal, dan ringkasan.
+- Tidak ada perubahan backend, API, database, admin, atau varian lain.
+
+### 14.2 Verifikasi
+
+- **Normal 1920×1080:** footer hanya 1 anak, teks "Panitia Undian Fakultas UNJANI", tinggi 42 px; `#variantStatus`, `.variant-status`, `#variantIcon`, `#variantName`, `#variantStatusLabel`, `#variantTag`, `#previewExit` tidak ada; tanpa overflow; idle 0 animasi; Kartu tetap 9 kartu; 0 error.
+- **Preview desktop:** label "Mode pratinjau" tetap tampil di header, status panel "Mode pratinjau: coba animasi tanpa mengubah acara.", dan modal "Pratinjau tampilan"; footer tidak lagi memuat tag atau tautan keluar. Tombol Putar/Tarik Kartu berfungsi; modal fokus `resultContinue`; Escape menutup modal dan fokus kembali ke `spinButton`; animasi setelah tutup 0; 0 error.
+- **Roda setelah footer mengecil:** footer turun dari 78 menjadi 42 px; panggung Roda menyesuaikan dari 837 menjadi 873 px, bawah panggung 1026, atas footer 1038, plakat bawah 1012; tidak menabrak footer atau panel; tanpa overflow; `scrollHeight = 1080`; idle 0.
+- **Mobile 390×844:** footer 36 px, satu baris; `scrollHeight = 1024`; tanpa overflow; reduced motion membuka kartu 229×337 di dalam layar, footer di bawahnya; 0 error.
+- **Delapan lebar (1920, 1440, 1280, 1024, 768, 390, 360, 320):** footer satu anak, satu baris terpusat, teks 182-207 px di dalam layar; tanpa elemen status lama; tanpa overflow; idle 0.
+- **Ringkasan:** 9 kartu, footer satu baris, desktop dan mobile tanpa overflow; screenshot diperbarui.
+- **Guard 8:** sentinel 7 disuntikkan di halaman preview; `ensureChoreographyStyles()` memuat ulang; versi 8, satu panggung, 0 animasi.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 31 file lulus.
+
+### 14.3 antislop Delivery Gate (lingkup: penghapusan blok footer)
+
+Laporan **scoped** untuk edit satu komponen; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada copy baru; tidak ada em dash.
+- **R-03 PASS:** 320-1920 diuji; footer satu baris terpusat, tidak keluar layar; tanpa overflow; kartu dan panggung tetap utuh; mobile 390/360/320 bersih.
+- **R-23 PASS:** tidak ada aset baru atau dihapus; ikon varian tetap dipakai di admin.
+- **R-24 PASS:** tidak ada tautan navigasi mati; tautan keluar footer dihapus atas permintaan operator, bukan dibiarkan menggantung.
+- **R-25 PASS:** teks footer #4F6357 di atas putih 6,45:1.
+- **R-26 PASS:** tombol dan modal tetap berfungsi; tidak ada kontrol mati yang tersisa setelah blok dihapus.
+- **R-27 PASS:** mode pratinjau tetap jelas lewat status header/panel/modal; state lain tidak berubah.
+- **R-32 PASS:** skip link, modal, Escape, dan fokus tidak berubah; tidak ada elemen yang kehilangan nama aksesibel.
+- **R-33 PASS:** perubahan di sumber; tanpa skrip patch; salinan kerja dibersihkan.
+- **R-35 PASS:** dijalankan; normal, preview, Roda, mobile, ringkasan, dan 8 lebar diuji; 0 error.
+- **R-36, R-37, R-38 PASS:** tanpa klaim atau konten karangan; arah visual tetap.
+- **R-39 PASS:** tanpa animasi baru atau loop; footer statis; reduced motion tetap; target yang tersisa tetap ≥44 px (tombol, skip link).
+- **R-40 PASS:** tanpa media atau skrip baru.
+- **Purpose-Gate:** tidak ada teknik visual baru; footer hanya teks identitas panitia. **R-13/R-12 PASS:** glow dan bayangan milik blok yang dihapus ikut hilang; tidak ada pengganti.
+- **Liveliness PASS:** fokus tetap pada panggung dan panel; footer menjadi penutup tenang satu baris.
+- **Craftsmanship PASS:** C-1 alasan jelas (permintaan operator; footer lebih bersih); C-2 tidak ada kontrol mati; C-3 tidak ada elemen pengisi; C-4 semua lebar/state diuji; C-5 tidak ada data karangan. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30, R-31 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tanpa emoji; footer terbaca; target dan fokus tetap; mobile tanpa overflow; komentar tidak bertambah.
+
+**Blok di luar edit:** halaman utama selain footer, audit bagian 12, Kartu bagian 13, Roda, varian lain, admin, API, database. Guard 8 hanya memaksa reload saat tab lama memuat modul varian.
+
+### 14.4 Deployment
+
+- Yang berubah: `public/index.html`, `public/js/front.js`, `public/variants.css`, `public/js/variants/_shared.js` (guard 8), README, dokumen, dan gambar.
+- Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 6/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
+- Tab lama perlu **muat ulang sekali** untuk menghilangkan footer status; guard 8 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup.
+- Gate: **PASS** seluruh blok 14.3; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

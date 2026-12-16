@@ -26,11 +26,6 @@ const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
 const eventPill = byId('eventPill');
 const eventPillText = byId('eventPillText');
-const variantIcon = byId('variantIcon');
-const variantName = byId('variantName');
-const variantStatusLabel = byId('variantStatusLabel');
-const variantTag = byId('variantTag');
-const previewExit = byId('previewExit');
 const resultDialog = byId('resultDialog');
 const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
@@ -153,11 +148,6 @@ function updateVariantChrome(variant) {
   document.title = `Undian Fakultas UNJANI - ${variant.name}`;
   stageTitle.textContent = variant.stageTitle;
   spinLabel.textContent = variant.cta;
-  variantIcon.src = `/img/variants/${variant.key}.svg`;
-  variantName.textContent = `${variant.id.padStart(2, '0')} · ${variant.name}`;
-  variantStatusLabel.textContent = 'Tampilan aktif';
-  variantTag.hidden = !previewMode;
-  previewExit.hidden = !previewMode;
 }
 
 function updateControls() {
