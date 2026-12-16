@@ -1,7 +1,7 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16), lalu **Kartu Terpilih versi mewah: kocok, sebar, berhenti saat hadiah** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16), lalu **Kartu Terpilih versi mewah: kocok, sebar, berhenti saat hadiah** (2026-12-16), lalu **Kartu satu layar penuh tanpa kartu terpotong** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
@@ -433,6 +433,18 @@ Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah mu
 4. **Reduced motion:** seluruh koreografi dilewati; kartu langsung berada pada tableau akhir (terbalik, formasi sayap, sinar 0,62). Blok reduced-motion mematikan semua transisi CSS di `.front-v2` agar perubahan kelas akhir berlaku seketika.
 5. **Guard CSS:** penanda dinaikkan ke `--choreo-version: 3`; halaman lama dengan CSS versi 1/2 memuat ulang otomatis saat modul baru dimuat.
 6. **Verifikasi:** 35 test lulus; tiga undian nyata di DB tes termasuk nama Unit Kerja panjang; mobile 390×844; reduced motion; 0 error. Detail di [laporan verifikasi](../../verification.md) bagian 9.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Kartu Satu Layar Penuh, Tidak Terpotong
+
+Permintaan operator: animasi boleh menutupi seluruh layar, asalkan kartu tidak terpotong.
+
+1. **Tanpa clipping kartu.** `.vm-kartu` menjadi `overflow: visible`; `.front-main` di-clip hanya selama panggung Kartu aktif agar efek dekoratif tidak menambah scroll, sementara kartu selalu berada di dalam batas aman `.front-main`.
+2. **Formasi responsif.** Delapan kartu dihitung dari ruang aman viewport di bawah header, di atas footer, dan di samping panel kontrol; bounding box terotasi diperhitungkan; skala mengecil di layar sempit; `resize` menghitung ulang tableau hasil.
+3. **Sinar satu layar penuh.** Sinar emas menjadi lapisan `position: fixed` `.kartu-screen-rays` di `.front-page`; `destroy()` membersihkan lapisan, kelas, dan listener.
+4. **Guard:** `--choreo-version: 4`.
+5. **Verifikasi:** 9 kartu utuh di 1920, 1440, 1280, 1024, 768, 390; tidak ada kartu di luar viewport/`.front-main`, tidak menabrak panel, tanpa scroll tambahan; 13 titik penerbangan bersih; alur nyata desktop dan mobile; reduced motion; 35 test lulus. Detail di [laporan verifikasi](../../verification.md) bagian 10.
 
 ---
 

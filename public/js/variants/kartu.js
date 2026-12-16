@@ -18,44 +18,27 @@ const EASE = {
   spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
 };
 
-const SCATTER_POSES = [
-  { dx: -94, dy: -9, rot: -54, yaw: -18, scale: 0.74 },
-  { dx: -79, dy: 15, rot: -43, yaw: -13, scale: 0.8 },
-  { dx: -63, dy: -20, rot: -33, yaw: -8, scale: 0.85 },
-  { dx: -47, dy: 7, rot: -23, yaw: -4, scale: 0.89 },
-  { dx: 47, dy: 7, rot: 23, yaw: 4, scale: 0.89 },
-  { dx: 63, dy: -20, rot: 33, yaw: 8, scale: 0.85 },
-  { dx: 79, dy: 15, rot: 43, yaw: 13, scale: 0.8 },
-  { dx: 94, dy: -9, rot: 54, yaw: 18, scale: 0.74 }
+const CARD_SLOTS = [
+  { dir: -1, u: 1, v: -0.16, rot: -54, yaw: -18, scale: 0.74 },
+  { dir: -1, u: 0.84, v: 0.86, rot: -43, yaw: -13, scale: 0.8 },
+  { dir: -1, u: 0.68, v: -0.9, rot: -33, yaw: -8, scale: 0.85 },
+  { dir: -1, u: 0.5, v: 0.38, rot: -23, yaw: -4, scale: 0.89 },
+  { dir: 1, u: 0.5, v: 0.38, rot: 23, yaw: 4, scale: 0.89 },
+  { dir: 1, u: 0.68, v: -0.9, rot: 33, yaw: 8, scale: 0.85 },
+  { dir: 1, u: 0.84, v: 0.86, rot: 43, yaw: 13, scale: 0.8 },
+  { dir: 1, u: 1, v: -0.16, rot: 54, yaw: 18, scale: 0.74 }
 ];
 
-const REST_POSES = SCATTER_POSES.map((pose, index) => {
-  const direction = index < 4 ? -1 : 1;
-  return {
-    dx: pose.dx * 1.07 + direction * 2,
-    dy: pose.dy * 1.05 + (index % 2 ? 2 : -2),
-    rot: pose.rot * 1.06 + direction * 3,
-    yaw: pose.yaw * 1.1 + direction * 4,
-    scale: pose.scale * 0.98
-  };
-});
+const SAFE_MARGIN = 14;
 
-function basePose(angle) {
-  return {
-    dx: 0,
-    dy: Math.abs(angle) * 0.38,
-    rot: angle,
-    yaw: 0,
-    scale: 1 - Math.abs(angle) * 0.0017
-  };
+function baseTransform(back) {
+  const angle = back.angle;
+  const scale = 1 - Math.abs(angle) * 0.0017;
+  return `translate(-50%, -50%) translateY(${Math.abs(angle) * 0.38}%) rotateZ(${angle}deg) rotateY(0deg) scale(${scale})`;
 }
 
 function poseTransform(pose, turnsZ = 0, turnsY = 0) {
-  return `translate(-50%, -50%) translate(${pose.dx}%, ${pose.dy}%) rotateZ(${pose.rot + 360 * turnsZ}deg) rotateY(${pose.yaw + 360 * turnsY}deg) scale(${pose.scale})`;
-}
-
-function baseTransform(back) {
-  return poseTransform(basePose(back.angle));
+  return `translate(-50%, -50%) translate(${pose.dx}px, ${pose.dy}px) rotateZ(${pose.rot + 360 * turnsZ}deg) rotateY(${pose.yaw + 360 * turnsY}deg) scale(${pose.scale})`;
 }
 
 function backArt() {
@@ -77,14 +60,14 @@ export function createStage(root) {
   const wrapper = el('div', 'vm vm-kartu');
   const fan = el('div', 'kartu-fan');
   const aura = el('div', 'kartu-aura');
-  const rays = el('div', 'kartu-rays');
-  rays.setAttribute('aria-hidden', 'true');
+  const screenRays = el('div', 'kartu-screen-rays');
+  screenRays.setAttribute('aria-hidden', 'true');
 
   const backs = BASE_ANGLES.map((angle, index) => {
     const back = el('div', `kartu-back kartu-back--${index}`);
     back.style.transform = baseTransform({ angle });
     back.append(backArt());
-    return { node: back, angle, index, scatter: SCATTER_POSES[index], rest: REST_POSES[index] };
+    return { node: back, angle, index };
   });
 
   const main = el('div', 'kartu-main');
@@ -138,15 +121,126 @@ export function createStage(root) {
     };
   });
 
-  fan.append(aura, rays, ...backs.map((back) => back.node), main, ringOne, ringTwo, ringThree, sparkField);
+  fan.append(aura, ...backs.map((back) => back.node), main, ringOne, ringTwo, ringThree, sparkField);
   wrapper.append(fan);
   root.replaceChildren(wrapper);
 
+  const frontPage = document.querySelector('.front-page') || document.body;
+  document.querySelectorAll('.kartu-screen-rays').forEach((node) => node.remove());
+  frontPage.append(screenRays);
+  frontPage.classList.add('is-kartu-stage');
+
   let scattered = false;
+  let scatterPoses = [];
+  let restPoses = [];
+  let overshootPoses = [];
+  let arrivePoses = [];
 
   function clearFace() {
     unit.replaceChildren();
     prize.textContent = '';
+  }
+
+  function measureBoard() {
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const rect = wrapper.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const cardW = main.offsetWidth || 320;
+    const cardH = main.offsetHeight || 470;
+    const header = document.querySelector('.front-header');
+    const panel = document.querySelector('.control-panel');
+    const footer = document.querySelector('.front-footer');
+    let left = 12;
+    let right = vw - 12;
+    let top = 12;
+    let bottom = vh - 12;
+    if (header) top = Math.max(top, header.getBoundingClientRect().bottom + 4);
+    const panelRect = panel?.getBoundingClientRect();
+    if (panelRect) {
+      if (panelRect.left > cx + 80) right = Math.min(right, panelRect.left - SAFE_MARGIN);
+      else if (panelRect.top > cy + 40) bottom = Math.min(bottom, panelRect.top - 12);
+    }
+    const footerRect = footer?.getBoundingClientRect();
+    if (footerRect && footerRect.top > cy + 40) bottom = Math.min(bottom, footerRect.top - 8);
+    left = Math.min(left, cx - 60);
+    right = Math.max(right, cx + 60);
+    top = Math.min(top, cy - 60);
+    bottom = Math.max(bottom, cy + 60);
+    return {
+      cardW,
+      cardH,
+      leftRoom: Math.max(60, cx - left),
+      rightRoom: Math.max(60, right - cx),
+      upRoom: Math.max(60, cy - top),
+      downRoom: Math.max(60, bottom - cy)
+    };
+  }
+
+  function placeCard(slot, layout) {
+    const rad = (Math.abs(slot.rot) * Math.PI) / 180;
+    const halfW1 = (layout.cardW * Math.cos(rad) + layout.cardH * Math.sin(rad)) / 2;
+    const halfH1 = (layout.cardW * Math.sin(rad) + layout.cardH * Math.cos(rad)) / 2;
+    const sideRoom = slot.dir < 0 ? layout.leftRoom : layout.rightRoom;
+    const verticalRoom = slot.v < 0 ? layout.upRoom : layout.downRoom;
+    const fitH = (sideRoom - SAFE_MARGIN) / Math.max(1, halfW1);
+    const fitV = (verticalRoom - SAFE_MARGIN) / Math.max(1, halfH1);
+    const scale = Math.max(0.22, Math.min(slot.scale, fitH, fitV));
+    const halfW = halfW1 * scale;
+    const halfH = halfH1 * scale;
+    const maxOutX = Math.max(0, sideRoom - halfW - SAFE_MARGIN);
+    const maxOutY = Math.max(0, verticalRoom - halfH - SAFE_MARGIN);
+    return {
+      dx: slot.dir * slot.u * maxOutX,
+      dy: slot.v * maxOutY,
+      rot: slot.rot,
+      yaw: slot.yaw,
+      scale
+    };
+  }
+
+  function buildPoses() {
+    const layout = measureBoard();
+    scatterPoses = [];
+    restPoses = [];
+    overshootPoses = [];
+    arrivePoses = [];
+    CARD_SLOTS.forEach((slot, index) => {
+      const direction = slot.dir;
+      scatterPoses[index] = placeCard(slot, layout);
+      arrivePoses[index] = placeCard(
+        {
+          ...slot,
+          u: Math.min(1, slot.u * 1.01),
+          v: Math.max(-1, Math.min(1, slot.v * 1.02)),
+          rot: slot.rot + direction * 5,
+          yaw: slot.yaw + direction * 4,
+          scale: slot.scale * 1.02
+        },
+        layout
+      );
+      const restSlot = {
+        ...slot,
+        u: Math.min(1, slot.u * 1.02),
+        v: Math.max(-1, Math.min(1, slot.v * 1.02)),
+        rot: slot.rot + direction * 4,
+        yaw: slot.yaw + direction * 4,
+        scale: slot.scale * 0.97
+      };
+      restPoses[index] = placeCard(restSlot, layout);
+      overshootPoses[index] = placeCard(
+        {
+          ...restSlot,
+          u: Math.min(1, restSlot.u * 0.99),
+          v: restSlot.v * 0.99,
+          rot: restSlot.rot + direction * 4,
+          yaw: restSlot.yaw + direction * 3,
+          scale: restSlot.scale * 1.035
+        },
+        layout
+      );
+    });
   }
 
   function setBasePoses() {
@@ -156,13 +250,22 @@ export function createStage(root) {
   }
 
   function setRestPoses() {
+    if (!restPoses.length) buildPoses();
     for (const back of backs) {
-      back.node.style.transform = poseTransform(back.rest, 1, 1);
+      back.node.style.transform = poseTransform(restPoses[back.index], 1, 1);
     }
+  }
+
+  function handleResize() {
+    if (!wrapper.isConnected || !wrapper.classList.contains('is-revealed')) return;
+    buildPoses();
+    setRestPoses();
   }
 
   function reset() {
     cancelAnimations(wrapper);
+    cancelAnimations(screenRays);
+    screenRays.classList.remove('is-revealed');
     wrapper.classList.remove('is-revealed', 'is-shuffled', 'is-chosen');
     main.classList.remove('is-flipped');
     scattered = false;
@@ -172,18 +275,21 @@ export function createStage(root) {
 
   async function anticipate({ durationMs = 3300 } = {}) {
     cancelAnimations(wrapper);
+    cancelAnimations(screenRays);
+    screenRays.classList.remove('is-revealed');
     wrapper.classList.remove('is-revealed', 'is-shuffled', 'is-chosen');
     main.classList.remove('is-flipped');
     clearFace();
     setBasePoses();
     scattered = false;
+    buildPoses();
 
     const total = Math.max(1700, Number(durationMs) || 3300);
     const size = Math.max(300, wrapper.clientWidth || 760);
     const runs = [];
 
     for (const back of backs) {
-      const pose = back.scatter;
+      const pose = scatterPoses[back.index];
       const direction = back.index < 4 ? -1 : 1;
       const order = back.index % 4;
       const wave = 3 - order;
@@ -192,19 +298,8 @@ export function createStage(root) {
       const closed = `translate(-50%, -50%) translateY(${(back.index - 3.5) * 0.85}%) rotateZ(${(back.index - 3.5) * 0.4}deg) rotateY(0deg) scale(1.025)`;
       const split = `translate(${-50 + direction * 35}%, ${-43 + (order - 1.5) * 2}%) rotateZ(${direction * 10 + order * 1.5}deg) rotateY(${direction * 16}deg) scale(0.98)`;
       const riffle = `translate(${-50 - direction * 13}%, ${-46 + (back.index % 2 ? 2.6 : -2.6)}%) rotateZ(${-direction * 5 + order * 1.4}deg) rotateY(${-direction * 8}deg) scale(1.008)`;
-      const launch = `translate(-50%, -50%) translate(${pose.dx * 0.68}%, ${pose.dy * 0.68 - 12}%) rotateZ(${180 + pose.rot * 0.4}deg) rotateY(${180 + pose.yaw * 0.3}deg) scale(${pose.scale * 1.08})`;
-      const arrive = poseTransform(
-        {
-          ...pose,
-          dx: pose.dx * 1.04,
-          dy: pose.dy * 1.04 - 3,
-          rot: pose.rot + direction * 5,
-          yaw: pose.yaw + direction * 4,
-          scale: pose.scale * 1.04
-        },
-        1,
-        1
-      );
+      const launch = `translate(-50%, -50%) translate(${pose.dx * 0.68}px, ${pose.dy * 0.68 - 12}px) rotateZ(${180 + pose.rot * 0.4}deg) rotateY(${180 + pose.yaw * 0.3}deg) scale(${pose.scale * 1.08})`;
+      const arrive = poseTransform(arrivePoses[back.index], 1, 1);
       runs.push(
         animate(
           back.node,
@@ -263,12 +358,12 @@ export function createStage(root) {
 
     runs.push(
       animate(
-        rays,
+        screenRays,
         [
-          { opacity: 0, transform: 'translate(-50%, -50%) rotate(-12deg) scale(0.7)', offset: 0, easing: EASE.inOut },
-          { opacity: 0, transform: 'translate(-50%, -50%) rotate(-8deg) scale(0.78)', offset: 0.42, easing: EASE.out },
-          { opacity: 0.82, transform: 'translate(-50%, -50%) rotate(8deg) scale(1.1)', offset: 0.68, easing: EASE.inOut },
-          { opacity: 0.55, transform: 'translate(-50%, -50%) rotate(28deg) scale(1.05)', offset: 1 }
+          { opacity: 0, transform: 'rotate(-12deg) scale(0.72)', offset: 0, easing: EASE.inOut },
+          { opacity: 0, transform: 'rotate(-8deg) scale(0.78)', offset: 0.42, easing: EASE.out },
+          { opacity: 0.72, transform: 'rotate(8deg) scale(1.06)', offset: 0.68, easing: EASE.inOut },
+          { opacity: 0.48, transform: 'rotate(28deg) scale(1.02)', offset: 1 }
         ],
         { duration: total }
       )
@@ -353,15 +448,19 @@ export function createStage(root) {
     prize.textContent = winner.label;
 
     if (durationMs <= 0) {
+      if (!restPoses.length || !scatterPoses.length || !overshootPoses.length) buildPoses();
       cancelAnimations(wrapper);
+      cancelAnimations(screenRays);
       setRestPoses();
       wrapper.classList.remove('is-shuffled', 'is-chosen');
       wrapper.classList.add('is-revealed');
       main.classList.add('is-flipped');
+      screenRays.classList.add('is-revealed');
       scattered = false;
       return;
     }
 
+    if (!restPoses.length || !scatterPoses.length || !overshootPoses.length) buildPoses();
     const total = Math.max(1200, Number(durationMs) || 1900);
     const size = Math.max(300, wrapper.clientWidth || 760);
     const runs = [];
@@ -369,21 +468,9 @@ export function createStage(root) {
     const hoverPose = 'translate(-50%, -50%) translateY(-9%) rotate(0deg) rotateY(0deg) scale(1.045)';
 
     for (const back of backs) {
-      const direction = back.index < 4 ? -1 : 1;
-      const start = wasScattered ? poseTransform(back.scatter, 1, 1) : baseTransform(back);
-      const target = poseTransform(back.rest, 1, 1);
-      const overshoot = poseTransform(
-        {
-          ...back.rest,
-          dx: back.rest.dx * 1.04,
-          dy: back.rest.dy * 1.04,
-          rot: back.rest.rot + direction * 4,
-          yaw: back.rest.yaw + direction * 3,
-          scale: back.rest.scale * 1.04
-        },
-        1,
-        1
-      );
+      const start = wasScattered ? poseTransform(scatterPoses[back.index], 1, 1) : baseTransform(back);
+      const target = poseTransform(restPoses[back.index], 1, 1);
+      const overshoot = poseTransform(overshootPoses[back.index], 1, 1);
       runs.push(
         animate(
           back.node,
@@ -476,19 +563,19 @@ export function createStage(root) {
 
     runs.push(
       animate(
-        rays,
+        screenRays,
         [
           {
-            opacity: wasScattered ? 0.55 : 0,
+            opacity: wasScattered ? 0.48 : 0,
             transform: wasScattered
-              ? 'translate(-50%, -50%) rotate(28deg) scale(1.05)'
-              : 'translate(-50%, -50%) rotate(-8deg) scale(0.78)',
+              ? 'rotate(28deg) scale(1.02)'
+              : 'rotate(-8deg) scale(0.78)',
             offset: 0,
             easing: EASE.out
           },
-          { opacity: 1, transform: 'translate(-50%, -50%) rotate(12deg) scale(1.15)', offset: 0.32, easing: EASE.inOut },
-          { opacity: 0.78, transform: 'translate(-50%, -50%) rotate(25deg) scale(1.1)', offset: 0.64, easing: EASE.inOut },
-          { opacity: 0.62, transform: 'translate(-50%, -50%) rotate(34deg) scale(1.08)', offset: 1 }
+          { opacity: 1, transform: 'rotate(12deg) scale(1.1)', offset: 0.32, easing: EASE.inOut },
+          { opacity: 0.78, transform: 'rotate(25deg) scale(1.06)', offset: 0.64, easing: EASE.inOut },
+          { opacity: 0.62, transform: 'rotate(34deg) scale(1.04)', offset: 1 }
         ],
         { duration: total * 0.86 }
       )
@@ -651,17 +738,26 @@ export function createStage(root) {
     wrapper.classList.remove('is-shuffled', 'is-chosen');
     wrapper.classList.add('is-revealed');
     main.classList.add('is-flipped');
+    screenRays.classList.add('is-revealed');
     scattered = false;
     cancelAnimations(wrapper);
+    cancelAnimations(screenRays);
   }
 
   reset();
+  window.addEventListener('resize', handleResize);
 
   return {
     setState() {},
     anticipate,
     reveal,
     reset,
-    refresh() {}
+    refresh() {},
+    destroy() {
+      reset();
+      window.removeEventListener('resize', handleResize);
+      screenRays.remove();
+      frontPage.classList.remove('is-kartu-stage');
+    }
   };
 }

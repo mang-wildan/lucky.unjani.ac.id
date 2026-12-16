@@ -387,3 +387,12 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 3. **`index.js`:** deskripsi, teks status, dan timing Kartu Terpilih (3,3 dtk + 1,9 dtk).
 4. **Verifikasi:** 35 test lulus; tiga undian nyata di DB tes (5,9–6,2 dtk) termasuk nama panjang; mobile 390×844; reduced motion (0 animasi, flip final, sinar 0,62); guard v3; screenshot storyboard Kartu 8 fase, storyboard tiga panggung, hero, dan admin.
 5. **Deployment:** salin aset statis ke live tanpa restart; event operator tetap berjalan.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Kartu Satu Layar Penuh, Tidak Terpotong
+
+1. **CSS:** `.vm-kartu` overflow visible; `.front-page.is-kartu-stage .front-main` overflow clip; `.kartu-screen-rays` fixed satu layar penuh dengan mask; guard `--choreo-version: 4`.
+2. **`kartu.js`:** pengukuran ruang aman (header, panel, footer, viewport), slots `u/v` dengan bounding box terotasi, pengecilan skala, pose scatter/rest/overshoot/arrive, penerapan ulang saat resize, lapisan sinar fixed, `destroy()` membersihkan overlay/kelas/listener.
+3. **Verifikasi:** probe 6 viewport (0 kartu terpotong, 0 tabrakan panel, scroll stabil); 13 titik penerbangan slow motion; 3 undian nyata desktop + 1 mobile nyata; reduced motion 0 animasi; 35 test lulus; storyboard dan hero diperbarui.
+4. **Deployment:** salin JS/CSS/dokumen/gambar ke live tanpa restart; event operator tetap berjalan.

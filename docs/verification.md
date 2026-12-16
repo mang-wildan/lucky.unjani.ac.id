@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, lalu **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah)
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), lalu **panggung Kartu satu layar penuh tanpa kartu terpotong**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -99,7 +99,7 @@ Verifikasi tambahan:
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
 - Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 1/9`, `display_variant = 'marmer'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru, dan tab lama memuat ulang otomatis lewat guard bila beralih ke Kartu. Sesi admin operator tetap hidup.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru, dan tab lama memuat ulang otomatis lewat guard bila beralih ke Kartu. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 4` (lihat bagian 10).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -182,4 +182,34 @@ Menggantikan koreografi dan angka Kartu Terpilih pada bagian 8.2 dan 8.3. Permin
 
 - Hanya aset front, CSS, metadata varian, dokumentasi, dan gambar yang berubah. Server live tidak di-restart; event operator tetap berjalan.
 - Tab lama yang masih memakai CSS sebelum penanda versi 3 akan reload otomatis saat beralih ke Kartu; tab yang sedang di varian lain tidak terpengaruh. Deskripsi kartu admin yang baru tampil setelah restart server berikutnya.
+
+## 10. Amendemen 2026-12-16: Kartu Satu Layar Penuh, Tidak Terpotong
+
+Menggantikan detail guard dan tata letak Kartu pada bagian 9. Permintaan operator: animasi boleh menutupi seluruh layar, asalkan kartu tidak terpotong.
+
+### 10.1 Keputusan tata letak
+
+- **Panggung tidak lagi memotong kartu.** `.vm-kartu` memakai `overflow: visible`. Selama panggung Kartu aktif, `.front-main` memakai `overflow: clip` agar efek dekoratif (cincin, percikan) tidak menambah scroll halaman; kartu sendiri selalu ditempatkan di dalam batas aman `.front-main`, sehingga tidak ikut terpotong.
+- **Formasi responsif.** Posisi 8 kartu dihitung ulang setiap antisipasi dari ruang aman layar: di bawah header, di atas footer, di kiri-kanan panel kontrol, dan di dalam viewport. Setiap kartu dihitung bounding box terotasi + skalanya; skala diperkecil bila ruang sempit. Slots memiliki komponen `u` (keluar ke samping) dan `v` (naik/turun), sehingga di desktop formasi melebar satu layar dan di ponsel kartu membentuk halo utuh di sekitar kartu pilihan.
+- **Sinar satu layar penuh.** Sinar emas dipindahkan dari dalam panggung ke `.kartu-screen-rays`, lapisan `position: fixed; inset: -14vmax` yang ditambahkan ke `.front-page` di belakang konten. Sinar menutupi seluruh layar tanpa menambah `scrollHeight`. `destroy()` menghapus lapisan ini, kelas `is-kartu-stage`, dan listener resize saat varian diganti.
+- **Tidak menabrak panel.** Kartu tidak pernah menimpa panel kontrol pada semua viewport yang diuji; panel tetap terbaca dan dapat diklik. Header dan footer tetap bersih.
+- **Resize.** Saat tableau hasil aktif dan viewport berubah, posisi istirahat dihitung ulang dan diterapkan ulang.
+- **Guard:** penanda dinaikkan ke `--choreo-version: 4`; halaman lama dengan CSS versi 1–3 memuat ulang otomatis saat modul Kartu baru dimuat.
+
+### 10.2 Verifikasi
+
+- **Enam viewport final (9 kartu):** 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024, dan 390×844. Semua: **0 kartu di luar viewport**, **0 kartu di luar `.front-main`**, **0% tumpang tindih dengan panel**, `scrollWidth = lebar viewport`. Tinggi scroll sama dengan tinggi konten dasar (1080 pada 1920; 1171 pada 768 karena panel di bawah; 1116 pada 390).
+- **Penerbangan Kartu (slow motion 0,25×):** 13 titik sampel dari 600 ms antisipasi sampai 1900 ms reveal. Semua: **0 kartu terpotong viewport atau `.front-main`**, `scrollHeight` tetap 1080, satu lapisan sinar, 0 error. Sinar: 0 → 0,72 → 0,48 saat sebar, lalu 0,99 → 0,62 saat reveal.
+- **Alur nyata desktop (DB tes):** tiga undian: `Fakultas Kedokteran` / Mobil 2023 (6,23 dtk), `Fakultas Kedokteran Gigi` / Mobil 2026 (5,76 dtk), `Fakultas Ilmu Sosial dan Ilmu Politik` / Mobil 2026 (6,35 dtk). Semua: 9 kartu, 0 terpotong, 0 menabrak panel, konten panjang dan footer muat, `scrollHeight = 1080`, fokus modal lalu `spinButton`, 0 error. Hero diperbarui: [kartu-terpilih.png](screenshots/kartu-terpilih.png); storyboard satu layar: [kartu-koreografi.png](screenshots/kartu-koreografi.png).
+- **Mobile nyata 390×844:** klik tombol menggeser halaman ke `scrollY = 56`; stage berada di `top = 45`. Selama dan sesudah animasi: 9 kartu, **0 di luar viewport**, 0 di luar `.front-main`, 0 menabrak panel, tanpa overflow horizontal, 5,97 dtk, 0 error. Kartu tampil sebagai halo utuh mengelilingi kartu pilihan.
+- **Reduced motion:** modal muncul 224 ms; animasi berjalan 0; flipper pada matriks akhir `rotateY(180°)`; sinar 0,62; satu lapisan sinar; fokus benar; 0 error.
+- **Live preview (port 3000, tanpa menyentuh acara):** penanda 4; satu putaran selesai 6,21 dtk; 9 kartu; 0 di luar viewport, 0 di luar `.front-main`, 0 menabrak panel; `scrollHeight = 1080`; sinar 0,62; satu lapisan; `overflow: visible`; kelas `is-kartu-stage` aktif. Guard diuji dengan menurunkan penanda ke versi 3 lalu memuat modul baru: halaman reload otomatis, kembali dengan penanda 4, satu lapisan sinar, dan kelas panggung. 0 error.
+- **Dokumentasi:** `kartu-koreografi.png` dan baris Kartu pada `koreografi-tiga-varian.png` dibuat ulang dari tangkapan satu layar penuh tanpa crop yang memotong kartu. `11-varian.png` tetap valid karena idle tidak berubah; `admin-tampilan.png` tetap.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan diulang di tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 30 file lulus.
+
+### 10.3 Deployment
+
+- Hanya `public/js/variants/kartu.js`, `public/js/variants/_shared.js` (guard 4), `public/variants.css`, dokumentasi, dan gambar yang berubah. Tidak ada perubahan backend, API, database, atau skema.
+- Server live tidak di-restart; event operator tetap berjalan. Tab lama memuat ulang otomatis sekali lewat guard saat beralih ke Kartu; tab di varian lain tidak terpengaruh. Deskripsi admin baru tampil setelah restart berikutnya.
+- **Gate kualitas (ringkas):** PASS tanpa kartu terpotong di 6 viewport dan 13 titik penerbangan; PASS panel/header/footer tidak tertutup kartu; PASS tidak ada overflow/scroll tambahan; PASS mobile nyata; PASS reduced motion; PASS tanpa loop baru; PASS hanya `transform`/`opacity` yang dianimasikan; PASS guard versi 4; PASS 35 test.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

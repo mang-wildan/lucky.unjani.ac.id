@@ -347,6 +347,10 @@
   overflow-x: clip;
 }
 
+.front-page.is-kartu-stage .front-main {
+  overflow: clip;
+}
+
 .front-v2 .stage {
   align-items: center;
 }
@@ -759,7 +763,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 }
 
@@ -3461,7 +3465,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 3;
+  --choreo-version: 4;
 }
 
 .rosette-badge img {
@@ -3955,6 +3959,7 @@
   z-index: 1;
   animation: none;
   perspective: 1600px;
+  pointer-events: none;
 }
 
 .kartu-aura {
@@ -3971,31 +3976,28 @@
   transform: translate(-50%, -50%);
 }
 
-.kartu-rays {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+.kartu-screen-rays {
+  position: fixed;
+  inset: -14vmax;
   z-index: 0;
   display: block;
-  width: min(148%, 1120px);
-  aspect-ratio: 1;
-  border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
     rgba(245, 197, 24, 0) 0deg 7deg,
-    rgba(245, 197, 24, 0.22) 7deg 10deg,
+    rgba(245, 197, 24, 0.2) 7deg 10deg,
     rgba(245, 197, 24, 0) 10deg 18deg
   );
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0 30%, rgba(0, 0, 0, 0.35) 54%, transparent 74%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0 30%, rgba(0, 0, 0, 0.35) 54%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0 20%, rgba(0, 0, 0, 0.4) 46%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0 20%, rgba(0, 0, 0, 0.4) 46%, transparent 72%);
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, -50%) rotate(0deg) scale(0.8);
+  transform: rotate(0deg) scale(1);
+  will-change: opacity, transform;
 }
 
-  .vm-kartu.is-revealed .kartu-rays {
+.kartu-screen-rays.is-revealed {
   opacity: 0.62;
-  transform: translate(-50%, -50%) rotate(34deg) scale(1.08);
+  transform: rotate(34deg) scale(1.04);
 }
 
 .kartu-back,
