@@ -456,7 +456,8 @@ test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', a
     drawn: 0,
     total: 9,
     runId: 1,
-    variant: 'bola'
+    variant: 'bola',
+    nextUnit: EXPECTED_UNITS[0]
   });
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_start'"))[0].n), 1);
 });
@@ -550,6 +551,7 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
     assert.equal(result.drawn, i + 1);
     assert.equal(result.total, 9);
     assert.equal(result.finished, i === 8);
+    assert.equal(result.nextUnit, i < 8 ? EXPECTED_UNITS[i + 1] : null);
     if (i < 8) assert.equal(await getSummary(), null);
   }
 
@@ -561,7 +563,8 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
     drawn: 9,
     total: 9,
     runId: 1,
-    variant: 'bola'
+    variant: 'bola',
+    nextUnit: null
   });
 
   const summary = await getSummary();
@@ -641,6 +644,7 @@ test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat d
   assert.equal(undone.removed.name, EXPECTED_NAMES[8]);
   assert.equal(undone.removed.unit, EXPECTED_UNITS[8]);
   assert.equal(undone.removed.turnNo, 9);
+  assert.equal((await getPublicState()).nextUnit, EXPECTED_UNITS[8]);
   const event = (await query('SELECT status, finished_at FROM events WHERE id = 1'))[0];
   assert.equal(event.status, 'running');
   assert.equal(event.finished_at, null);
@@ -652,6 +656,7 @@ test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat d
   assert.equal(Object.hasOwn(replay.winner, 'name'), false);
   assert.equal(replay.winner.unit, EXPECTED_UNITS[8]);
   assert.equal(replay.finished, true);
+  assert.equal(replay.nextUnit, null);
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_undo'"))[0].n), 1);
 });
 
@@ -687,7 +692,8 @@ test('resetEvent membersihkan hasil dan assignment tetapi mempertahankan peserta
     drawn: 0,
     total: 9,
     runId: 1,
-    variant: 'bola'
+    variant: 'bola',
+    nextUnit: null
   });
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_reset'"))[0].n), 1);
 
@@ -696,7 +702,7 @@ test('resetEvent membersihkan hasil dan assignment tetapi mempertahankan peserta
   assert.equal((await query('SELECT status FROM events WHERE id = 1'))[0].status, 'running');
 });
 
-test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah selesai', async () => {
+test('API publik hanya mengirim state terbatas dengan Unit Kerja giliran berikutnya', async () => {
   await startConfiguredEvent();
   await withServer(async (baseUrl) => {
     const stateResponse = await fetch(`${baseUrl}/api/state`);
@@ -708,13 +714,29 @@ test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah
       drawn: 0,
       total: 9,
       runId: 1,
-      variant: 'bola'
+      variant: 'bola',
+      nextUnit: EXPECTED_UNITS[0]
     });
+    assert.deepEqual(Object.keys(state).sort(), [
+      'drawn',
+      'nextUnit',
+      'runId',
+      'status',
+      'total',
+      'variant'
+    ]);
     const stateText = JSON.stringify(state);
-    for (const value of [...EXPECTED_NAMES, ...EXPECTED_UNITS]) {
+    for (const value of EXPECTED_NAMES) {
       assert.equal(stateText.includes(value), false);
     }
     assert.equal(/2023|2026/.test(stateText), false);
+    assert.equal(state.nextUnit, EXPECTED_UNITS[0]);
+    for (const value of Object.values(state)) {
+      if (typeof value !== 'string') continue;
+      for (const unit of EXPECTED_UNITS.slice(1)) {
+        assert.equal(value === unit, false);
+      }
+    }
 
     const summaryResponse = await fetch(`${baseUrl}/api/summary`);
     assert.equal(summaryResponse.status, 409);
@@ -767,10 +789,17 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     assert.equal(spinBody.winner.year, EXPECTED_YEARS[0]);
     assert.equal(spinBody.drawn, 1);
     assert.equal(spinBody.finished, false);
+    assert.equal(spinBody.nextUnit, EXPECTED_UNITS[1]);
+    assert.deepEqual(Object.keys(spinBody).sort(), [
+      'drawn',
+      'finished',
+      'nextUnit',
+      'total',
+      'winner'
+    ]);
     for (const name of EXPECTED_NAMES) {
       assert.equal(JSON.stringify(spinBody).includes(name), false);
     }
-    assert.equal(JSON.stringify(spinBody).includes(EXPECTED_UNITS[1]), false);
 
     const staleResponse = await fetch(`${baseUrl}/api/spin`, {
       method: 'POST',

@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 8`, `drawn = 0/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 11` (lihat bagian 17).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 8`, `drawn = 2/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Teknik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 12` (lihat bagian 18).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -768,7 +768,7 @@ Permintaan operator: tambahkan efek suara pada Roda Undian dan Kartu Terpilih; b
 
 ### 17.2 Panel ringkas
 
-- Blok besar `UNDIAN KE- / 1 / DARI 9` diganti satu baris kecil `Undian ke-1 dari 9` (nomor emas, teks muted, `white-space: nowrap`). Di kanan baris ada tombol suara.
+- Blok besar `UNDIAN KE- / 1 / DARI 9` diganti satu baris kecil `Undian ke-1 dari 9` (nomor emas, teks muted, `white-space: nowrap`). Di kanan baris ada tombol suara. Perilaku nama pemenang di panel ini kemudian diganti pada bagian 18: nama di bawah baris adalah Unit Kerja giliran berikutnya, bukan pemenang ronde sebelumnya.
 - Di bawah baris, `#roundFaculty` menampilkan nama fakultas pemenang setelah undian selesai; sebelum hasil diketahui elemen disembunyikan.
 - Perilaku nomor: sebelum undian pertama `Undian ke-1 dari 9`; saat tombol ditekan, nomor maju ke ronde yang sedang diundi dan nama dikosongkan; setelah hasil, nomor tetap pada ronde yang selesai dan nama pemenang muncul. Setelah modal ditutup, pasangan nomor + nama tetap tampil sampai undian berikutnya dimulai. Saat ronde berikutnya ditekan, nomor maju dan nama dikosongkan.
 - Sinkronisasi: jika state berubah dari tab lain, undo, reset, atau event selesai, nama lama dibuang bila tidak cocok dengan `drawn`; setelah muat ulang halaman, nama disembunyikan karena belum ada hasil di sesi itu. Mode pratinjau menampilkan "Fakultas Contoh".
@@ -828,4 +828,83 @@ Laporan **scoped** untuk dua perubahan; blok di luar edit tidak berubah.
 - Server live tidak di-restart. Sebelum deployment, operator memulai event baru: `runId = 8`, `drawn = 0/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
 - Tab lama perlu **muat ulang sekali** untuk memuat tombol suara, panel ringkas, dan bunyi; guard 11 memuat ulang otomatis saat tab lama beralih varian. Suara default aktif dan dapat dimatikan lewat tombol "Suara aktif". Sesi admin tetap hidup.
 - Gate: **PASS** seluruh blok 17.5; tidak ada FAIL.
+
+## 18. Amendemen 2026-12-16: Unit Kerja Giliran Berikutnya di Panel (nextUnit)
+
+Operator menunjukkan titik progres dengan dua titik selesai dan titik ketiga aktif, lalu meminta di atas titik itu ditampilkan Unit Kerja yang **giliran Tarik Kartu**, bukan pemenang ronde sebelumnya. Diklarifikasi bahwa acara berjalan di satu perangkat, satu acara, pada jam yang sama, tanpa akses lain; orang dari fakultas tersebut akan maju menekan tombol. Panel karena itu menampilkan Unit Kerja giliran berikutnya. Mode antislop tetap **DURING**.
+
+### 18.1 Perubahan
+
+- **Server `src/draw.js`:**
+  - `getPublicState()` menambahkan `nextUnit`: Unit Kerja assignment berikutnya yang belum diundi saat status `running`; `null` saat `draft` atau `finished`.
+  - `spin()` mengembalikan `nextUnit`: Unit Kerja giliran setelah pemenang ronde ini; `null` setelah undian terakhir.
+  - Hanya **Unit Kerja** yang dikirim. Nama peserta, hadiah, tahun, prewinner, urutan penuh, dan assignment lain tetap tidak dikirim ke publik. Unit Kerja pemenang ronde berikutnya memang terlihat lebih awal; ini keputusan operator untuk acara satu perangkat dan dicatat di README bagian Keamanan, Privasi, dan Limitasi.
+- **Kebijakan privasi berubah secara sengaja:** sebelumnya README dan test menjamin tidak ada Unit Kerja sebelum giliran spin. Sekarang satu-satunya Unit Kerja yang dikirim sebelum spin adalah `nextUnit` untuk panel panggilan. Test privasi diperbarui: bentuk state dikunci ke `status`, `drawn`, `total`, `runId`, `variant`, `nextUnit`; `nextUnit` harus sama dengan Unit Kerja giliran berikutnya; Nama peserta, tahun, dan Unit Kerja lain tidak boleh ada.
+- **Front `public/js/front.js`:**
+  - `state.nextUnit` diisi dari `/api/state` dan respons `/api/spin`; mode pratinjau memakai "Fakultas Contoh" yang berlabel pratinjau.
+  - `renderProgress()` selalu menampilkan ronde berikutnya (`drawn + 1`) dan `state.nextUnit` di bawah baris "Undian ke-N dari 9". Logika `lastWinner` dan nama pemenang di panel dihapus.
+  - Saat tombol ditekan, panel tetap menampilkan ronde dan Unit Kerja yang sedang maju selama animasi dan modal. Setelah modal ditutup, `renderState()` memakai `drawn + 1` dan `nextUnit` dari respons spin, sehingga panel maju ke giliran berikutnya dan titik progres ikut sejajar.
+  - Sinkronisasi tab lain, undo, reset, dan selesai memakai `nextUnit` dari state terbaru; undo menampilkan kembali Unit Kerja yang dibatalkan; reset/draft menyembunyikan nama; event selesai menampilkan ringkasan.
+  - Guard 12; `sound.js` dan koreografi varian tidak berubah.
+- **Dokumentasi:** README (alur, keamanan, privasi, limitasi, keputusan desain), laporan ini, addendum spec/plan, dan gambar `halaman-utama-desktop.png`, `halaman-utama-mobile.png`, `11-varian.png`, `kartu-terpilih.png`, `roda-undian.png`, `modal-hasil-desktop.png` diperbarui.
+
+### 18.2 Verifikasi server dan test
+
+- `npm test`: **35/35 lulus** di salinan kerja dan tree live; `npm audit --omit=dev`: 0 vulnerability; `node --check` 32 file lulus.
+- Test state publik: `nextUnit = EXPECTED_UNITS[0]` saat mulai; kunci state tepat enam; Nama peserta dan tahun tidak ada; Unit Kerja lain tidak ada.
+- Test urutan 9 undian: `nextUnit` mengikuti `EXPECTED_UNITS[i + 1]`; `null` pada undian terakhir.
+- Test API spin: `nextUnit = EXPECTED_UNITS[1]` setelah undian pertama; kunci payload `drawn`, `finished`, `nextUnit`, `total`, `winner`; Nama peserta tidak ada.
+- Test undo: setelah undian ke-9 dibatalkan, `getPublicState().nextUnit` kembali ke `EXPECTED_UNITS[8]`; putar ulang menghasilkan `nextUnit = null`.
+- Test draft dan selesai: `nextUnit = null`; test tampilan admin dan aset front tetap lulus.
+
+### 18.3 Verifikasi browser (salinan kerja, data uji)
+
+- **Alur nyata Kartu, 1920:**
+  - Awal: "Undian ke-1 dari 9" + "Fakultas Kedokteran" (= `nextUnit`), titik ke-1 aktif, tombol "Tarik Kartu" aktif, suara aktif, panel 455 px, tanpa overflow.
+  - Saat undian ke-1 berjalan dan modal terbuka: panel tetap "Undian ke-1 dari 9" + "Fakultas Kedokteran"; titik ke-1 aktif.
+  - Setelah modal ditutup: "Undian ke-2 dari 9" + "Fakultas Kedokteran Gigi" (= `nextUnit` berikutnya), titik ke-1 selesai dan titik ke-2 aktif; status kembali "Tekan Tarik Kartu untuk membuka dek."
+  - Undian ke-2: panel tetap ronde 2 + "Fakultas Kedokteran Gigi" selama animasi; setelah modal ditutup: "Undian ke-3 dari 9" + "Fakultas Ilmu Sosial dan Ilmu Politik" (= `nextUnit`), titik ke-3 aktif.
+  - Di semua keadaan, `round == currentRound` pada titik, dan nama di bawah baris sama dengan `nextUnit` dari `/api/state`.
+- **Roda pratinjau:** "Undian ke-1 dari 9" + "Fakultas Contoh"; audio idle 0, saat putar 36 oscillator + 36 buffer; panggung 873 px, plakat bawah 1037, footer atas 1038, tidak ada tabrakan panel/plakat/footer; `scrollHeight = 1080`.
+- **Kartu pratinjau:** audio idle 0, saat tarik 15 oscillator + 19 buffer; setelah modal ditutup panel tetap "Undian ke-1 dari 9" + "Fakultas Contoh".
+- **Mobile 390 (alur nyata ronde 3):** "Undian ke-3 dari 9" + "Fakultas Ilmu Sosial dan Ilmu Politik" satu baris di panel 338 px; tombol suara 44 px; tanpa overflow; `scrollHeight = 1012`.
+- **Tujuh lebar (1440, 1280, 1024, 768, 390, 360, 320) pada ronde 3:** semua menampilkan "Undian ke-3 dari 9" + FISIP; nomor = titik aktif ke-3; FISIP satu baris pada 390-1440 dan dua baris pada 360/320; tidak ada overflow pada `round-head` maupun halaman; `scrollHeight` 900-1042 sesuai tinggi.
+- **Guard 12:** sentinel 11 disuntikkan; reload otomatis; versi 12, satu panggung, baris ronde 3 + FISIP, 0 animasi.
+- **Undo dan reset lewat admin:** setelah undo, halaman publik tersinkron ke "Undian ke-2 dari 9" + "Fakultas Kedokteran Gigi" dengan titik ke-2 aktif; setelah reset, status draft, "Undian ke-1 dari 9", nama tersembunyi, tombol nonaktif, `nextUnit = null`.
+- **Error:** 0 page error dan 0 console error.
+
+### 18.4 antislop Delivery Gate (lingkup: panel giliran dan `nextUnit`)
+
+Laporan **scoped** untuk perubahan panel dan data giliran; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada em dash di copy baru; "Undian ke-3 dari 9" dan nama Unit Kerja langsung; tanpa label tambahan yang mengulang.
+- **R-03 PASS:** 320-1920 diuji; FISIP dua baris di 320/360 tanpa melimpah; tombol suara tetap 44 px; tanpa overflow; panel tumbuh mengikuti nama, stage menyesuaikan.
+- **R-17 PASS:** nama giliran berasal dari assignment nyata di server; mode pratinjau memakai "Fakultas Contoh" yang berlabel pratinjau.
+- **R-23 PASS:** tanpa aset baru.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** teks baris muted 6,45:1, nama fakultas 15,42:1, tombol suara 15,42:1/6,45:1.
+- **R-26 PASS:** tombol "Tarik Kartu"/"Putar" tetap berfungsi; nama giliran berganti setelah modal ditutup; sinkronisasi undo/reset berjalan; tidak ada kontrol mati.
+- **R-27 PASS:** state draft (tanpa nama, tombol nonaktif), running (nama tampil), selesai (ringkasan), pratinjau ("Fakultas Contoh"), dan error tetap ditangani; `nextUnit` null menyembunyikan nama.
+- **R-32 PASS:** tidak ada kontrol baru; tombol suara native dengan fokus terlihat; perpindahan fokus modal/Escape tidak berubah.
+- **R-33 PASS:** perubahan langsung di sumber; test privasi diperbarui secara sengaja; salinan kerja dibersihkan.
+- **R-35 PASS:** test 35/35, preview Roda/Kartu, dua undian nyata, tujuh lebar, guard 12, undo/reset, live.
+- **R-36, R-38 PASS:** tidak ada klaim atau data karangan; README dan laporan ini menyatakan terus terang bahwa `nextUnit` memperlihatkan Unit Kerja pemenang ronde berikutnya lebih awal dan fitur ini untuk acara satu perangkat; limitasi dicatat.
+- **R-37 PASS:** arah visual tetap; panel tidak menambah label atau dekorasi.
+- **R-39 PASS:** tidak ada animasi baru; nomor tetap pop singkat yang sudah ada; reduced motion tidak berubah; suara tetap dapat dimatikan.
+- **R-40 PASS:** tanpa media atau skrip baru.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: nama di bawah nomor dan di atas titik adalah Unit Kerja yang akan maju menekan tombol, sehingga operator dan orang yang dipanggil melihat giliran yang sama dengan titik aktif. **R-12/R-13 PASS:** tidak ada bayangan atau glow baru. **R-06 PASS:** tipografi tetap. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** panel tetap satu fokus: nomor kecil, nama Unit Kerja yang jelas, titik yang sejajar; tidak ada elemen pengisi.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol berfungsi; C-3 tidak ada bagian pengisi; C-4 semua state/lebar/undo/reset diuji; C-5 data nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** nama panjang muat; fokus dan target tetap; tanpa emoji; mobile tanpa overflow; test privasi dan kode diperbarui; tidak ada patch script.
+
+**Blok di luar edit:** koreografi 11 varian, suara, modal, ringkasan, admin, login, database, dan alur spin.
+
+### 18.5 Deployment dan restart server
+
+- Perubahan yang di-deploy: `src/draw.js`, `public/js/front.js`, `public/variants.css`, `public/js/variants/_shared.js`, `tests/integration.test.js`, README, dokumen, dan gambar.
+- **Restart server live diperlukan** karena `/api/state` dan `/api/spin` berubah. Sebelum restart, event operator berjalan di `runId = 8`, `drawn = 2/9`, tampilan **Kartu Terpilih**. State disimpan di MySQL; restart tidak menghapus peserta, prewinner, assignment, draw, atau audit.
+- **Restart dilakukan sekali** setelah file di-deploy: proses lama berhenti, port 3000 bebas, server baru berjalan. State sesudah restart identik: `runId = 8`, `drawn = 2/9`, `variant = 'kartu'`, `nextUnit = 'Fakultas Teknik'`. Query baca-saja ke database mengonfirmasi assignment berikutnya: giliran 3 `Fakultas Teknik`, giliran 4 `Fakultas Psikologi`; `nextUnit` sama dengan giliran 3.
+- Konsekuensi restart: sesi admin di memori proses berakhir, sehingga operator perlu login ulang bila membuka `/admin`. Halaman `/admin/login` tetap tersaji normal. Layar depan tetap berjalan dan polling menyambung kembali; tab lama perlu **muat ulang sekali** untuk memuat `nextUnit` dan guard 12. Guard 12 juga memuat ulang otomatis saat tab lama beralih varian. Tombol tetap dapat dipakai untuk undian berikutnya setelah halaman dimuat ulang.
+- **Live check sesudah restart:** desktop 1920 menampilkan "Undian ke-3 dari 9" + "Fakultas Teknik", titik ke-3 aktif, tombol "Suara aktif" 44 px, panel 541×455, tanpa overflow, idle 0 animasi; mobile 390 menampilkan pasangan yang sama, panel 358×338, `scrollHeight = 1012`, tanpa overflow. Pratinjau Kartu dengan guard 11 disuntikkan memuat ulang otomatis ke versi 12, menampilkan "Undian ke-1 dari 9" + "Fakultas Contoh". State sebelum dan sesudah live check sama; 0 error.
+- Gate: **PASS** seluruh blok 18.4; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

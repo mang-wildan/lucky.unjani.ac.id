@@ -57,7 +57,8 @@ let state = {
   drawn: 0,
   total: PLACEHOLDER_TOTAL,
   runId: 0,
-  variant: DEFAULT_VARIANT_KEY
+  variant: DEFAULT_VARIANT_KEY,
+  nextUnit: null
 };
 let activeVariant = null;
 let stage = null;
@@ -72,7 +73,6 @@ let summaryLoadingKey = '';
 let stopConfetti = null;
 let toastTimer = 0;
 let lastStatusMessage = '';
-let lastWinner = null;
 
 if (previewMode) {
   document.body.classList.add('is-preview');
@@ -179,25 +179,14 @@ function setRoundLine(round, unit) {
   roundFaculty.hidden = !unit;
 }
 
-function beginRoundDisplay() {
-  lastWinner = null;
-  setRoundLine(Math.min(state.total, state.drawn + 1), '');
-}
-
 function renderProgress(total, drawn, status) {
   const safeTotal = Math.max(1, Number(total) || 1);
   const safeDrawn = Math.min(safeTotal, Math.max(0, Number(drawn) || 0));
   const nextRound = Math.min(safeTotal, safeDrawn + 1);
-  const showingResult =
-    status !== 'finished' &&
-    Boolean(lastWinner) &&
-    (previewMode || lastWinner.turnNo === safeDrawn);
+  const nextUnit = status === 'running' && state.nextUnit ? state.nextUnit : '';
 
   popText(totalRounds, String(safeTotal), 2);
-  setRoundLine(
-    showingResult ? lastWinner.turnNo : nextRound,
-    showingResult ? lastWinner.unit : ''
-  );
+  setRoundLine(nextRound, nextUnit);
   popText(remainingCount, String(Math.max(0, safeTotal - safeDrawn)), 4);
 
   while (progressDots.children.length < safeTotal) {
@@ -223,9 +212,6 @@ function showStage() {
 }
 
 function renderState() {
-  if (!previewMode && lastWinner && lastWinner.turnNo !== state.drawn) {
-    lastWinner = null;
-  }
   if (previewMode) {
     document.body.dataset.view = 'preview';
     showStage();
@@ -350,7 +336,11 @@ function parseState(payload) {
     drawn: Number(payload?.drawn) || 0,
     total: Number(payload?.total) || PLACEHOLDER_TOTAL,
     runId: Number(payload?.runId) || 0,
-    variant
+    variant,
+    nextUnit:
+      typeof payload?.nextUnit === 'string' && payload.nextUnit.trim()
+        ? payload.nextUnit.trim()
+        : null
   };
 }
 
@@ -465,7 +455,6 @@ async function runPreviewDemo() {
   const variant = activeVariant;
   const isReduced = reduced();
   if (variant?.sound) primeSound();
-  beginRoundDisplay();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -480,8 +469,6 @@ async function runPreviewDemo() {
       durationMs: isReduced ? 0 : variant.revealMs,
       reducedMotion: isReduced
     });
-    lastWinner = { turnNo: 1, unit: MOCK_WINNER.unit };
-    setRoundLine(1, MOCK_WINNER.unit);
     document.body.classList.remove('is-spinning');
     showResult({
       preview: true,
@@ -511,7 +498,6 @@ async function handleSpin() {
   const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
   const isReduced = reduced();
   if (variant.sound) primeSound();
-  beginRoundDisplay();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -562,10 +548,12 @@ async function handleSpin() {
       ...state,
       status: payload.finished ? 'finished' : 'running',
       drawn: Number(payload.drawn) || state.drawn + 1,
-      total: Number(payload.total) || state.total
+      total: Number(payload.total) || state.total,
+      nextUnit:
+        typeof payload.nextUnit === 'string' && payload.nextUnit.trim()
+          ? payload.nextUnit.trim()
+          : null
     };
-    lastWinner = { turnNo: state.drawn, unit: payload.winner.unit };
-    setRoundLine(lastWinner.turnNo, lastWinner.unit);
 
     setStatus(variant.revealText);
     await stage.reveal(payload.winner, {
@@ -653,7 +641,8 @@ async function initialLoad() {
       drawn: 0,
       total: PLACEHOLDER_TOTAL,
       runId: 0,
-      variant: previewVariant.key
+      variant: previewVariant.key,
+      nextUnit: MOCK_WINNER.unit
     };
   } else {
     let attempt = 0;

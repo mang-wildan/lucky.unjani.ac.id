@@ -406,12 +406,25 @@ export async function getPublicState() {
   const row = rows[0];
   const activeVariant =
     findVariant(row.display_variant) || findVariant(DEFAULT_VARIANT_KEY);
+  let nextUnit = null;
+  if (row.status === 'running') {
+    const nextRows = await query(
+      `SELECT p.unit
+       FROM assignments a
+       JOIN participants p ON p.id = a.participant_id
+       WHERE NOT EXISTS (SELECT 1 FROM draws d WHERE d.assignment_id = a.id)
+       ORDER BY a.turn_no
+       LIMIT 1`
+    );
+    nextUnit = nextRows[0] ? nextRows[0].unit : null;
+  }
   return {
     status: row.status,
     drawn: Number(row.drawn),
     total: Number(row.total),
     runId: Number(row.run_no),
-    variant: activeVariant.key
+    variant: activeVariant.key,
+    nextUnit
   };
 }
 
@@ -482,6 +495,15 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
         [now, now]
       );
     }
+    const [nextRows] = await connection.execute(
+      `SELECT p.unit
+       FROM assignments a
+       JOIN participants p ON p.id = a.participant_id
+       WHERE NOT EXISTS (SELECT 1 FROM draws d WHERE d.assignment_id = a.id)
+       ORDER BY a.turn_no
+       LIMIT 1`
+    );
+    const nextUnit = nextRows[0] ? nextRows[0].unit : null;
 
     await audit(
       connection,
@@ -499,7 +521,8 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
       },
       drawn: drawnBefore + 1,
       total,
-      finished
+      finished,
+      nextUnit
     };
   });
 }

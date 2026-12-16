@@ -485,6 +485,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Unit Kerja Giliran Berikutnya (`nextUnit`)
+
+1. **Kebutuhan:** di atas titik progres, di bawah "Undian ke-N dari 9", tampil Unit Kerja yang giliran berikutnya menekan tombol. Operator mengonfirmasi acara berjalan di satu perangkat, satu acara, tanpa akses lain.
+2. **Data:** `GET /api/state` dan `POST /api/spin` mengirim `nextUnit` (Unit Kerja assignment berikutnya; `null` saat draft, selesai, atau setelah undian terakhir). Nama peserta, hadiah, tahun, prewinner, urutan penuh, dan assignment lain tetap tidak dikirim.
+3. **Kebijakan privasi:** sebelumnya tidak ada Unit Kerja sebelum spin; sekarang hanya `nextUnit` yang dikirim untuk panel panggilan. Ini memperlihatkan Unit Kerja pemenang ronde berikutnya lebih awal dan hanya untuk acara satu perangkat; README bagian Keamanan, Privasi, dan Limitasi diperbarui dan test privasi disesuaikan.
+4. **Perilaku panel:** nomor ronde dan titik progres sejajar; nama giliran tetap tampil selama animasi/modal; setelah modal ditutup panel maju ke ronde dan Unit Kerja berikutnya; undo menampilkan kembali Unit Kerja yang dibatalkan; reset/draft menyembunyikan nama; pratinjau memakai "Fakultas Contoh".
+5. **Guard:** `--choreo-version: 12`.
+6. **Verifikasi:** 35 test, dua undian nyata, Roda/Kartu pratinjau, audio, tujuh lebar, guard 12, undo/reset, live setelah restart; Gate antislop scoped PASS di laporan verifikasi bagian 18.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

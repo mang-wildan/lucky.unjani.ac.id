@@ -462,6 +462,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-16 (lanjutan) - Unit Kerja Giliran Berikutnya (`nextUnit`)
+
+1. **Server:** `getPublicState()` dan `spin()` mengembalikan `nextUnit`; test privasi dan urutan diperbarui (hanya Unit Kerja giliran berikutnya yang boleh dikirim).
+2. **Front:** `state.nextUnit`, `parseState`, `renderProgress` menampilkan `drawn + 1` dan `nextUnit`; logika `lastWinner` dihapus; sinkronisasi undo/reset; pratinjau "Fakultas Contoh".
+3. **Guard:** 12.
+4. **Dokumentasi:** README (alur, keamanan, privasi, limitasi), laporan bagian 18, addendum spec/plan; screenshot utama, 11 varian, hero Roda/Kartu, modal diperbarui.
+5. **Verifikasi:** 35 test, dua undian nyata, Roda/Kartu pratinjau, audio, tujuh lebar, guard 12, undo/reset; live setelah restart.
+6. **Deployment:** salin `src/draw.js`, `public/js/front.js`, `public/variants.css`, `_shared.js`, test, dokumen, gambar; restart server live sekali (sesi admin keluar, state event aman); refresh tab layar depan sekali.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
