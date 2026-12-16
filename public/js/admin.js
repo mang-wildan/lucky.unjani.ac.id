@@ -22,6 +22,20 @@ function textElement(tag, className, text) {
   return element;
 }
 
+const variantOptions = Array.from(document.querySelectorAll('[data-variant-option]'));
+
+function syncVariantSelection() {
+  for (const option of variantOptions) {
+    const input = option.querySelector('input[type="radio"]');
+    option.classList.toggle('is-selected', Boolean(input?.checked));
+  }
+}
+
+for (const option of variantOptions) {
+  option.querySelector('input[type="radio"]')?.addEventListener('change', syncVariantSelection);
+}
+syncVariantSelection();
+
 function renderMonitor(payload) {
   const tbody = document.getElementById('monitorRows');
   if (tbody) {

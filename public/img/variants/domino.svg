@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="dominoTitle dominoDesc" fill="none">
+  <title id="dominoTitle">Domino</title>
+  <desc id="dominoDesc">Deretan domino hijau berjatuhan dengan pin emas dan papan hasil berbingkai kuningan.</desc>
+  <defs>
+    <linearGradient id="domino-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="domino-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="domino-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="domino-brass" x1="18" y1="12" x2="78" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".28" stop-color="#F8D24A"/>
+      <stop offset=".55" stop-color="#E6B30E"/>
+      <stop offset=".8" stop-color="#C99408"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="domino-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".38" stop-color="#F5C518"/>
+      <stop offset=".72" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#9A7000"/>
+    </linearGradient>
+    <linearGradient id="domino-plaque" x1="24" y1="16" x2="72" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A7448"/>
+      <stop offset=".48" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0B3A23"/>
+    </linearGradient>
+    <linearGradient id="domino-piece" x1=".16" y1=".06" x2=".86" y2=".96">
+      <stop stop-color="#1D7A4C"/>
+      <stop offset=".45" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#09331F"/>
+    </linearGradient>
+    <radialGradient id="domino-pip" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".4" stop-color="#F8D24A"/>
+      <stop offset=".74" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <filter id="domino-shadow" x="-30%" y="-30%" width="160%" height="175%">
+      <feDropShadow dx="0" dy="1.7" stdDeviation="1.4" flood-color="#0B3A23" flood-opacity=".27"/>
+    </filter>
+
+    <g id="domino-a">
+      <rect x=".7" y=".7" width="12.6" height="25.6" rx="2.3" fill="url(#domino-piece)" stroke="url(#domino-gold)" stroke-width="1.35"/>
+      <rect x="2.5" y="2.4" width="9" height="22.2" rx="1.2" stroke="#F5C518" stroke-opacity=".34" stroke-width=".55"/>
+      <path d="M3.2 3.4H10.8" stroke="#8CE0B3" stroke-opacity=".42" stroke-width=".75" stroke-linecap="round"/>
+      <path d="M2.9 13.5H11.1" stroke="#F5C518" stroke-width="1.05" stroke-linecap="round"/>
+      <circle cx="2" cy="13.5" r=".85" fill="#FDE68A" stroke="#8A6500" stroke-width=".35"/>
+      <circle cx="12" cy="13.5" r=".85" fill="#FDE68A" stroke="#8A6500" stroke-width=".35"/>
+      <g fill="url(#domino-pip)" stroke="#8A6500" stroke-width=".3">
+        <circle cx="7" cy="6.7" r="1.55"/>
+        <circle cx="4.7" cy="18.2" r="1.55"/>
+        <circle cx="9.3" cy="22.2" r="1.55"/>
+      </g>
+    </g>
+    <g id="domino-b">
+      <rect x=".7" y=".7" width="12.6" height="25.6" rx="2.3" fill="url(#domino-piece)" stroke="url(#domino-gold)" stroke-width="1.35"/>
+      <rect x="2.5" y="2.4" width="9" height="22.2" rx="1.2" stroke="#F5C518" stroke-opacity=".34" stroke-width=".55"/>
+      <path d="M3.2 3.4H10.8" stroke="#8CE0B3" stroke-opacity=".42" stroke-width=".75" stroke-linecap="round"/>
+      <path d="M2.9 13.5H11.1" stroke="#F5C518" stroke-width="1.05" stroke-linecap="round"/>
+      <circle cx="2" cy="13.5" r=".85" fill="#FDE68A" stroke="#8A6500" stroke-width=".35"/>
+      <circle cx="12" cy="13.5" r=".85" fill="#FDE68A" stroke="#8A6500" stroke-width=".35"/>
+      <g fill="url(#domino-pip)" stroke="#8A6500" stroke-width=".3">
+        <circle cx="4.7" cy="4.8" r="1.55"/>
+        <circle cx="9.3" cy="8.4" r="1.55"/>
+        <circle cx="7" cy="20.5" r="1.55"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#domino-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#domino-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#domino-frame)" stroke-width="1.5"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="48" cy="80.7" rx="32" ry="3.7" fill="#0B3A23" opacity=".13"/>
+
+  <!-- Brass-framed result board -->
+  <g filter="url(#domino-shadow)">
+    <rect x="16.5" y="11.7" width="63" height="34.7" rx="6" fill="url(#domino-brass)" stroke="#8A6500" stroke-width=".9"/>
+    <rect x="18.7" y="13.9" width="58.6" height="30.3" rx="4.3" stroke="#FFF6C7" stroke-opacity=".65" stroke-width=".7"/>
+    <rect x="20.4" y="15.6" width="55.2" height="26.9" rx="4" fill="url(#domino-plaque)" stroke="#F5C518" stroke-opacity=".5" stroke-width=".9"/>
+    <rect x="22.4" y="17.6" width="51.2" height="22.9" rx="2.9" stroke="#F5C518" stroke-opacity=".26" stroke-width=".65"/>
+    <g fill="#FFF6C7" stroke="#8A6500" stroke-width=".45">
+      <circle cx="24" cy="14.35" r="1.1"/>
+      <circle cx="72" cy="14.35" r="1.1"/>
+    </g>
+    <!-- Board content -->
+    <path d="M48 17.6L49.4 20.9L52.7 22.3L49.4 23.7L48 27L46.6 23.7L43.3 22.3L46.6 20.9Z" fill="url(#domino-gold)" stroke="#8A6500" stroke-width=".4" stroke-linejoin="round"/>
+    <circle cx="41.2" cy="22.3" r=".9" fill="#F5C518"/>
+    <circle cx="54.8" cy="22.3" r=".9" fill="#F5C518"/>
+    <rect x="36.5" y="29.7" width="23" height="2.9" rx="1.45" fill="#FDE68A"/>
+    <rect x="40.8" y="34.8" width="14.4" height="2.35" rx="1.18" fill="#FFFDF7" opacity=".92"/>
+  </g>
+
+  <!-- Falling dominoes (back to front) -->
+  <g filter="url(#domino-shadow)" transform="translate(57 79) rotate(76) translate(-14 -27)">
+    <use href="#domino-b"/>
+  </g>
+  <g filter="url(#domino-shadow)" transform="translate(52 79) rotate(48) translate(-14 -27)">
+    <use href="#domino-a"/>
+  </g>
+  <g filter="url(#domino-shadow)" transform="translate(43 79) rotate(22) translate(-14 -27)">
+    <use href="#domino-b"/>
+  </g>
+  <g filter="url(#domino-shadow)" transform="translate(33 79) rotate(-4) translate(-14 -27)">
+    <use href="#domino-a"/>
+  </g>
+
+  <!-- Fine glints -->
+  <path d="M78.6 49.6L79.4 51.9L81.7 52.7L79.4 53.5L78.6 55.8L77.8 53.5L75.5 52.7L77.8 51.9Z" fill="#F5C518"/>
+  <circle cx="82.8" cy="46.4" r="1.05" fill="#D8A10B" opacity=".8"/>
+  <circle cx="22.2" cy="47.4" r="1.05" fill="#F5C518" opacity=".85"/>
+</svg>

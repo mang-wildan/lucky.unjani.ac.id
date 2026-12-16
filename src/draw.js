@@ -6,6 +6,11 @@ import {
   parsePositiveInt,
   parseNonNegativeInt
 } from './validate.js';
+import {
+  VARIANTS,
+  DEFAULT_VARIANT_KEY,
+  findVariant
+} from '../public/js/variants/index.js';
 
 const REQUIRED_ACTIVE_COUNT = 9;
 const REQUIRED_PRIZE_COUNT = 9;
@@ -250,6 +255,29 @@ export async function setPrewinners(ids, actor, ip) {
   });
 }
 
+export async function setDisplayVariant(value, actor, ip) {
+  const variant = findVariant(value);
+  if (!variant) {
+    throw new DomainError('Tampilan undian tidak dikenal.', 400, 'INVALID_VARIANT');
+  }
+  return withTransaction(async (connection) => {
+    await lockEvent(connection);
+    const now = nowWib();
+    await connection.execute(
+      'UPDATE events SET display_variant = ?, updated_at = ? WHERE id = 1',
+      [variant.key, now]
+    );
+    await audit(
+      connection,
+      actor,
+      'variant_set',
+      `Mengatur tampilan layar depan ke ${variant.id.padStart(2, '0')} ${variant.name}.`,
+      ip
+    );
+    return { key: variant.key, id: variant.id, name: variant.name };
+  });
+}
+
 export async function startEvent(actor, ip) {
   return withTransaction(async (connection) => {
     const event = await lockEvent(connection);
@@ -366,7 +394,7 @@ export async function startEvent(actor, ip) {
 
 export async function getPublicState() {
   const rows = await query(
-    `SELECT e.status, e.run_no,
+    `SELECT e.status, e.run_no, e.display_variant,
             (SELECT COUNT(*) FROM prizes) AS total,
             (SELECT COUNT(*) FROM draws) AS drawn
      FROM events e
@@ -376,11 +404,14 @@ export async function getPublicState() {
     throw new Error('Event belum diinisialisasi. Jalankan npm run db:setup.');
   }
   const row = rows[0];
+  const activeVariant =
+    findVariant(row.display_variant) || findVariant(DEFAULT_VARIANT_KEY);
   return {
     status: row.status,
     drawn: Number(row.drawn),
     total: Number(row.total),
-    runId: Number(row.run_no)
+    runId: Number(row.run_no),
+    variant: activeVariant.key
   };
 }
 
@@ -590,7 +621,7 @@ export async function listResults() {
 
 async function readAdminEvent() {
   const rows = await query(
-    'SELECT status, run_no, started_at, finished_at FROM events WHERE id = 1'
+    'SELECT status, run_no, started_at, finished_at, display_variant FROM events WHERE id = 1'
   );
   if (rows.length === 0) {
     throw new Error('Event belum diinisialisasi. Jalankan npm run db:setup.');
@@ -727,14 +758,25 @@ export async function getAdminPageData() {
     total === REQUIRED_PRIZE_COUNT &&
     (prizesByYear.find((prize) => prize.year === 2023)?.total ?? 0) === REQUIRED_2023_PRIZES &&
     (prizesByYear.find((prize) => prize.year === 2026)?.total ?? 0) === REQUIRED_2026_PRIZES;
+  const activeVariant =
+    findVariant(event.display_variant) || findVariant(DEFAULT_VARIANT_KEY);
 
   return {
     event: {
       status: event.status,
       runNo: Number(event.run_no),
       startedAt: event.started_at,
-      finishedAt: event.finished_at
+      finishedAt: event.finished_at,
+      displayVariant: activeVariant.key
     },
+    displayVariant: activeVariant.key,
+    activeVariant,
+    variantOptions: VARIANTS.map(({ id, key, name, description }) => ({
+      id,
+      key,
+      name,
+      description
+    })),
     activeCount,
     requiredActive: REQUIRED_ACTIVE_COUNT,
     canStart:

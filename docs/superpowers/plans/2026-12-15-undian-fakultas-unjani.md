@@ -5,6 +5,8 @@
 > **Amendemen 2026-12-15/16:** Setelah implementasi awal, pengguna mengoreksi model peserta menjadi **Unit Kerja + Nama**; urutan A–Z memakai **Nama**, sedangkan pengumuman publik hanya menampilkan **Unit Kerja + hadiah**. Logo resmi yang diunggah pengguna dipakai di atas latar putih, dan tema aplikasi diubah menjadi latar putih. Langkah historis di bawah yang menyebut `name` sebagai nama fakultas sudah digantikan oleh design doc yang diperbarui dan migrasi `database/migrations/001-unit-kerja-dan-nama.sql`.
 
 > **Amendemen 2026-12-16 (10 varian layar depan):** Roda lama diganti 10 varian panggung mandiri di `public/js/variants/` (Kocok Bola, Papan Putar, Amplop Bersegel, Kartu Terpilih, Papan Marmer, Brankas, Tirai Seremoni, Nota Undian, Tipografi Kinetik, Domino) dengan pemilih di footer/query string dan default 01 Kocok Bola. Alur backend/API, modal hasil, ringkasan, dan data tetap sama. Langkah historis yang menyebut roda, `wheel.js`, atau animasi 4,5 detik sudah digantikan oleh implementasi ini; lihat README, design doc bagian 15, dan `docs/verification.md`.
+>
+> **Addendum 2026-12-16 (11 varian + pilihan admin):** Roda kembali sebagai varian ke-11; pemilih footer/`?varian` diganti panel **Tampilan Layar Depan** di admin dengan penyimpanan `events.display_variant`, auto-switch layar depan, dan mode pratinjau aman `/?preview=<kunci>`. Lapisan UI/motion baru ditambahkan. Lihat addendum di akhir dokumen dan `docs/verification.md`.
 
 **Goal:** Build the server-authoritative UNJANI faculty prize-draw app: 9 active participants, 9 prizes (7 Mobil 2026 + 2 Mobil 2023), a public projector wheel that never reveals names early, and a single-admin dashboard.
 
@@ -346,3 +348,19 @@ Using real admin and front in a browser: configure 9, set two 2023 prewinners, s
 - [ ] **Step 4: Record limitations and commit**
 
 `docs/verification.md`: commands/output summary, UX checklist results, limitations (in-memory sessions, public front, single event, fixed prizes, AApanel-specific setup not executed on a real CentOS host). Commit `docs: add deployment guide and verification report`.
+
+---
+
+## Addendum 2026-12-16 — 11 Varian, Pilihan Admin, dan Lapisan Motion
+
+Amendemen lanjutan yang sudah dieksekusi (menggantikan task pemilih footer/`?varian` pada rencana awal):
+
+1. **Data & API:** tambah `events.display_variant` (schema + migrasi `002-display-variant.sql`), `setDisplayVariant` (validasi 11 opsi, transaksi, audit `variant_set`), kunci `variant` di `getPublicState`, data `displayVariant`/`activeVariant`/`variantOptions` di admin, dan route `POST /admin/settings/variant` dengan CSRF.
+2. **Varian ke-11:** `public/js/variants/roda.js` (Canvas 2D + pointer/hub SVG): roda klasik dengan segmen mengikuti sisa hadiah, idle drift, spin mulus, plakat hasil; plus 11 ikon varian SVG dan `stage-orbit.svg`.
+3. **Admin:** panel `#tampilan` berisi 11 kartu radio, badge aktif, tautan pratinjau, dan tombol simpan; sinkronisasi `is-selected` lewat JS; gaya kartu responsif 4/3/2/1 kolom.
+4. **Front:** bootstrap state → pilih varian server → boot screen → mount panggung; auto-switch varian lewat polling tanpa reload; mode pratinjau aman tanpa `POST /api/spin`; footer read-only; status pill; tombol busy/spinner; modal bertahap; transisi panggung; `overflow-x: clip` untuk orbit.
+5. **Motion:** `roda` baru, easing pegas/overshoot pada amplop, kartu, brankas, tirai, domino, tipografi, dan papan; bouncing ball; motion ambien (orbit, float, glint, tassel, watermark, bolt, dll.); reduced-motion override.
+6. **Test:** 35 tests (2 baru untuk `setDisplayVariant` dan route admin); aset 13 modul + 11 ikon + orbit; state publik `variant`.
+7. **Dokumentasi & bukti:** README, laporan verifikasi, addendum spec/plan, screenshot `11-varian.png`, `admin-tampilan.png`, modal/ringkasan baru; migrasi 002 diterapkan ke DB pengembangan dan server dijalankan ulang.
+
+Status: selesai dan terverifikasi; lihat [laporan verifikasi](../../verification.md).

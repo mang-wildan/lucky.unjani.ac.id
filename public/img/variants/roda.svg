@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="rodaTitle rodaDesc" fill="none">
+  <title id="rodaTitle">Roda Undian</title>
+  <desc id="rodaDesc">Roda undian dengan segmen hijau dan emas bergantian, penunjuk emas, dan pusat roda berhias.</desc>
+  <defs>
+    <linearGradient id="roda-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="roda-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="roda-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="roda-rim" x1="24" y1="20" x2="72" y2="73" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF4B8"/>
+      <stop offset=".27" stop-color="#F8D24A"/>
+      <stop offset=".52" stop-color="#E7B60F"/>
+      <stop offset=".78" stop-color="#C18D08"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="roda-pointer" x1="42" y1="10" x2="54" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9DC"/>
+      <stop offset=".34" stop-color="#F8D24A"/>
+      <stop offset=".7" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#A9770A"/>
+    </linearGradient>
+    <linearGradient id="roda-base" x1="34" y1="76" x2="62" y2="85" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#187347"/>
+      <stop offset=".5" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0A3320"/>
+    </linearGradient>
+    <radialGradient id="roda-gold" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".38" stop-color="#F8D24A"/>
+      <stop offset=".68" stop-color="#E2AF0E"/>
+      <stop offset=".88" stop-color="#BC8A08"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </radialGradient>
+    <radialGradient id="roda-green" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#2D9B65"/>
+      <stop offset=".42" stop-color="#177348"/>
+      <stop offset=".74" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#092F1D"/>
+    </radialGradient>
+    <radialGradient id="roda-shade" cx="48" cy="45.5" r="24.6" gradientUnits="userSpaceOnUse">
+      <stop offset=".55" stop-color="#082A19" stop-opacity="0"/>
+      <stop offset="1" stop-color="#082A19" stop-opacity=".3"/>
+    </radialGradient>
+    <radialGradient id="roda-orb" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".38" stop-color="#F8D24A"/>
+      <stop offset=".72" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <filter id="roda-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <feDropShadow dx="0" dy="1.9" stdDeviation="1.6" flood-color="#0B3A23" flood-opacity=".24"/>
+    </filter>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#roda-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#roda-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#roda-frame)" stroke-width="1.5"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="48" cy="84.6" rx="29" ry="3.3" fill="#0B3A23" opacity=".14"/>
+
+  <g filter="url(#roda-shadow)">
+    <!-- Stand -->
+    <rect x="43.8" y="68.5" width="8.4" height="12" rx="2.4" fill="url(#roda-base)" stroke="url(#roda-rim)" stroke-width=".9"/>
+    <path d="M31 78.2H65L63.4 82.7Q62.9 84 61.5 84H34.5Q33.1 84 32.6 82.7Z" fill="url(#roda-base)" stroke="url(#roda-rim)" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M33.6 79.6H62.4" stroke="#F5C518" stroke-opacity=".65" stroke-width="1.05" stroke-linecap="round"/>
+    <path d="M48 80.9L49.1 82.2L48 83.5L46.9 82.2Z" fill="#F5C518"/>
+
+    <!-- Wheel rim -->
+    <circle cx="48" cy="45.5" r="27.4" fill="url(#roda-rim)" stroke="#8A6500" stroke-width="1"/>
+    <circle cx="48" cy="45.5" r="24.9" fill="#0B3A23"/>
+
+    <!-- Alternating wedges -->
+    <g stroke="#0B3A23" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M48 45.5L40.4 22.1A24.6 24.6 0 0 1 55.6 22.1Z" fill="url(#roda-green)"/>
+      <path d="M48 45.5L55.6 22.1A24.6 24.6 0 0 1 67.9 31.04Z" fill="url(#roda-gold)"/>
+      <path d="M48 45.5L67.9 31.04A24.6 24.6 0 0 1 72.6 45.5Z" fill="url(#roda-green)"/>
+      <path d="M48 45.5L72.6 45.5A24.6 24.6 0 0 1 67.9 59.96Z" fill="url(#roda-gold)"/>
+      <path d="M48 45.5L67.9 59.96A24.6 24.6 0 0 1 55.6 68.9Z" fill="url(#roda-green)"/>
+      <path d="M48 45.5L55.6 68.9A24.6 24.6 0 0 1 40.4 68.9Z" fill="url(#roda-gold)"/>
+      <path d="M48 45.5L40.4 68.9A24.6 24.6 0 0 1 28.1 59.96Z" fill="url(#roda-green)"/>
+      <path d="M48 45.5L28.1 59.96A24.6 24.6 0 0 1 23.4 45.5Z" fill="url(#roda-gold)"/>
+      <path d="M48 45.5L23.4 45.5A24.6 24.6 0 0 1 28.1 31.04Z" fill="url(#roda-green)"/>
+      <path d="M48 45.5L28.1 31.04A24.6 24.6 0 0 1 40.4 22.1Z" fill="url(#roda-gold)"/>
+    </g>
+    <circle cx="48" cy="45.5" r="24.6" fill="url(#roda-shade)"/>
+    <circle cx="48" cy="45.5" r="24.9" stroke="#8A6500" stroke-opacity=".6" stroke-width=".7"/>
+
+    <!-- Wheel sheen and rim highlights -->
+    <path d="M26.5 37.7A22.9 22.9 0 0 1 40.2 24" stroke="#FFFFFF" stroke-opacity=".42" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M24.3 34.5A26.2 26.2 0 0 1 39 21" stroke="#FFF9DC" stroke-opacity=".88" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="48" cy="45.5" r="28.25" stroke="#D8A10B" stroke-opacity=".48" stroke-width=".7"/>
+
+    <!-- Rim studs -->
+    <g fill="#FFF6C7" stroke="#8A6500" stroke-width=".45">
+      <circle cx="39.9" cy="20.58" r="1.15"/>
+      <circle cx="56.1" cy="20.58" r="1.15"/>
+      <circle cx="69.19" cy="30.1" r="1.15"/>
+      <circle cx="74.2" cy="45.5" r="1.15"/>
+      <circle cx="69.19" cy="60.9" r="1.15"/>
+      <circle cx="56.1" cy="70.42" r="1.15"/>
+      <circle cx="39.9" cy="70.42" r="1.15"/>
+      <circle cx="26.81" cy="60.9" r="1.15"/>
+      <circle cx="21.8" cy="45.5" r="1.15"/>
+      <circle cx="26.81" cy="30.1" r="1.15"/>
+    </g>
+
+    <!-- Hub -->
+    <circle cx="48" cy="46.2" r="9.6" fill="#05190F" opacity=".3"/>
+    <circle cx="48" cy="45.5" r="9.3" fill="url(#roda-gold)" stroke="#8A6500" stroke-width=".9"/>
+    <circle cx="48" cy="45.5" r="6.7" fill="#0B3A23" stroke="#F5C518" stroke-opacity=".85" stroke-width=".9"/>
+    <path d="M48 41.2L49.4 44.1L52.3 45.5L49.4 46.9L48 49.8L46.6 46.9L43.7 45.5L46.6 44.1Z" fill="url(#roda-gold)" stroke="#8A6500" stroke-width=".45" stroke-linejoin="round"/>
+    <circle cx="48" cy="45.5" r="1" fill="#FFF9DC"/>
+    <path d="M41.8 40.6A9 9 0 0 1 47.6 36.5" stroke="#FFF9DC" stroke-opacity=".8" stroke-width="1.05" stroke-linecap="round"/>
+
+    <!-- Gold pointer -->
+    <path d="M48 32.1L41.6 21.9L44.3 13.5Q44.9 11.8 46.6 11.8H49.4Q51.1 11.8 51.7 13.5L54.4 21.9Z" fill="#0B3A23" opacity=".32" transform="translate(0 1.8)"/>
+    <path d="M48 30.6L41.6 20.6L44.3 12.1Q44.9 10.4 46.6 10.4H49.4Q51.1 10.4 51.7 12.1L54.4 20.6Z" fill="#0B3A23" stroke="#0B3A23" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M48 30.6L41.6 20.6L44.3 12.1Q44.9 10.4 46.6 10.4H49.4Q51.1 10.4 51.7 12.1L54.4 20.6Z" fill="url(#roda-pointer)" stroke="#8A6500" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M48 13.5V27.2" stroke="#FFF9DC" stroke-opacity=".72" stroke-width="1.15" stroke-linecap="round"/>
+    <circle cx="48" cy="14.4" r="1.75" fill="#FFF3B4" stroke="#8A6500" stroke-width=".5"/>
+  </g>
+
+  <!-- Fine glints -->
+  <path d="M80.4 18.9L81.2 21.1L83.4 21.9L81.2 22.7L80.4 24.9L79.6 22.7L77.4 21.9L79.6 21.1Z" fill="#F5C518"/>
+  <circle cx="82.5" cy="29.6" r="1.1" fill="#D8A10B" opacity=".8"/>
+  <circle cx="15.9" cy="76.6" r="1.05" fill="#F5C518" opacity=".85"/>
+</svg>

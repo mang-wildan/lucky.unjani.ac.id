@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="tiraiTitle tiraiDesc" fill="none">
+  <title id="tiraiTitle">Tirai Seremoni</title>
+  <desc id="tiraiDesc">Tirai beludru hijau dengan rumbai emas dan tassel, sedikit terbuka memperlihatkan cahaya dan bintang emas.</desc>
+  <defs>
+    <linearGradient id="tirai-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="tirai-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tirai-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="tirai-gold" x1="20" y1="12" x2="76" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1A9"/>
+      <stop offset=".34" stop-color="#F5C518"/>
+      <stop offset=".7" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="tirai-stage" x1="22" y1="14" x2="74" y2="85" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#176B42"/>
+      <stop offset=".48" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0A3320"/>
+    </linearGradient>
+    <radialGradient id="tirai-glow" cx="48" cy="49" r="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".38" stop-color="#FFF9E9"/>
+      <stop offset=".72" stop-color="#F7E8C0"/>
+      <stop offset="1" stop-color="#E5CD96"/>
+    </radialGradient>
+    <linearGradient id="tirai-spot" x1="48" y1="34" x2="48" y2="72" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#F5C518" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="tirai-halo" cx="48" cy="50.5" r="15" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDE68A" stop-opacity=".65"/>
+      <stop offset=".55" stop-color="#F5C518" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#F5C518" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tirai-velvet" x1="21" y1="18" x2="47" y2="72" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B3A23"/>
+      <stop offset=".34" stop-color="#0F5A32"/>
+      <stop offset=".68" stop-color="#1A7248"/>
+      <stop offset="1" stop-color="#0C4227"/>
+    </linearGradient>
+    <linearGradient id="tirai-valance" x1="26" y1="17" x2="68" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B7549"/>
+      <stop offset=".5" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0B3A23"/>
+    </linearGradient>
+    <linearGradient id="tirai-fringe" x1="20" y1="76" x2="42" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".38" stop-color="#F5C518"/>
+      <stop offset=".78" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#9A7000"/>
+    </linearGradient>
+    <radialGradient id="tirai-orb" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".38" stop-color="#F8D24A"/>
+      <stop offset=".72" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <filter id="tirai-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#0B3A23" flood-opacity=".25"/>
+    </filter>
+    <clipPath id="tirai-clip">
+      <path d="M21 80.5V41.5C21 29.5 32 22.5 48 22.5C64 22.5 75 29.5 75 41.5V80.5Z"/>
+    </clipPath>
+    <clipPath id="tirai-curtain-clip">
+      <path d="M18 16H47.5C47.5 26 46 35 43 43C41 48 40 53 40 58C42.5 65 45.5 73 49 84H18Z"/>
+    </clipPath>
+
+    <g id="tirai-curtain">
+      <path d="M18 16H47.5C47.5 26 46 35 43 43C41 48 40 53 40 58C42.5 65 45.5 73 49 84H18Z" fill="url(#tirai-velvet)"/>
+      <g clip-path="url(#tirai-curtain-clip)">
+        <!-- velvet folds -->
+        <path d="M27.5 16C24.5 34 24.5 50 27.5 59C30 67 32.5 75 33.5 84H38.5C36.5 74 34 66 31.5 59C29 52 29.5 35 33.5 16Z" fill="#48AB7B" opacity=".27"/>
+        <path d="M39 16C39 28 37.5 37 35.5 44C33.5 49 33.5 54 35.5 59C38 66 40.5 75 41.5 84H45.5C44 73 41 65 38 59C36.5 55 37 51 39.5 45C42 38 44 29 45 16Z" fill="#062414" opacity=".36"/>
+        <path d="M46.2 18C45.2 29 43.2 37 40.2 43.5C37.8 48.5 36.6 53.5 37.6 58.2C40 65 42.4 74 43.4 83" stroke="#66BF93" stroke-opacity=".42" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M23 18C21 38 21.5 58 24 80" stroke="#041D10" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>
+        <path d="M28 20C26 36 26 52 28.5 63" stroke="#66BF93" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M40.5 62C42 68 43.2 75 43.8 82" stroke="#052414" stroke-opacity=".32" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- gold hem fringe -->
+        <path d="M18 76.6H49.2V82H18Z" fill="url(#tirai-fringe)"/>
+        <path d="M18 77.1H48.8" stroke="#FFF9DC" stroke-opacity=".85" stroke-width=".95" stroke-linecap="round"/>
+        <g stroke="#8A6500" stroke-width=".7" stroke-linecap="round" opacity=".65">
+          <path d="M21.4 78V80.4M24.9 78V80.4M28.4 78V80.4M31.9 78V80.4M35.4 78V80.4M38.9 78V80.4M42 78V80.4M45.3 78V80.4"/>
+        </g>
+      </g>
+    </g>
+
+    <g id="tirai-tieback">
+      <path d="M21.6 54.5C26.5 56 32.5 56.9 40.7 57.2" stroke="url(#tirai-gold)" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M21.6 57.4C26.5 58.8 32.5 59.6 40.5 59.9" stroke="#8A6500" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M22.4 55.9C27 57.2 32.5 57.9 39.8 58.1" stroke="#FFF6C7" stroke-opacity=".65" stroke-width=".7" stroke-linecap="round"/>
+      <circle cx="40.2" cy="58.4" r="2.7" fill="url(#tirai-orb)" stroke="#8A6500" stroke-width=".65"/>
+      <path d="M40 60.9C39.8 61.9 39.7 62.5 39.7 63.3" stroke="#D8A10B" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="39.6" cy="62.8" r="1.85" fill="url(#tirai-orb)" stroke="#8A6500" stroke-width=".55"/>
+      <path d="M39.6 64.3C41.3 66.1 42.4 68.7 42.8 71.7L43.2 74.4H36L36.4 71.7C36.8 68.7 37.9 66.1 39.6 64.3Z" fill="url(#tirai-orb)" stroke="#8A6500" stroke-width=".65" stroke-linejoin="round"/>
+      <path d="M36.4 68.2H42.8" stroke="#8A6500" stroke-opacity=".55" stroke-width=".7"/>
+      <g stroke="#8A6500" stroke-opacity=".55" stroke-width=".55" stroke-linecap="round">
+        <path d="M38.1 69.3L37.4 73.6M39.6 69.3V73.8M41.1 69.3L41.8 73.6"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#tirai-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#tirai-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#tirai-frame)" stroke-width="1.5"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="48" cy="84" rx="34" ry="3.4" fill="#0B3A23" opacity=".13"/>
+
+  <g filter="url(#tirai-shadow)">
+    <!-- Stage proscenium -->
+    <rect x="13.5" y="12.5" width="69" height="71.5" rx="11" fill="url(#tirai-stage)" stroke="url(#tirai-gold)" stroke-width="1.8"/>
+    <rect x="16.6" y="15.6" width="62.8" height="65.3" rx="8.4" stroke="#F5C518" stroke-opacity=".32" stroke-width=".85"/>
+    <path d="M23.5 17.6H72.5" stroke="#5AB487" stroke-opacity=".38" stroke-width="1" stroke-linecap="round"/>
+
+    <!-- Opening with warm stage light -->
+    <path d="M21 80.5V41.5C21 29.5 32 22.5 48 22.5C64 22.5 75 29.5 75 41.5V80.5Z" fill="url(#tirai-glow)"/>
+    <path d="M21 80.5V41.5C21 29.5 32 22.5 48 22.5C64 22.5 75 29.5 75 41.5V80.5Z" fill="url(#tirai-spot)"/>
+    <circle cx="48" cy="50.5" r="12.5" fill="url(#tirai-halo)"/>
+    <!-- Golden star reveal -->
+    <circle cx="48" cy="50.5" r="8.6" stroke="#D8A10B" stroke-opacity=".42" stroke-width=".8"/>
+    <path d="M48 42.8L50 48.2L55.4 50.5L50 52.8L48 58.2L46 52.8L40.6 50.5L46 48.2Z" fill="url(#tirai-gold)" stroke="#8A6500" stroke-width=".65" stroke-linejoin="round"/>
+    <path d="M48 47.1L49.7 48.9L48 50.7L46.3 48.9Z" fill="#FFF7CE"/>
+    <path d="M48 44.7V47.8" stroke="#FFF9DC" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
+    <g fill="#F5C518" opacity=".85">
+      <circle cx="43.7" cy="45.4" r=".9"/>
+      <circle cx="52.3" cy="45.4" r=".9"/>
+      <circle cx="43.3" cy="55.9" r=".85"/>
+      <circle cx="52.7" cy="55.9" r=".85"/>
+    </g>
+
+    <!-- Velvet curtains, barely parted -->
+    <g clip-path="url(#tirai-clip)">
+      <use href="#tirai-curtain"/>
+      <use href="#tirai-curtain" transform="translate(96 0) scale(-1 1)"/>
+    </g>
+
+    <!-- Tiebacks and tassels -->
+    <use href="#tirai-tieback"/>
+    <use href="#tirai-tieback" transform="translate(96 0) scale(-1 1)"/>
+
+    <!-- Scalloped valance -->
+    <path d="M17 18H79V26.8Q74 34.2 69 35Q63.5 34 58.5 27.6Q53.5 34 48 35.4Q42.5 34 37.5 27.6Q32.5 34 27 35Q22 34.2 17 26.8Z" fill="url(#tirai-valance)"/>
+    <path d="M22 19C21 23 19.8 27 18.8 29.8M74 19C75 23 76.2 27 77.2 29.8" stroke="#5AB487" stroke-opacity=".32" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M35 19.5C34 23.5 33 27 31.6 30.2M61 19.5C62 23.5 63 27 64.4 30.2" stroke="#5AB487" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M48 19V24" stroke="#5AB487" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M17 26.8Q22 34.2 27 35Q32.5 34 37.5 27.6Q42.5 34 48 35.4Q53.5 34 58.5 27.6Q63.5 34 69 35Q74 34.2 79 26.8" stroke="url(#tirai-gold)" stroke-width="2.4" stroke-linecap="round"/>
+    <g fill="url(#tirai-orb)" stroke="#8A6500" stroke-width=".5">
+      <circle cx="27" cy="36.8" r="1.25"/>
+      <circle cx="48" cy="37.2" r="1.35"/>
+      <circle cx="69" cy="36.8" r="1.25"/>
+    </g>
+    <!-- Valance crest -->
+    <path d="M48 20.7L49.2 23.4L51.9 24.6L49.2 25.8L48 28.5L46.8 25.8L44.1 24.6L46.8 23.4Z" fill="url(#tirai-gold)" stroke="#8A6500" stroke-width=".5" stroke-linejoin="round"/>
+    <circle cx="42.6" cy="24.6" r="1" fill="#F5C518"/>
+    <circle cx="53.4" cy="24.6" r="1" fill="#F5C518"/>
+  </g>
+
+  <!-- Top jewel -->
+  <path d="M48 8.7L49.3 11.9L52.5 13.2L49.3 14.5L48 17.7L46.7 14.5L43.5 13.2L46.7 11.9Z" fill="url(#tirai-gold)" stroke="#8A6500" stroke-width=".55" stroke-linejoin="round"/>
+  <circle cx="79.2" cy="70.6" r="1.2" fill="#F5C518" opacity=".85"/>
+  <circle cx="17.2" cy="63.8" r="1" fill="#D8A10B" opacity=".75"/>
+</svg>

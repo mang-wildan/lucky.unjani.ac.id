@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="tipografiTitle tipografiDesc" fill="none">
+  <title id="tipografiTitle">Tipografi Kinetik</title>
+  <desc id="tipografiDesc">Kata MOBIL tersusun dua baris dalam huruf tebal hijau dan emas.</desc>
+  <defs>
+    <linearGradient id="tipografi-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="tipografi-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tipografi-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="tipografi-green" x1="28" y1="17" x2="66" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D7A4C"/>
+      <stop offset=".4" stop-color="#127342"/>
+      <stop offset=".75" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0A3721"/>
+    </linearGradient>
+    <linearGradient id="tipografi-gold" x1="48" y1="51" x2="72" y2="81" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".28" stop-color="#F8D24A"/>
+      <stop offset=".5" stop-color="#F5C518"/>
+      <stop offset=".78" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#A9770A"/>
+    </linearGradient>
+    <linearGradient id="tipografi-note" x1="78" y1="11" x2="86" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3B4"/>
+      <stop offset=".45" stop-color="#F5C518"/>
+      <stop offset="1" stop-color="#D8A10B"/>
+    </linearGradient>
+    <filter id="tipografi-shadow" filterUnits="userSpaceOnUse" x="8" y="8" width="82" height="82">
+      <feDropShadow dx="1.3" dy="2" stdDeviation=".35" flood-color="#0B3A23" flood-opacity=".26"/>
+    </filter>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#tipografi-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#tipografi-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#tipografi-frame)" stroke-width="1.5"/>
+
+  <g filter="url(#tipografi-shadow)">
+    <!-- MO -->
+    <path d="M18.5 45.5V17.5H27.5L33 30.5L38.5 17.5H47.5V45.5H39.8V31L35.5 45.5H30.5L26.2 31V45.5Z" fill="url(#tipografi-green)"/>
+    <path fill-rule="evenodd" d="M65 17.4C72.6 17.4 77.5 23.2 77.5 31.5C77.5 39.8 72.6 45.6 65 45.6C57.4 45.6 52.5 39.8 52.5 31.5C52.5 23.2 57.4 17.4 65 17.4ZM65 25C61.8 25 59.7 27.7 59.7 31.5C59.7 35.3 61.8 38 65 38C68.2 38 70.3 35.3 70.3 31.5C70.3 27.7 68.2 25 65 25Z" fill="url(#tipografi-green)"/>
+
+    <!-- BIL -->
+    <path fill-rule="evenodd" d="M18.5 79.5V51.5H31C37.9 51.5 41 54.3 41 58.7C41 61.6 39.4 63.5 36.8 64.4C40.1 65.2 42 67.6 42 71.1C42 76 38.2 79.5 31.2 79.5ZM26.2 57.8H30.4C32.8 57.8 34 58.9 34 60.7C34 62.5 32.8 63.6 30.4 63.6H26.2ZM26.2 69.4H31.1C33.8 69.4 35.2 70.7 35.2 72.7C35.2 74.8 33.8 76.1 31.1 76.1H26.2Z" fill="url(#tipografi-green)"/>
+    <rect x="46" y="51.5" width="6.8" height="28" rx=".7" fill="url(#tipografi-gold)" stroke="#8A6500" stroke-width=".65"/>
+    <path d="M57.5 51.5H64.9V72.2H77.5V79.5H57.5Z" fill="url(#tipografi-gold)" stroke="#8A6500" stroke-width=".65" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Editorial accents -->
+  <path d="M82.3 10.9L83.3 13.7L86.1 14.7L83.3 15.7L82.3 18.5L81.3 15.7L78.5 14.7L81.3 13.7Z" fill="url(#tipografi-note)"/>
+  <circle cx="77.2" cy="20.6" r="1.05" fill="#D8A10B" opacity=".85"/>
+</svg>

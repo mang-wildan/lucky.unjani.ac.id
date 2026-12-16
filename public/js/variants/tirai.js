@@ -96,6 +96,7 @@ export function createStage(root) {
         left,
         [
           { transform: 'translateX(0)' },
+          { transform: 'translateX(-103%)', offset: 0.88 },
           { transform: 'translateX(-101%)' }
         ],
         {
@@ -107,6 +108,7 @@ export function createStage(root) {
         right,
         [
           { transform: 'translateX(0)' },
+          { transform: 'translateX(103%)', offset: 0.88 },
           { transform: 'translateX(101%)' }
         ],
         {
@@ -122,6 +124,7 @@ export function createStage(root) {
         result,
         [
           { opacity: 0, transform: 'scale(0.94)' },
+          { opacity: 1, transform: 'scale(1.022)', offset: 0.76 },
           { opacity: 1, transform: 'scale(1)' }
         ],
         {

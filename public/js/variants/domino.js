@@ -62,13 +62,15 @@ export function createStage(root) {
       const keyframes =
         index === 0
           ? [
-              { transform: 'rotate(-5deg)' },
-              { transform: 'rotate(79deg)', offset: 0.74 },
+              { transform: 'rotate(-6deg)' },
+              { transform: 'rotate(38deg)', offset: 0.3 },
+              { transform: 'rotate(80deg)', offset: 0.72 },
               { transform: `rotate(${FALL_ANGLE}deg)` }
             ]
           : [
               { transform: 'rotate(0deg)' },
-              { transform: 'rotate(79deg)', offset: 0.74 },
+              { transform: 'rotate(38deg)', offset: 0.3 },
+              { transform: 'rotate(80deg)', offset: 0.72 },
               { transform: `rotate(${FALL_ANGLE}deg)` }
             ];
       return animate(tile, keyframes, {
@@ -109,6 +111,7 @@ export function createStage(root) {
         result,
         [
           { opacity: 0, transform: 'scale(0.96)' },
+          { opacity: 1, transform: 'scale(1.016)', offset: 0.78 },
           { opacity: 1, transform: 'scale(1)' }
         ],
         {

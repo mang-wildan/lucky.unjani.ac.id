@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="notaTitle notaDesc" fill="none">
+  <title id="notaTitle">Nota Undian</title>
+  <desc id="notaDesc">Pencetak nota lebar hijau yang mencetak kertas sertifikat krem dengan cap segel emas.</desc>
+  <defs>
+    <linearGradient id="nota-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="nota-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nota-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="nota-gold" x1="26" y1="14" x2="72" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1A9"/>
+      <stop offset=".34" stop-color="#F5C518"/>
+      <stop offset=".7" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="nota-gold-h" x1="18" y1="64" x2="78" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF4B8"/>
+      <stop offset=".26" stop-color="#F5C518"/>
+      <stop offset=".68" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="nota-green" x1="22" y1="59" x2="76" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#187347"/>
+      <stop offset=".48" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0B3A23"/>
+    </linearGradient>
+    <linearGradient id="nota-paper" x1="36" y1="14" x2="62" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".58" stop-color="#FAF3E4"/>
+      <stop offset="1" stop-color="#EFE3C7"/>
+    </linearGradient>
+    <radialGradient id="nota-seal" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".36" stop-color="#F8D24A"/>
+      <stop offset=".7" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <radialGradient id="nota-orb" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".38" stop-color="#F8D24A"/>
+      <stop offset=".72" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <filter id="nota-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#0B3A23" flood-opacity=".24"/>
+    </filter>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#nota-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#nota-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#nota-frame)" stroke-width="1.5"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="48" cy="84.8" rx="34" ry="3.3" fill="#0B3A23" opacity=".12"/>
+
+  <g filter="url(#nota-shadow)">
+    <!-- Feet -->
+    <rect x="19.5" y="81" width="9" height="3.7" rx="1.8" fill="url(#nota-gold)" stroke="#8A6500" stroke-width=".6"/>
+    <rect x="67.5" y="81" width="9" height="3.7" rx="1.8" fill="url(#nota-gold)" stroke="#8A6500" stroke-width=".6"/>
+
+    <!-- Printer body -->
+    <rect x="11.5" y="58" width="73" height="24" rx="7" fill="url(#nota-green)" stroke="url(#nota-gold)" stroke-width="1.7"/>
+    <path d="M16.5 60.7H79.5" stroke="#5AB487" stroke-opacity=".36" stroke-width="1.05" stroke-linecap="round"/>
+    <rect x="20" y="58.8" width="56" height="6.8" rx="2.8" fill="#061C11"/>
+
+    <!-- Certificate sheet -->
+    <path d="M25 64V20.2Q25 14.6 30.6 14.6H62.4L71 23.2V64Z" fill="url(#nota-paper)" stroke="#D8A10B" stroke-opacity=".7" stroke-width=".95"/>
+    <path d="M28.4 59V20.8Q28.4 18.2 31 18.2H61.5L67.6 24.3V59Z" stroke="#D8A10B" stroke-opacity=".65" stroke-width=".8"/>
+    <!-- folded corner -->
+    <path d="M62.2 16.4L62.2 23.9H70.4Z" fill="#8A6500" opacity=".16"/>
+    <path d="M62.4 14.6L62.4 23.2H71Z" fill="#EFE2C3" stroke="#D8A10B" stroke-opacity=".65" stroke-width=".65" stroke-linejoin="round"/>
+    <!-- crest -->
+    <circle cx="47.8" cy="25.2" r="4.9" stroke="#D8A10B" stroke-opacity=".55" stroke-width=".75"/>
+    <path d="M47.8 20.7L48.9 23.7L51.9 24.8L48.9 25.9L47.8 28.9L46.7 25.9L43.7 24.8L46.7 23.7Z" fill="url(#nota-gold)"/>
+    <circle cx="39.8" cy="25.2" r=".8" fill="#D8A10B" opacity=".85"/>
+    <circle cx="55.8" cy="25.2" r=".8" fill="#D8A10B" opacity=".85"/>
+    <!-- copy lines -->
+    <rect x="35.6" y="33.2" width="24.4" height="2.4" rx="1.2" fill="#0F5A32"/>
+    <rect x="39.2" y="37.8" width="17.2" height="2" rx="1" fill="#127342" opacity=".92"/>
+    <path d="M42.6 42.3H53" stroke="#D8A10B" stroke-width="1.1" stroke-linecap="round"/>
+
+    <!-- Gold wax seal -->
+    <g transform="translate(48 51) scale(.9)">
+      <circle cx="0" cy="1.2" r="9.3" fill="#0B3A23" opacity=".22"/>
+      <path d="M-2.12 -7.92Q0 -10.9 2.12 -7.92Q5.45 -9.44 5.8 -5.8Q9.44 -5.45 7.92 -2.12Q10.9 0 7.92 2.12Q9.44 5.45 5.8 5.8Q5.45 9.44 2.12 7.92Q0 10.9 -2.12 7.92Q-5.45 9.44 -5.8 5.8Q-9.44 5.45 -7.92 2.12Q-10.9 0 -7.92 -2.12Q-9.44 -5.45 -5.8 -5.8Q-5.45 -9.44 -2.12 -7.92Z" fill="url(#nota-seal)" stroke="#8A6500" stroke-width=".85" stroke-linejoin="round"/>
+      <circle r="6.4" stroke="#8A6500" stroke-opacity=".58" stroke-width=".8"/>
+      <circle r="5.5" stroke="#FFF2B8" stroke-opacity=".55" stroke-width=".5"/>
+      <path d="M.4 -3.9L1.7 -1.1L4.5 .5L1.7 2.1L.4 4.9L-.9 2.1L-3.7 .5L-.9 -1.1Z" fill="#8A6500" opacity=".5"/>
+      <path d="M0 -4.3L1.3 -1.5L4.1 .1L1.3 1.7L0 4.5L-1.3 1.7L-4.1 .1L-1.3 -1.5Z" fill="#FFF2B8"/>
+      <circle cx="0" cy=".1" r=".9" fill="#B8870A"/>
+      <ellipse cx="-2.9" cy="-3.5" rx="1.5" ry=".85" transform="rotate(-30 -2.9 -3.5)" fill="#FFFFFF" opacity=".68"/>
+    </g>
+
+    <!-- Brass feed bar -->
+    <rect x="18.6" y="62.4" width="58.8" height="4.2" rx="2.1" fill="url(#nota-gold-h)" stroke="#8A6500" stroke-width=".8"/>
+    <path d="M23 63.5H73" stroke="#FFF9DC" stroke-opacity=".85" stroke-width=".95" stroke-linecap="round"/>
+    <g fill="#FFF3B4" stroke="#8A6500" stroke-width=".45">
+      <circle cx="21.8" cy="64.5" r="1.15"/>
+      <circle cx="74.2" cy="64.5" r="1.15"/>
+    </g>
+
+    <!-- Control panel -->
+    <rect x="16" y="69" width="64" height="9.2" rx="4" fill="#082E1C" opacity=".92" stroke="#D8A10B" stroke-opacity=".35" stroke-width=".7"/>
+    <rect x="21" y="70.9" width="16" height="5.4" rx="2.7" fill="url(#nota-gold)" stroke="#8A6500" stroke-width=".55"/>
+    <g fill="#0B3A23">
+      <circle cx="25.1" cy="73.6" r=".85"/>
+      <circle cx="29" cy="73.6" r=".85"/>
+      <circle cx="32.9" cy="73.6" r=".85"/>
+    </g>
+    <circle cx="63" cy="73.6" r="2.45" fill="url(#nota-orb)" stroke="#8A6500" stroke-width=".55"/>
+    <circle cx="68.9" cy="73.6" r="2.45" fill="#FFF9E8" stroke="#C7A758" stroke-width=".6"/>
+    <circle cx="74.8" cy="73.6" r="2.65" fill="#0B3A23" stroke="#D8A10B" stroke-width=".7"/>
+    <circle cx="74.8" cy="73.6" r="1.2" fill="#F5C518"/>
+    <path d="M46.8 70.9L47.7 72.7L49.5 73.6L47.7 74.5L46.8 76.3L45.9 74.5L44.1 73.6L45.9 72.7Z" fill="#F5C518"/>
+    <circle cx="42.4" cy="73.6" r=".8" fill="#D8A10B"/>
+    <circle cx="51.2" cy="73.6" r=".8" fill="#D8A10B"/>
+  </g>
+
+  <!-- Gold glints -->
+  <path d="M18.6 22.7L19.3 24.9L21.5 25.6L19.3 26.3L18.6 28.5L17.9 26.3L15.7 25.6L17.9 24.9Z" fill="#F5C518"/>
+  <path d="M78.1 27.4L78.8 29.6L81 30.3L78.8 31L78.1 33.2L77.4 31L75.2 30.3L77.4 29.6Z" fill="#F5C518"/>
+  <circle cx="72.3" cy="16.6" r="1.1" fill="#D8A10B" opacity=".8"/>
+  <circle cx="21.4" cy="34.6" r="1" fill="#D8A10B" opacity=".75"/>
+</svg>

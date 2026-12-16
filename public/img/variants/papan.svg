@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="papanTitle papanDesc" fill="none">
+  <title id="papanTitle">Papan Putar</title>
+  <desc id="papanDesc">Papan split-flap hijau tua dengan tile krem dan satu tile huruf yang sedang berputar.</desc>
+  <defs>
+    <linearGradient id="papan-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="papan-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="papan-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="papan-gold" x1="28" y1="12" x2="68" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1A9"/>
+      <stop offset=".35" stop-color="#F5C518"/>
+      <stop offset=".7" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="papan-board" x1="24" y1="21" x2="75" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#176B42"/>
+      <stop offset=".45" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0B3A23"/>
+    </linearGradient>
+    <linearGradient id="papan-paper" x1="48" y1="50" x2="48" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F8F0DC"/>
+      <stop offset="1" stop-color="#EADDBE"/>
+    </linearGradient>
+    <filter id="papan-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#0B3A23" flood-opacity=".24"/>
+    </filter>
+    <clipPath id="papan-clip-top">
+      <rect x="60.25" y="50.5" width="15.5" height="9.5" rx="2.2"/>
+    </clipPath>
+    <clipPath id="papan-clip-bottom">
+      <rect x="60.25" y="59.8" width="15.5" height="9.6" rx="2.2"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#papan-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#papan-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#papan-frame)" stroke-width="1.5"/>
+
+  <!-- Hanging mount -->
+  <circle cx="48" cy="12.5" r="2.8" stroke="url(#papan-gold)" stroke-width="2.2"/>
+  <rect x="37.5" y="15.2" width="21" height="5.8" rx="2.4" fill="url(#papan-gold)" stroke="#8A6500" stroke-width=".7"/>
+  <circle cx="42.6" cy="18.1" r=".95" fill="#5D4500"/>
+  <circle cx="53.4" cy="18.1" r=".95" fill="#5D4500"/>
+
+  <!-- Board -->
+  <g filter="url(#papan-shadow)">
+    <rect x="13.5" y="20.5" width="69" height="55.8" rx="8.5" fill="url(#papan-board)" stroke="url(#papan-gold)" stroke-width="1.7"/>
+    <rect x="16.6" y="23.6" width="62.8" height="49.6" rx="5.8" stroke="#F5C518" stroke-opacity=".36" stroke-width=".9"/>
+    <path d="M21 25.8H75" stroke="#5AB487" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>
+    <rect x="18.4" y="24.8" width="59.2" height="46.4" rx="4.6" fill="#071F13" opacity=".62"/>
+    <g fill="#FDE68A" stroke="#8A6500" stroke-width=".45">
+      <circle cx="17.4" cy="24.4" r="1.2"/>
+      <circle cx="78.6" cy="24.4" r="1.2"/>
+      <circle cx="17.4" cy="72.4" r="1.2"/>
+      <circle cx="78.6" cy="72.4" r="1.2"/>
+    </g>
+
+    <!-- Static tiles: U N J / 2 0 -->
+    <g>
+      <!-- U -->
+      <rect x="19.6" y="26.2" width="16.8" height="19.8" rx="2.6" fill="url(#papan-paper)" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M20.8 36.2H35.2" stroke="#B7A16B" stroke-opacity=".7" stroke-width=".8"/>
+      <g fill="#FDE68A" opacity=".9">
+        <circle cx="20.4" cy="36.1" r=".85"/>
+        <circle cx="35.6" cy="36.1" r=".85"/>
+      </g>
+      <path d="M24.1 30.9V37.3C24.1 40.6 25.8 42.1 28 42.1C30.2 42.1 31.9 40.6 31.9 37.3V30.9" stroke="#0B3A23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- N -->
+      <rect x="39.6" y="26.2" width="16.8" height="19.8" rx="2.6" fill="url(#papan-paper)" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M40.8 36.2H55.2" stroke="#B7A16B" stroke-opacity=".7" stroke-width=".8"/>
+      <g fill="#FDE68A" opacity=".9">
+        <circle cx="40.4" cy="36.1" r=".85"/>
+        <circle cx="55.6" cy="36.1" r=".85"/>
+      </g>
+      <path d="M44.2 41.8V30.6L51.8 41.8V30.6" stroke="#0B3A23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- J -->
+      <rect x="59.6" y="26.2" width="16.8" height="19.8" rx="2.6" fill="url(#papan-paper)" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M60.8 36.2H75.2" stroke="#B7A16B" stroke-opacity=".7" stroke-width=".8"/>
+      <g fill="#FDE68A" opacity=".9">
+        <circle cx="60.4" cy="36.1" r=".85"/>
+        <circle cx="75.6" cy="36.1" r=".85"/>
+      </g>
+      <path d="M71.7 30.9V37.7C71.7 40.6 69.9 42 67.6 42C65.6 42 64.2 40.8 63.8 39.1" stroke="#0B3A23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- 2 -->
+      <rect x="19.6" y="50.2" width="16.8" height="19.8" rx="2.6" fill="url(#papan-paper)" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M20.8 60.2H35.2" stroke="#B7A16B" stroke-opacity=".7" stroke-width=".8"/>
+      <g fill="#FDE68A" opacity=".9">
+        <circle cx="20.4" cy="60.1" r=".85"/>
+        <circle cx="35.6" cy="60.1" r=".85"/>
+      </g>
+      <path d="M24.3 57.4C24.5 55.7 25.9 54.8 28 54.8C30 54.8 31.5 55.9 31.5 57.5C31.5 59 30.5 60 28.3 61.6L24.3 64.3V65H31.9" stroke="#0B3A23" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- 0 -->
+      <rect x="39.6" y="50.2" width="16.8" height="19.8" rx="2.6" fill="url(#papan-paper)" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M40.8 60.2H55.2" stroke="#B7A16B" stroke-opacity=".7" stroke-width=".8"/>
+      <g fill="#FDE68A" opacity=".9">
+        <circle cx="40.4" cy="60.1" r="1.15"/>
+        <circle cx="55.6" cy="60.1" r="1.15"/>
+      </g>
+      <ellipse cx="48" cy="60.2" rx="3.5" ry="5.2" stroke="#0B3A23" stroke-width="2.5"/>
+    </g>
+
+    <!-- Flipping tile -->
+    <rect x="59.6" y="50.2" width="16.8" height="19.8" rx="2.6" fill="#071F13" stroke="#C7A758" stroke-opacity=".8" stroke-width=".7"/>
+    <!-- bottom half with emerging 6 -->
+    <rect x="60.25" y="59.8" width="15.5" height="9.6" rx="2.2" fill="url(#papan-paper)"/>
+    <g clip-path="url(#papan-clip-bottom)">
+      <g transform="translate(68 60.2)" stroke="#0B3A23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.9-4.1C2-5.2.9-5.6-.2-5.6C-2.6-5.6-3.9-3.6-3.9-.2C-3.9 2.9-2.7 5-.3 5C1.9 5 3.4 3.5 3.4 1.4C3.4-.8 2-2.2-.1-2.2C-1.8-2.2-3.1-1.3-3.7.2"/>
+      </g>
+    </g>
+    <path d="M61.4 60.3H74.6" stroke="#B29A63" stroke-opacity=".55" stroke-width=".8"/>
+    <!-- tilted top half -->
+    <g transform="rotate(-8 68 59.9)">
+      <rect x="60.25" y="51.3" width="15.5" height="9.5" rx="2.2" fill="#0B3A23" opacity=".32"/>
+      <rect x="60.25" y="50.5" width="15.5" height="9.5" rx="2.2" fill="url(#papan-paper)"/>
+      <g clip-path="url(#papan-clip-top)">
+        <g transform="translate(68 60.2)" stroke="#0B3A23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.9-4.1C2-5.2.9-5.6-.2-5.6C-2.6-5.6-3.9-3.6-3.9-.2C-3.9 2.9-2.7 5-.3 5C1.9 5 3.4 3.5 3.4 1.4C3.4-.8 2-2.2-.1-2.2C-1.8-2.2-3.1-1.3-3.7.2"/>
+        </g>
+      </g>
+      <rect x="60.25" y="50.5" width="15.5" height="9.5" rx="2.2" stroke="#C7A758" stroke-width=".7"/>
+      <path d="M61.5 51.8H72.8" stroke="#FFFFFF" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+    <g fill="#FDE68A" stroke="#8A6500" stroke-width=".4">
+      <circle cx="60.5" cy="59.9" r=".9"/>
+      <circle cx="75.5" cy="59.9" r=".9"/>
+    </g>
+  </g>
+
+</svg>

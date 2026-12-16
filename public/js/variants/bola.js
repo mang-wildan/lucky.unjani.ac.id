@@ -590,15 +590,24 @@ export function createStage(root) {
           balls[index].y = lerp(starts[index].y, IDLE[index].y, settle);
         }
 
+        const landingAt = 0.86;
         if (progress < 0.3) {
           const move = easeInOutCubic(progress / 0.3);
           balls[chosen].x = lerp(starts[chosen].x, MOUTH.x, move);
           balls[chosen].y = lerp(starts[chosen].y, MOUTH.y, move);
         } else {
-          const move = easeInOutCubic((progress - 0.3) / 0.7);
+          const move = easeInOutCubic(
+            Math.min(1, (progress - 0.3) / (landingAt - 0.3))
+          );
           const path = quadraticPoint(MOUTH, CHUTE_CONTROL, REST, move);
           balls[chosen].x = path.x;
           balls[chosen].y = path.y;
+          if (progress > landingAt) {
+            const bounce = Math.sin(
+              ((progress - landingAt) / (1 - landingAt)) * Math.PI
+            );
+            balls[chosen].y -= bounce * 0.042;
+          }
         }
         balls[chosen].vx = 0;
         balls[chosen].vy = 0;

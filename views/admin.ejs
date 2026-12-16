@@ -18,6 +18,7 @@
     participant_delete: 'Hapus peserta',
     prewinners_set: 'Tetapkan Mobil 2023',
     prewinners_clear: 'Kosongkan Mobil 2023',
+    variant_set: 'Ubah tampilan layar depan',
     event_start: 'Mulai acara',
     spin: 'Undian',
     event_undo: 'Batalkan undian',
@@ -225,6 +226,67 @@
           <p class="hint">Stok hadiah tidak dapat diubah dari panel. Sisa hadiah terbaru ada di Monitor.</p>
         </section>
       </div>
+
+      <section class="panel variant-settings" id="tampilan" aria-labelledby="tampilanTitle">
+        <div class="panel-head variant-settings-head">
+          <div>
+            <p class="eyebrow">Panggung Undian</p>
+            <h3 id="tampilanTitle">Tampilan Layar Depan</h3>
+            <p class="panel-sub">Pilih satu dari 11 mekanisme undian. Layar depan mengikuti pilihan ini otomatis, tanpa mereset acara atau hasil.</p>
+          </div>
+          <span class="variant-current" title="Tampilan yang sedang dipakai layar depan">
+            <img src="/img/variants/<%= activeVariant.key %>.svg" alt="" width="36" height="36">
+            <span>
+              <small>Sedang dipakai</small>
+              <strong><%= String(activeVariant.id).padStart(2, '0') %> · <%= activeVariant.name %></strong>
+            </span>
+          </span>
+        </div>
+
+        <form class="variant-settings-form" method="post" action="/admin/settings/variant">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <fieldset class="variant-fieldset">
+            <legend class="sr-only">Pilih tampilan layar depan</legend>
+            <div class="variant-grid">
+              <% variantOptions.forEach((item) => { const isCurrent = item.key === displayVariant; %>
+                <div class="variant-option<%= isCurrent ? ' is-current' : '' %>" data-variant-option>
+                  <label class="variant-option-main">
+                    <input type="radio" name="variant" value="<%= item.key %>" <%= isCurrent ? 'checked' : '' %>>
+                    <span class="variant-option-visual">
+                      <img src="/img/variants/<%= item.key %>.svg" alt="" width="68" height="68" loading="lazy">
+                      <span class="variant-option-number"><%= String(item.id).padStart(2, '0') %></span>
+                    </span>
+                    <span class="variant-option-copy">
+                      <span class="variant-option-name"><%= item.name %></span>
+                      <span class="variant-option-desc"><%= item.description %></span>
+                    </span>
+                    <span class="variant-option-check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </label>
+                  <a class="variant-option-preview" href="/?preview=<%= item.key %>" target="_blank" rel="noopener">
+                    Pratinjau
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M8 5h11v11M19 5 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </a>
+                </div>
+              <% }) %>
+            </div>
+          </fieldset>
+          <div class="variant-settings-actions">
+            <p class="hint">Pratinjau membuka tampilan dalam mode aman: animasi bisa dicoba tanpa memanggil undian sungguhan. Perubahan baru berlaku di layar utama setelah disimpan.</p>
+            <button class="button-primary" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Simpan Tampilan
+            </button>
+          </div>
+        </form>
+      </section>
 
       <section class="panel" id="peserta" aria-labelledby="pesertaTitle">
         <div class="panel-head">

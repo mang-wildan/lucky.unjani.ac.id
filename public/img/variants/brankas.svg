@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="brankasTitle brankasDesc" fill="none">
+  <title id="brankasTitle">Brankas</title>
+  <desc id="brankasDesc">Brankas hijau dengan pintu bundar gading, tiga dial emas, dan roda tuas emas.</desc>
+  <defs>
+    <linearGradient id="brankas-tile" x1="16" y1="7" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".55" stop-color="#F7FBF8"/>
+      <stop offset="1" stop-color="#E6F2EB"/>
+    </linearGradient>
+    <radialGradient id="brankas-sheen" cx="27" cy="14" r="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brankas-frame" x1="8" y1="3" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5C518"/>
+      <stop offset=".5" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <linearGradient id="brankas-gold" x1="26" y1="20" x2="72" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1A9"/>
+      <stop offset=".34" stop-color="#F5C518"/>
+      <stop offset=".7" stop-color="#D8A10B"/>
+      <stop offset="1" stop-color="#8A6500"/>
+    </linearGradient>
+    <radialGradient id="brankas-gold-r" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#FFF6BE"/>
+      <stop offset=".38" stop-color="#F8D24A"/>
+      <stop offset=".7" stop-color="#DCA70D"/>
+      <stop offset="1" stop-color="#986F00"/>
+    </radialGradient>
+    <linearGradient id="brankas-body" x1="22" y1="18" x2="76" y2="83" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#187347"/>
+      <stop offset=".46" stop-color="#0F5A32"/>
+      <stop offset="1" stop-color="#0A3420"/>
+    </linearGradient>
+    <radialGradient id="brankas-face" cx="42" cy="38" r="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset=".58" stop-color="#F8F0DD"/>
+      <stop offset="1" stop-color="#E7D9B8"/>
+    </radialGradient>
+    <filter id="brankas-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.7" flood-color="#0B3A23" flood-opacity=".25"/>
+    </filter>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#brankas-tile)"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" fill="url(#brankas-sheen)"/>
+  <rect x="6.5" y="6.5" width="83" height="83" rx="16.5" stroke="#D8A10B" stroke-opacity=".24" stroke-width=".8"/>
+  <rect x="2.5" y="2.5" width="91" height="91" rx="20.5" stroke="url(#brankas-frame)" stroke-width="1.5"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="48" cy="84" rx="32" ry="3.4" fill="#0B3A23" opacity=".13"/>
+
+  <g filter="url(#brankas-shadow)">
+    <!-- Safe cabinet -->
+    <rect x="15" y="16.5" width="66" height="66.5" rx="12" fill="url(#brankas-body)" stroke="url(#brankas-gold)" stroke-width="2.2"/>
+    <rect x="18.6" y="20.1" width="58.8" height="59.3" rx="9" stroke="#F5C518" stroke-opacity=".34" stroke-width=".9"/>
+    <path d="M23 23.6H73" stroke="#5AB487" stroke-opacity=".36" stroke-width="1.05" stroke-linecap="round"/>
+    <g fill="url(#brankas-gold-r)" stroke="#8A6500" stroke-width=".65">
+      <circle cx="22.7" cy="24.5" r="2"/>
+      <circle cx="73.3" cy="24.5" r="2"/>
+      <circle cx="22.7" cy="75.4" r="2"/>
+      <circle cx="73.3" cy="75.4" r="2"/>
+    </g>
+    <g fill="#6E5200">
+      <circle cx="22.7" cy="24.5" r=".65"/>
+      <circle cx="73.3" cy="24.5" r=".65"/>
+      <circle cx="22.7" cy="75.4" r=".65"/>
+      <circle cx="73.3" cy="75.4" r=".65"/>
+    </g>
+
+    <!-- Hinges -->
+    <g stroke="#8A6500" stroke-width=".7">
+      <rect x="72.7" y="35.6" width="6.7" height="7.6" rx="2.1" fill="url(#brankas-gold)"/>
+      <rect x="72.7" y="51.9" width="6.7" height="7.6" rx="2.1" fill="url(#brankas-gold)"/>
+    </g>
+    <g fill="#0B3A23">
+      <circle cx="76" cy="39.4" r="1"/>
+      <circle cx="76" cy="55.7" r="1"/>
+    </g>
+
+    <!-- Circular door -->
+    <circle cx="48" cy="48.2" r="24.8" fill="#05190F" opacity=".35"/>
+    <circle cx="48" cy="47.5" r="24.3" fill="url(#brankas-gold)" stroke="#0B3A23" stroke-width="1"/>
+    <circle cx="48" cy="47.5" r="22.2" fill="#0B3A23"/>
+    <circle cx="48" cy="47.5" r="19.8" fill="url(#brankas-face)" stroke="#D8A10B" stroke-opacity=".55" stroke-width=".8"/>
+    <circle cx="48" cy="47.5" r="18.4" stroke="#D8A10B" stroke-opacity=".28" stroke-width=".65"/>
+    <path d="M26.4 39.4A23.2 23.2 0 0 1 40 25.7" stroke="#FFF9DC" stroke-opacity=".8" stroke-width="1.15" stroke-linecap="round"/>
+
+    <!-- Main combination dial -->
+    <circle cx="48" cy="38.7" r="8.8" fill="#0B3A23" opacity=".2"/>
+    <circle cx="48" cy="38" r="8.2" fill="#8A6500"/>
+    <circle cx="48" cy="38" r="7.6" fill="url(#brankas-gold-r)"/>
+    <path d="M53.7 38H54.7M52 42L52.7 42.7M48 43.7V44.7M44 42L43.3 42.7M42.3 38H41.3M44 34L43.3 33.3M48 32.3V31.3M52 34L52.7 33.3" stroke="#8A6500" stroke-width=".8" stroke-linecap="round" opacity=".85"/>
+    <circle cx="48" cy="38" r="4.4" fill="#0B3A23" stroke="#8A6500" stroke-width=".7"/>
+    <circle cx="48" cy="38" r="3.1" stroke="#F5C518" stroke-opacity=".55" stroke-width=".65"/>
+    <circle cx="48" cy="38" r="1.8" fill="url(#brankas-gold-r)"/>
+    <circle cx="47.4" cy="37.4" r=".7" fill="#FFFBE0" opacity=".9"/>
+
+    <!-- Flanking dials -->
+    <g>
+      <circle cx="34.2" cy="42.7" r="4.7" fill="#0B3A23" opacity=".2"/>
+      <circle cx="34.2" cy="42" r="4.4" fill="#8A6500"/>
+      <circle cx="34.2" cy="42" r="3.9" fill="url(#brankas-gold-r)"/>
+      <circle cx="34.2" cy="42" r="2.25" fill="#0B3A23" stroke="#8A6500" stroke-width=".6"/>
+      <circle cx="34.2" cy="42" r="1.1" fill="#F5C518"/>
+      <circle cx="33.1" cy="40.9" r=".55" fill="#FFFBE0" opacity=".85"/>
+    </g>
+    <g>
+      <circle cx="61.8" cy="42.7" r="4.7" fill="#0B3A23" opacity=".2"/>
+      <circle cx="61.8" cy="42" r="4.4" fill="#8A6500"/>
+      <circle cx="61.8" cy="42" r="3.9" fill="url(#brankas-gold-r)"/>
+      <circle cx="61.8" cy="42" r="2.25" fill="#0B3A23" stroke="#8A6500" stroke-width=".6"/>
+      <circle cx="61.8" cy="42" r="1.1" fill="#F5C518"/>
+      <circle cx="60.7" cy="40.9" r=".55" fill="#FFFBE0" opacity=".85"/>
+    </g>
+
+    <!-- Gold spoked vault handle -->
+    <circle cx="48" cy="58.4" r="9.6" fill="#0B3A23" opacity=".22"/>
+    <g stroke-linecap="round">
+      <path d="M42.6 52.2L53.4 63M53.4 52.2L42.6 63" stroke="#8A6500" stroke-width="3.2"/>
+      <path d="M42.6 52.2L53.4 63M53.4 52.2L42.6 63" stroke="url(#brankas-gold-r)" stroke-width="1.8"/>
+    </g>
+    <path fill-rule="evenodd" d="M48 48.8A8.8 8.8 0 1 0 48 66.4A8.8 8.8 0 1 0 48 48.8ZM48 51.4A6.2 6.2 0 1 1 48 63.8A6.2 6.2 0 1 1 48 51.4Z" fill="url(#brankas-gold-r)" stroke="#8A6500" stroke-width=".85" stroke-linejoin="round"/>
+    <path d="M40.4 54.2A8.4 8.4 0 0 1 43.2 51.2" stroke="#FFF9DC" stroke-opacity=".8" stroke-width="1.05" stroke-linecap="round"/>
+    <circle cx="48" cy="57.6" r="4.15" fill="url(#brankas-gold-r)" stroke="#8A6500" stroke-width=".8"/>
+    <circle cx="48" cy="57.6" r="1.75" fill="#0B3A23"/>
+    <circle cx="47.45" cy="57.05" r=".55" fill="#FFFBE0" opacity=".9"/>
+    <path d="M43.9 56A4.6 4.6 0 0 1 46.4 53.3" stroke="#FFF9DC" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+
+    <!-- Maker plate -->
+    <rect x="35" y="74.4" width="26" height="4.9" rx="2.45" fill="#082E1C" stroke="#D8A10B" stroke-opacity=".8" stroke-width=".9"/>
+    <path d="M48 75.6L49.1 77L48 78.4L46.9 77Z" fill="#F5C518"/>
+    <circle cx="41.2" cy="77" r=".8" fill="#D8A10B"/>
+    <circle cx="54.8" cy="77" r=".8" fill="#D8A10B"/>
+  </g>
+
+  <!-- Fine glints -->
+  <path d="M72.4 28.2L73.1 30.3L75.2 31L73.1 31.7L72.4 33.8L71.7 31.7L69.6 31L71.7 30.3Z" fill="#F5C518"/>
+  <circle cx="26.8" cy="66.8" r="1.05" fill="#F5C518" opacity=".85"/>
+</svg>

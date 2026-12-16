@@ -19,6 +19,7 @@ const {
   setParticipantActive,
   removeParticipant,
   setPrewinners,
+  setDisplayVariant,
   startEvent,
   getPublicState,
   spin,
@@ -340,6 +341,67 @@ test('menghapus prewinner menghapus pilihan rahasianya lewat cascade', async () 
   assert.deepEqual(remaining.map((row) => row.participant_id), [hukum.id]);
 });
 
+test('setDisplayVariant menyimpan 11 pilihan tampilan, memvalidasi, dan bertahan lintas acara', async () => {
+  const initial = await getAdminPageData();
+  assert.equal(initial.displayVariant, 'bola');
+  assert.equal(initial.variantOptions.length, 11);
+  assert.deepEqual(
+    initial.variantOptions.map((variant) => variant.key),
+    [
+      'bola',
+      'papan',
+      'amplop',
+      'kartu',
+      'marmer',
+      'brankas',
+      'tirai',
+      'nota',
+      'tipografi',
+      'domino',
+      'roda'
+    ]
+  );
+  assert.deepEqual(
+    initial.variantOptions.map((variant) => variant.id),
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
+  );
+  assert.ok(initial.variantOptions.every((variant) => variant.description.length > 10));
+  assert.equal(initial.activeVariant.name, 'Kocok Bola');
+
+  const saved = await setDisplayVariant('papan', 'admin', '127.0.0.1');
+  assert.deepEqual(saved, { key: 'papan', id: '2', name: 'Papan Putar' });
+  assert.equal((await getPublicState()).variant, 'papan');
+
+  const byId = await setDisplayVariant('11', 'admin', '127.0.0.1');
+  assert.equal(byId.key, 'roda');
+  assert.equal(byId.name, 'Roda Undian');
+  assert.equal((await getPublicState()).variant, 'roda');
+
+  await assert.rejects(
+    setDisplayVariant('tampilan-tidak-ada', 'admin', '127.0.0.1'),
+    (error) => error instanceof DomainError && error.code === 'INVALID_VARIANT'
+  );
+
+  await configureNine();
+  await startEvent('admin', '127.0.0.1');
+  assert.equal((await getPublicState()).variant, 'roda');
+  await spin({ runId: 1, expectedDrawn: 0, actor: 'front', ip: '127.0.0.1' });
+  assert.equal((await getPublicState()).variant, 'roda');
+  await resetEvent('admin', '127.0.0.1');
+  assert.equal((await getPublicState()).variant, 'roda');
+
+  const data = await getAdminPageData();
+  assert.equal(data.displayVariant, 'roda');
+  assert.equal(data.event.displayVariant, 'roda');
+  assert.equal(data.activeVariant.name, 'Roda Undian');
+  const logs = await query(
+    "SELECT action, detail FROM audit_logs WHERE action = 'variant_set' ORDER BY id"
+  );
+  assert.deepEqual(logs.map((row) => row.action), ['variant_set', 'variant_set']);
+  assert.match(logs[0].detail, /02 Papan Putar/);
+  assert.match(logs[1].detail, /11 Roda Undian/);
+});
+
 test('startEvent menolak peserta aktif yang bukan 9 atau prewinner yang belum 2 tanpa assignment parsial', async () => {
   await assert.rejects(
     startEvent('admin', '127.0.0.1'),
@@ -389,7 +451,13 @@ test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', a
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE `year` = 2023"))[0].n), 2);
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM prizes WHERE `year` = 2026"))[0].n), 7);
 
-  assert.deepEqual(await getPublicState(), { status: 'running', drawn: 0, total: 9, runId: 1 });
+  assert.deepEqual(await getPublicState(), {
+    status: 'running',
+    drawn: 0,
+    total: 9,
+    runId: 1,
+    variant: 'bola'
+  });
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_start'"))[0].n), 1);
 });
 
@@ -488,7 +556,13 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
   const event = (await query('SELECT status, finished_at FROM events WHERE id = 1'))[0];
   assert.equal(event.status, 'finished');
   assert.match(event.finished_at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
-  assert.deepEqual(await getPublicState(), { status: 'finished', drawn: 9, total: 9, runId: 1 });
+  assert.deepEqual(await getPublicState(), {
+    status: 'finished',
+    drawn: 9,
+    total: 9,
+    runId: 1,
+    variant: 'bola'
+  });
 
   const summary = await getSummary();
   assert.equal(summary.winners.length, 9);
@@ -608,7 +682,13 @@ test('resetEvent membersihkan hasil dan assignment tetapi mempertahankan peserta
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM prewinners'))[0].n), 2);
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM audit_logs'))[0].n), auditBefore + 1);
   assert.equal(await getSummary(), null);
-  assert.deepEqual(await getPublicState(), { status: 'draft', drawn: 0, total: 9, runId: 1 });
+  assert.deepEqual(await getPublicState(), {
+    status: 'draft',
+    drawn: 0,
+    total: 9,
+    runId: 1,
+    variant: 'bola'
+  });
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_reset'"))[0].n), 1);
 
   const restarted = await startEvent('admin', '127.0.0.1');
@@ -623,7 +703,13 @@ test('API publik hanya mengirim state terbatas dan summary baru tersedia setelah
     assert.equal(stateResponse.status, 200);
     assert.equal(stateResponse.headers.get('cache-control'), 'no-store');
     const state = await stateResponse.json();
-    assert.deepEqual(state, { status: 'running', drawn: 0, total: 9, runId: 1 });
+    assert.deepEqual(state, {
+      status: 'running',
+      drawn: 0,
+      total: 9,
+      runId: 1,
+      variant: 'bola'
+    });
     const stateText = JSON.stringify(state);
     for (const value of [...EXPECTED_NAMES, ...EXPECTED_UNITS]) {
       assert.equal(stateText.includes(value), false);
@@ -734,6 +820,7 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
     'marmer.js',
     'nota.js',
     'papan.js',
+    'roda.js',
     'tipografi.js',
     'tirai.js'
   ]);
@@ -789,11 +876,24 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
       '/js/variants/nota.js',
       '/js/variants/tipografi.js',
       '/js/variants/domino.js',
+      '/js/variants/roda.js',
       '/fonts/sora-latin-400-700.woff2',
       '/fonts/dm-sans-latin-400-700.woff2',
       '/fonts/ibm-plex-mono-latin-400.woff2',
       '/fonts/ibm-plex-mono-latin-600.woff2',
       '/fonts/cormorant-garamond-latin-400-700.woff2',
+      '/img/variants/bola.svg',
+      '/img/variants/papan.svg',
+      '/img/variants/amplop.svg',
+      '/img/variants/kartu.svg',
+      '/img/variants/marmer.svg',
+      '/img/variants/brankas.svg',
+      '/img/variants/tirai.svg',
+      '/img/variants/nota.svg',
+      '/img/variants/tipografi.svg',
+      '/img/variants/domino.svg',
+      '/img/variants/roda.svg',
+      '/img/stage-orbit.svg',
       '/img/logo-unjani.png',
       '/img/favicon.png'
     ]) {
@@ -919,6 +1019,72 @@ test('login admin berhasil, dashboard terlindungi, logout menghapus sesi, dan au
   });
 });
 
+test('admin memilih tampilan layar depan lewat form, memvalidasi, dan mencatat audit', async () => {
+  await seedTestAdmin();
+  await withServer(async (baseUrl) => {
+    const session = await adminLogin(baseUrl);
+    assert.match(session.html, /Tampilan Layar Depan/);
+    assert.match(session.html, /Roda Undian/);
+    assert.match(session.html, /\/img\/variants\/roda\.svg/);
+    assert.match(session.html, /name="variant" value="bola" checked/);
+
+    const withoutCsrf = await fetch(`${baseUrl}/admin/settings/variant`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: session.cookie
+      },
+      body: new URLSearchParams({ variant: 'roda' })
+    });
+    assert.equal(withoutCsrf.status, 403);
+
+    const saved = await fetch(`${baseUrl}/admin/settings/variant`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: session.cookie
+      },
+      body: new URLSearchParams({ variant: 'roda', _csrf: session.csrf })
+    });
+    assert.equal(saved.status, 303);
+    assert.equal(saved.headers.get('location'), '/admin#tampilan');
+    assert.equal((await getPublicState()).variant, 'roda');
+
+    const invalid = await fetch(`${baseUrl}/admin/settings/variant`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: session.cookie
+      },
+      body: new URLSearchParams({ variant: 'tidak-ada', _csrf: session.csrf })
+    });
+    assert.equal(invalid.status, 303);
+    assert.equal((await getPublicState()).variant, 'roda');
+
+    const adminPage = await fetch(`${baseUrl}/admin`, {
+      headers: { Cookie: session.cookie }
+    });
+    const html = await adminPage.text();
+    assert.match(html, /Tampilan undian tidak dikenal/);
+    assert.match(html, /Sedang dipakai/);
+    assert.match(html, /11 · Roda Undian/);
+    assert.match(html, /name="variant" value="roda" checked/);
+
+    const publicState = await fetch(`${baseUrl}/api/state`);
+    const state = await publicState.json();
+    assert.equal(state.variant, 'roda');
+    assert.equal(JSON.stringify(state).includes('Roda'), false);
+
+    assert.equal(
+      Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'variant_set'"))[0].n),
+      1
+    );
+  });
+});
+
 test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async () => {
   const initial = await getAdminPageData();
   assert.equal(initial.event.status, 'draft');
@@ -929,6 +1095,8 @@ test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async (
   assert.equal(initial.missingNameCount, 11);
   assert.deepEqual(initial.monitor, []);
   assert.equal(initial.prizesByYear.reduce((sum, prize) => sum + prize.total, 0), 9);
+  assert.equal(initial.displayVariant, 'bola');
+  assert.equal(initial.variantOptions.length, 11);
 
   await configureNine();
   const configured = await getAdminPageData();

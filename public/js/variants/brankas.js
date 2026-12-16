@@ -22,6 +22,7 @@ export function createStage(root) {
     const bolt = el('span', 'brankas-bolt');
     bolt.style.left = `${50 + Math.cos(angle) * 46.4}%`;
     bolt.style.top = `${50 + Math.sin(angle) * 46.4}%`;
+    bolt.style.setProperty('--glint-delay', `${(index * 0.37).toFixed(2)}s`);
     bolts.append(bolt);
   }
 
@@ -70,11 +71,12 @@ export function createStage(root) {
         node.ring,
         [
           { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-14deg)', offset: 0.08 },
           { transform: `rotate(${DIAL_SPINS[index]}deg)` }
         ],
         {
           duration: durationMs,
-          easing: 'cubic-bezier(0.35, 0, 0.2, 1)'
+          easing: 'cubic-bezier(0.26, 0.86, 0.2, 1)'
         }
       )
     );
@@ -112,7 +114,8 @@ export function createStage(root) {
         door,
         [
           { transform: 'rotateY(0deg)' },
-          { transform: 'rotateY(-86deg)' },
+          { transform: 'rotateY(-88deg)', offset: 0.6 },
+          { transform: 'rotateY(-80deg)', offset: 0.84 },
           { transform: 'rotateY(-82deg)' }
         ],
         {
@@ -124,6 +127,7 @@ export function createStage(root) {
         result,
         [
           { opacity: 0, transform: 'scale(0.92)' },
+          { opacity: 1, transform: 'scale(1.024)', offset: 0.74 },
           { opacity: 1, transform: 'scale(1)' }
         ],
         {

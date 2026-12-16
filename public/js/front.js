@@ -1,8 +1,15 @@
 import { launchConfetti } from './confetti.js';
-import { VARIANTS, resolveVariant } from './variants/index.js';
+import {
+  DEFAULT_VARIANT_KEY,
+  findVariant,
+  resolveVariant
+} from './variants/index.js';
 
 const byId = (id) => document.getElementById(id);
 
+const bootScreen = byId('bootScreen');
+const bootTitle = byId('bootTitle');
+const bootNote = byId('bootNote');
 const stageSection = byId('stageSection');
 const summarySection = byId('summarySection');
 const summaryTitle = byId('summaryTitle');
@@ -17,54 +24,106 @@ const totalRounds = byId('totalRounds');
 const progressDots = byId('progressDots');
 const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
+const eventPill = byId('eventPill');
+const eventPillText = byId('eventPillText');
+const variantIcon = byId('variantIcon');
+const variantName = byId('variantName');
+const variantStatusLabel = byId('variantStatusLabel');
+const variantTag = byId('variantTag');
+const previewExit = byId('previewExit');
 const resultDialog = byId('resultDialog');
-const resultTurn = byId('resultTurn');
+const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
 const resultPrize = byId('resultPrize');
 const resultContinue = byId('resultContinue');
 const confettiCanvas = byId('confettiCanvas');
 const toast = byId('toast');
-const variantSelect = byId('variantSelect');
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const PLACEHOLDER_TOTAL = 9;
-const POLL_INTERVAL_MS = 3000;
+const POLL_INTERVAL_MS = 2500;
+const MOCK_WINNER = { unit: 'Fakultas Contoh', label: 'Mobil Contoh' };
 
 const params = new URLSearchParams(window.location.search);
-const variant = resolveVariant(params.get('varian'));
-document.body.dataset.variant = variant.id;
-document.title = `Undian Fakultas UNJANI - ${variant.name}`;
-stageTitle.textContent = variant.stageTitle;
-spinLabel.textContent = variant.cta;
+const previewVariant = findVariant(params.get('preview'));
+const previewMode = Boolean(previewVariant);
 
-for (const item of VARIANTS) {
-  const option = document.createElement('option');
-  option.value = item.id;
-  option.textContent = `${item.id.padStart(2, '0')} - ${item.name}`;
-  variantSelect.append(option);
-}
-variantSelect.value = variant.id;
+const statePillLabels = {
+  loading: 'Menyiapkan acara',
+  draft: 'Belum dimulai',
+  running: 'Acara berlangsung',
+  finished: 'Acara selesai'
+};
 
 let state = {
   status: 'loading',
   drawn: 0,
   total: PLACEHOLDER_TOTAL,
-  runId: 0
+  runId: 0,
+  variant: DEFAULT_VARIANT_KEY
 };
-let busy = false;
+let activeVariant = null;
 let stage = null;
 let stageFailed = false;
+let busy = false;
+let booted = false;
+let switchingVariant = false;
+let syncing = false;
+let pollingTimer = 0;
 let summaryKey = '';
 let summaryLoadingKey = '';
 let stopConfetti = null;
 let toastTimer = 0;
+let lastStatusMessage = '';
+
+if (previewMode) {
+  document.body.classList.add('is-preview');
+  bootTitle.textContent = 'Menyiapkan pratinjau';
+  bootNote.textContent = 'Menyiapkan panggung dan memuat animasi pilihan…';
+}
 
 function sleep(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function setStatus(message) {
-  statusText.textContent = message;
+function reduced() {
+  return prefersReducedMotion.matches;
+}
+
+function popText(element, text, distance = 6) {
+  if (!element) return;
+  const next = String(text ?? '');
+  if (element.textContent === next) return;
+  element.textContent = next;
+  if (reduced() || typeof element.animate !== 'function') return;
+  element.animate(
+    [
+      { opacity: 0.35, transform: `translateY(${distance}px) scale(0.96)` },
+      { opacity: 1, transform: 'translateY(0) scale(1)' }
+    ],
+    {
+      duration: 320,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+    }
+  );
+}
+
+function setStatus(message, { animate = true } = {}) {
+  const next = String(message ?? '');
+  if (statusText.textContent === next && lastStatusMessage === next) return;
+  statusText.textContent = next;
+  lastStatusMessage = next;
+  if (!animate || reduced() || typeof statusText.animate !== 'function') return;
+  statusText.animate(
+    [
+      { opacity: 0.25, transform: 'translateY(5px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ],
+    {
+      duration: 300,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+    }
+  );
 }
 
 function showToast(message) {
@@ -77,24 +136,56 @@ function showToast(message) {
   }, 5000);
 }
 
+function updateEventPill() {
+  if (!eventPill) return;
+  if (previewMode) {
+    eventPill.dataset.status = 'preview';
+    eventPillText.textContent = 'Mode pratinjau';
+    return;
+  }
+  const status = state.status;
+  eventPill.dataset.status = status;
+  eventPillText.textContent = statePillLabels[status] || statePillLabels.loading;
+}
+
+function updateVariantChrome(variant) {
+  document.body.dataset.variant = variant.id;
+  document.title = `Undian Fakultas UNJANI - ${variant.name}`;
+  stageTitle.textContent = variant.stageTitle;
+  spinLabel.textContent = variant.cta;
+  variantIcon.src = `/img/variants/${variant.key}.svg`;
+  variantName.textContent = `${variant.id.padStart(2, '0')} · ${variant.name}`;
+  variantStatusLabel.textContent = previewMode ? 'Mode pratinjau' : 'Tampilan aktif';
+  variantTag.hidden = !previewMode;
+  previewExit.hidden = !previewMode;
+}
+
 function updateControls() {
-  const canSpin =
-    !busy &&
-    !stageFailed &&
-    state.status === 'running' &&
-    state.drawn < state.total;
+  const hasStage = Boolean(activeVariant && stage && !stageFailed);
+  const canSpin = previewMode
+    ? hasStage && !busy
+    : hasStage &&
+      !busy &&
+      state.status === 'running' &&
+      state.drawn < state.total;
   spinButton.disabled = !canSpin;
   spinButton.setAttribute('aria-busy', busy ? 'true' : 'false');
-  variantSelect.disabled = busy;
+  spinButton.classList.toggle('is-busy', busy);
+  if (previewMode) {
+    spinButton.setAttribute('aria-label', `Coba animasi ${activeVariant?.name || ''}`);
+  } else {
+    spinButton.removeAttribute('aria-label');
+  }
 }
 
 function renderProgress(total, drawn, status) {
   const safeTotal = Math.max(1, Number(total) || 1);
   const safeDrawn = Math.min(safeTotal, Math.max(0, Number(drawn) || 0));
+  const nextRound = Math.min(safeTotal, safeDrawn + 1);
 
-  totalRounds.textContent = String(safeTotal);
-  drawNumber.textContent = String(Math.min(safeTotal, safeDrawn + 1));
-  remainingCount.textContent = String(Math.max(0, safeTotal - safeDrawn));
+  popText(totalRounds, String(safeTotal), 2);
+  popText(drawNumber, String(nextRound), 8);
+  popText(remainingCount, String(Math.max(0, safeTotal - safeDrawn)), 4);
 
   while (progressDots.children.length < safeTotal) {
     const dot = document.createElement('li');
@@ -109,7 +200,7 @@ function renderProgress(total, drawn, status) {
     let className = 'dot';
     if (index < safeDrawn) className += ' is-done';
     else if (index === safeDrawn && status !== 'finished') className += ' is-current';
-    dot.className = className;
+    if (dot.className !== className) dot.className = className;
   });
 }
 
@@ -119,6 +210,22 @@ function showStage() {
 }
 
 function renderState() {
+  updateEventPill();
+
+  if (previewMode) {
+    document.body.dataset.view = 'preview';
+    showStage();
+    renderProgress(state.total, state.drawn, 'running');
+    stage?.setState?.(state);
+    setStatus(
+      stageFailed
+        ? 'Tampilan undian tidak dapat dimuat. Muat ulang halaman.'
+        : 'Mode pratinjau: coba animasi tanpa mengubah acara.'
+    );
+    updateControls();
+    return;
+  }
+
   const { status, drawn, total } = state;
   document.body.dataset.view = status;
 
@@ -135,16 +242,12 @@ function renderState() {
   renderProgress(total, drawn, status);
   stage?.setState?.(state);
 
-  if (status === 'running') {
-    setStatus(variant.readyText);
-  } else if (status === 'draft') {
-    setStatus('Menunggu panitia memulai undian.');
-  } else {
-    setStatus('Memuat status acara…');
-  }
-  if (stageFailed) {
-    setStatus('Tampilan undian tidak dapat dimuat. Muat ulang halaman.');
-  }
+  let message;
+  if (status === 'running') message = activeVariant?.readyText || 'Siap mengundi.';
+  else if (status === 'draft') message = 'Menunggu panitia memulai undian.';
+  else message = 'Memuat status acara…';
+  if (stageFailed) message = 'Tampilan undian tidak dapat dimuat. Muat ulang halaman.';
+  setStatus(message);
   updateControls();
 }
 
@@ -176,7 +279,7 @@ function renderSummary(winners) {
 
     const prize = document.createElement('p');
     prize.className = 'winner-prize';
-    prize.textContent = winner.label || (winner.year ? `Mobil ${winner.year}` : 'Hadiah');
+    prize.textContent = winner.label || 'Hadiah';
 
     info.append(round, faculty, prize);
     card.append(order, info);
@@ -186,7 +289,7 @@ function renderSummary(winners) {
 }
 
 async function ensureSummary() {
-  if (state.status !== 'finished') return;
+  if (previewMode || state.status !== 'finished') return;
   const token = summaryToken();
   if (summaryKey === token || summaryLoadingKey === token) return;
 
@@ -223,37 +326,109 @@ async function ensureSummary() {
   }
 }
 
-async function syncState() {
-  if (busy || resultDialog.open) return;
+function parseState(payload) {
+  const status = ['draft', 'running', 'finished'].includes(payload?.status)
+    ? payload.status
+    : 'draft';
+  const variant = findVariant(payload?.variant)?.key || DEFAULT_VARIANT_KEY;
+  return {
+    status,
+    drawn: Number(payload?.drawn) || 0,
+    total: Number(payload?.total) || PLACEHOLDER_TOTAL,
+    runId: Number(payload?.runId) || 0,
+    variant
+  };
+}
+
+async function fetchState() {
+  const response = await fetch('/api/state', {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  });
+  if (!response.ok) throw new Error('Status acara tidak dapat dimuat.');
+  return parseState(await response.json());
+}
+
+async function loadStage(variant) {
   try {
-    const response = await fetch('/api/state', {
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    });
-    if (!response.ok) throw new Error('Status acara tidak dapat dimuat.');
-    const payload = await response.json();
+    const module = await import(`/js/variants/${variant.key}.js`);
+    return module.createStage(stageMount, { variant });
+  } catch (error) {
+    console.error(error);
+    const message = document.createElement('p');
+    message.className = 'stage-error';
+    message.textContent = 'Tampilan undian tidak dapat dimuat. Muat ulang halaman.';
+    stageMount.replaceChildren(message);
+    return null;
+  }
+}
+
+async function switchVariant(nextVariant) {
+  if (switchingVariant) return;
+  if (activeVariant?.key === nextVariant.key && stage && !stageFailed) return;
+  switchingVariant = true;
+  try {
+    if (stage && !reduced()) {
+      stageMount.classList.add('is-switching-out');
+      await sleep(190);
+    }
+    stage?.destroy?.();
+    stage = null;
+    stageFailed = false;
+    activeVariant = nextVariant;
+    updateVariantChrome(nextVariant);
+    stageMount.classList.remove('is-switching-out');
+    stage = await loadStage(nextVariant);
+    if (!stage) stageFailed = true;
+    stage?.setState?.(state);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => stage?.refresh?.()).catch(() => {});
+    }
+  } finally {
+    switchingVariant = false;
+  }
+}
+
+async function syncState() {
+  if (previewMode || busy || resultDialog.open || switchingVariant || !activeVariant) return;
+  if (syncing) return;
+  syncing = true;
+  try {
+    const next = await fetchState();
     if (busy || resultDialog.open) return;
 
-    state = {
-      status: payload.status,
-      drawn: Number(payload.drawn) || 0,
-      total: Number(payload.total) || PLACEHOLDER_TOTAL,
-      runId: Number(payload.runId) || 0
-    };
+    const variantChanged = next.variant !== activeVariant.key;
+    state = next;
+    if (variantChanged) {
+      await switchVariant(resolveVariant(next.variant));
+    }
     renderState();
   } catch {
     if (!busy && !resultDialog.open) {
       setStatus('Tidak dapat memuat status acara. Mencoba lagi…');
     }
+  } finally {
+    syncing = false;
   }
 }
 
 function showResult(payload) {
-  resultTurn.textContent = String(payload.drawn);
+  const isPreview = Boolean(payload.preview);
+  resultEyebrow.textContent = isPreview
+    ? 'Pratinjau tampilan'
+    : `Undian ke-${payload.drawn} selesai`;
   resultFaculty.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
-  resultContinue.textContent = payload.finished ? 'Lihat Ringkasan' : 'Lanjut';
-  setStatus(`Undian ke-${payload.drawn}: ${payload.winner.unit} mendapat ${payload.winner.label}.`);
+  resultContinue.textContent = isPreview
+    ? 'Tutup Pratinjau'
+    : payload.finished
+      ? 'Lihat Ringkasan'
+      : 'Lanjut';
+  if (isPreview) {
+    setStatus('Mode pratinjau: animasi selesai.');
+  } else {
+    setStatus(`Undian ke-${payload.drawn}: ${payload.winner.unit} mendapat ${payload.winner.label}.`);
+  }
 
   document.body.classList.add('dialog-open');
   resultDialog.showModal();
@@ -271,21 +446,60 @@ function isCompleteWinner(payload) {
   );
 }
 
-async function handleSpin() {
-  if (busy || stageFailed || state.status !== 'running' || state.drawn >= state.total) {
-    return;
-  }
-
-  const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
-  const reduced = reducedMotion.matches;
+async function runPreviewDemo() {
+  const variant = activeVariant;
+  const isReduced = reduced();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
+  document.body.classList.add('is-spinning');
 
   try {
-    if (reduced) {
+    if (isReduced) await sleep(120);
+    else await stage.anticipate({ durationMs: variant.anticipateMs });
+
+    setStatus(variant.revealText);
+    await stage.reveal(MOCK_WINNER, {
+      durationMs: isReduced ? 0 : variant.revealMs,
+      reducedMotion: isReduced
+    });
+    document.body.classList.remove('is-spinning');
+    showResult({
+      preview: true,
+      drawn: 1,
+      finished: false,
+      winner: MOCK_WINNER
+    });
+  } catch (error) {
+    document.body.classList.remove('is-spinning');
+    await stage?.reset?.();
+    busy = false;
+    updateControls();
+    renderState();
+    showToast(error.message || 'Animasi pratinjau gagal dijalankan.');
+  }
+}
+
+async function handleSpin() {
+  if (busy || stageFailed || !activeVariant || !stage) return;
+  if (previewMode) {
+    await runPreviewDemo();
+    return;
+  }
+  if (state.status !== 'running' || state.drawn >= state.total) return;
+
+  const variant = activeVariant;
+  const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
+  const isReduced = reduced();
+  busy = true;
+  updateControls();
+  setStatus(variant.busyText);
+  document.body.classList.add('is-spinning');
+
+  try {
+    if (isReduced) {
       await sleep(120);
-    } else if (stage) {
+    } else {
       await stage.anticipate({ durationMs: variant.anticipateMs });
     }
 
@@ -303,11 +517,17 @@ async function handleSpin() {
 
     if (!response.ok) {
       if (response.status === 409) {
+        document.body.classList.remove('is-spinning');
         await stage?.reset?.();
         busy = false;
         updateControls();
         showToast('Status undian sudah berubah. Layar ini sudah disinkronkan.');
         await syncState();
+        if (state.status === 'finished') {
+          summaryTitle.focus({ preventScroll: true });
+        } else {
+          spinButton.focus({ preventScroll: true });
+        }
         return;
       }
       throw new Error(payload.error || 'Undian gagal diproses. Silakan coba lagi.');
@@ -325,20 +545,24 @@ async function handleSpin() {
     };
 
     setStatus(variant.revealText);
-    if (stage) {
-      await stage.reveal(payload.winner, {
-        durationMs: reduced ? 0 : variant.revealMs,
-        reducedMotion: reduced
-      });
-    }
-
+    await stage.reveal(payload.winner, {
+      durationMs: isReduced ? 0 : variant.revealMs,
+      reducedMotion: isReduced
+    });
+    document.body.classList.remove('is-spinning');
     showResult(payload);
   } catch (error) {
+    document.body.classList.remove('is-spinning');
     await stage?.reset?.();
     busy = false;
     updateControls();
     await syncState();
     showToast(error.message || 'Tidak dapat menghubungi server. Silakan coba lagi.');
+    if (state.status === 'finished' && !previewMode) {
+      summaryTitle.focus({ preventScroll: true });
+    } else {
+      spinButton.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -351,16 +575,16 @@ resultDialog.addEventListener('cancel', (event) => {
 });
 
 resultDialog.addEventListener('close', () => {
-  document.body.classList.remove('dialog-open');
+  document.body.classList.remove('dialog-open', 'is-spinning');
   if (stopConfetti) {
     stopConfetti();
     stopConfetti = null;
   }
-  const finished = state.status === 'finished';
+  const finished = !previewMode && state.status === 'finished';
   busy = false;
   stage?.reset?.();
   renderState();
-  syncState();
+  if (!previewMode) syncState();
   if (finished) {
     summaryTitle.focus({ preventScroll: true });
   } else {
@@ -370,50 +594,83 @@ resultDialog.addEventListener('close', () => {
 
 spinButton.addEventListener('click', handleSpin);
 
-variantSelect.addEventListener('change', () => {
-  if (busy || resultDialog.open) {
-    variantSelect.value = variant.id;
-    return;
-  }
-  const url = new URL(window.location.href);
-  url.searchParams.set('varian', variantSelect.value);
-  window.location.assign(url);
-});
-
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) syncState();
+  if (!document.hidden && booted && !previewMode) syncState();
 });
 
-async function loadStage() {
-  try {
-    const module = await import(`/js/variants/${variant.key}.js`);
-    return module.createStage(stageMount, { variant });
-  } catch (error) {
-    console.error(error);
-    const message = document.createElement('p');
-    message.className = 'stage-error';
-    message.textContent = 'Tampilan undian tidak dapat dimuat. Muat ulang halaman.';
-    stageMount.replaceChildren(message);
-    return null;
+function startPolling() {
+  if (pollingTimer || previewMode) return;
+  pollingTimer = window.setInterval(() => {
+    if (!document.hidden) syncState();
+  }, POLL_INTERVAL_MS);
+}
+
+function hideBootScreen() {
+  bootScreen.classList.add('is-hiding');
+  document.body.classList.add('is-ready');
+  booted = true;
+  window.setTimeout(() => {
+    bootScreen.hidden = true;
+  }, 760);
+}
+
+async function initialLoad() {
+  if (previewMode) {
+    state = {
+      status: 'running',
+      drawn: 0,
+      total: PLACEHOLDER_TOTAL,
+      runId: 0,
+      variant: previewVariant.key
+    };
+  } else {
+    let attempt = 0;
+    for (;;) {
+      try {
+        state = await fetchState();
+        break;
+      } catch {
+        attempt += 1;
+        bootTitle.textContent = attempt >= 3 ? 'Belum dapat terhubung' : 'Menyambungkan ulang';
+        bootNote.textContent =
+          attempt >= 3
+            ? 'Periksa server undian, lalu muat ulang halaman.'
+            : 'Menyambungkan ke acara dan menyiapkan tampilan…';
+        await sleep(attempt >= 3 ? 2400 : 1400);
+      }
+    }
+  }
+
+  const target = previewMode ? previewVariant : resolveVariant(state.variant);
+  activeVariant = target;
+  updateVariantChrome(target);
+  stage = await loadStage(target);
+  if (!stage) stageFailed = true;
+  stage?.setState?.(state);
+
+  if (document.fonts?.ready) {
+    await Promise.race([document.fonts.ready, sleep(1200)]).catch(() => {});
+  }
+  stage?.refresh?.();
+
+  if (previewMode) {
+    bootTitle.textContent = 'Pratinjau siap';
+    bootNote.textContent = `${target.name} siap dicoba tanpa mengubah acara.`;
+  } else if (state.status === 'finished') {
+    bootTitle.textContent = 'Ringkasan siap';
+    bootNote.textContent = `${target.name} siap ditampilkan.`;
+  } else {
+    bootTitle.textContent = 'Panggung siap';
+    bootNote.textContent = `${target.name} siap ditampilkan.`;
+  }
+  await sleep(180);
+  renderState();
+  hideBootScreen();
+
+  if (!previewMode) {
+    startPolling();
+    if (state.status === 'finished') ensureSummary();
   }
 }
 
-stage = await loadStage();
-if (!stage) {
-  stageFailed = true;
-  setStatus('Tampilan undian tidak dapat dimuat. Muat ulang halaman.');
-}
-
-renderState();
-await syncState();
-
-if (document.fonts?.ready) {
-  document.fonts.ready.then(() => {
-    stage?.refresh?.();
-  }).catch(() => {});
-}
-
-// ponytail: polling ringan 3 detik; satu acara tidak membutuhkan WebSocket.
-window.setInterval(() => {
-  if (!document.hidden) syncState();
-}, POLL_INTERVAL_MS);
+await initialLoad();

@@ -1,13 +1,13 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
 ## 1. Ringkasan
 
-Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan berlatar putih menampilkan salah satu dari **10 varian panggung undian** (default 01 Kocok Bola), progres tanpa nama, modal Unit Kerja + hadiah setelah spin, dan ringkasan Unit Kerja + hadiah setelah semua undian selesai.
+Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan berlatar putih menampilkan salah satu dari **11 varian panggung undian** yang dipilih dari panel admin (default 01 Kocok Bola), progres tanpa nama, modal Unit Kerja + hadiah setelah spin, dan ringkasan Unit Kerja + hadiah setelah semua undian selesai.
 
 ### Keputusan pengguna
 
@@ -394,7 +394,7 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 
 Setelah dokumen ini disetujui: susun rencana implementasi, jalankan `ui-ux-pro-max` untuk design system, lalu mulai menulis kode.
 
-## 15. Amendemen 2026-12-16: 10 Varian Layar Depan
+## 15. Amendemen 2026-12-16: 10 Varian Layar Depan (sebagian digantikan Addendum)
 
 Setelah umpan balik bahwa roda lama belum memuaskan dari sisi UI/UX dan animasi, layar depan dirombak menjadi **10 varian panggung** yang dapat dipilih operator:
 
@@ -418,5 +418,21 @@ Keputusan implementasi:
 - **Komponen bersama:** header putih kompak rata kiri, panel progres putih, pemilih varian di footer, modal hasil, dan ringkasan akhir. Setiap varian mengisi area panggung dengan mekanisme dan animasinya sendiri.
 - **Aksesibilitas:** panggung visual `aria-hidden`; status `aria-live`, modal native, fokus kembali ke tombol/judul, target 44 px, dan `prefers-reduced-motion` melewati animasi panjang.
 - **Status lama:** CSS `.wheel-*`, `public/js/wheel.js`, dan markup roda dihapus. Dokumen bagian awal yang menyebut roda merupakan catatan historis sebelum amendemen ini.
+
+Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
+
+---
+
+## Addendum 2026-12-16 — 11 Varian, Pilihan Admin, dan Lapisan Motion
+
+Atas permintaan operator, amendemen ini **menggantikan** keputusan sebelumnya tentang jumlah varian dan cara pemilihannya:
+
+1. **Roda Undian kembali sebagai varian ke-11** (`11 · Roda Undian`, kunci `roda`). Mekanismenya mempertahankan roda klasik: segmen MOBIL mengikuti sisa hadiah, penunjuk emas, hub bintang, putaran yang diperhalus dengan kurva akselerasi–deselerasi, dan plakat hasil sebelum modal. Sepuluh varian lain dipertahankan dengan urutan 01–10.
+2. **Pilihan tampilan pindah ke panel admin.** Pemilih di footer dan parameter `?varian=` dihapus. Panel **Panggung Undian → Tampilan Layar Depan** (`/admin#tampilan`) menampilkan 11 kartu berikon SVG; operator memilih lalu **Simpan Tampilan**. Pilihan disimpan di `events.display_variant` melalui `setDisplayVariant` + audit `variant_set` dan boleh diubah saat draft/running/finished tanpa mereset acara. `GET /api/state` hanya menambah kunci `variant`; daftar opsi dan detail lain tetap di admin.
+3. **Layar depan mengikuti pilihan admin secara otomatis.** Polling yang sudah ada mendeteksi perubahan kunci varian, memuat modul varian baru secara dinamis, memperbarui judul/CTA/status/footer, dan mengganti panggung dengan transisi tanpa reload. Saat operator sedang mengundi atau modal hasil terbuka, pergantian ditunda sampai aman.
+4. **Mode pratinjau aman.** Tautan **Pratinjau** di kartu admin membuka `/?preview=<kunci>`. Halaman ini memakai data contoh, berlabel Mode pratinjau, dan tombol aksinya hanya menjalankan animasi demo; **tidak pernah memanggil `POST /api/spin`**, sehingga aman dipakai kapan saja. Data acara sungguhan tidak ditampilkan.
+5. **Lapisan UI/motion baru.** Layar boot, ornamen orbit SVG (`public/img/stage-orbit.svg`), 11 ikon varian (`public/img/variants/*.svg`), status pill header, indikator tampilan aktif di footer, tombol dengan spinner/sheen, modal hasil bertahap dengan aura orbit, serta motion ambien dan easing pegas pada mekanisme tiap varian. Semua tetap memakai Web Animations API, Canvas 2D, CSS, dan SVG lokal; `prefers-reduced-motion` mematikan animasi panjang, orbit, dan motion ambien.
+6. **Skema/DB:** kolom `events.display_variant VARCHAR(24) NOT NULL DEFAULT 'bola'` ditambahkan lewat `database/migrations/002-display-variant.sql`; default tetap Kocok Bola. Tidak ada perubahan struktur lain.
+7. **Kontrak varian tidak berubah:** `setState`, `anticipate`, `reveal`, `reset`, `refresh`; `roda.js` menambah `destroy` opsional untuk menghentikan loop/observer saat varian diganti. Hasil resmi tetap di modal dan ringkasan bersama.
 
 Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).

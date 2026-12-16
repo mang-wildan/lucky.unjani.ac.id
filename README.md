@@ -1,6 +1,6 @@
 # Undian Fakultas UNJANI
 
-Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih menampilkan salah satu dari **10 varian panggung undian**, progres tanpa nama, modal hasil berisi **Unit Kerja + hadiah**, dan ringkasan 9 pemenang berdasarkan Unit Kerja.
+Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih menampilkan salah satu dari **11 varian panggung undian** — dipilih operator dari panel admin — progres tanpa nama, modal hasil berisi **Unit Kerja + hadiah**, dan ringkasan 9 pemenang berdasarkan Unit Kerja.
 
 ## Fitur
 
@@ -8,15 +8,19 @@ Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** un
 - CRUD peserta dengan kolom **Unit Kerja** dan **Nama**, aktif/nonaktif, serta validasi tepat 9 peserta aktif yang semuanya bernama saat mulai.
 - Pemilihan rahasia 2 penerima Mobil 2023 dari peserta aktif.
 - Urutan undian A–Z berdasarkan **Nama** dihitung server dan dibekukan saat acara dimulai.
-- Panggung proyektor dengan **10 varian animasi** (kocok bola, papan split-flap, amplop, kartu, papan marmer, brankas, tirai, nota cetak, tipografi kinetik, domino), tombol aksi sesuai varian, modal hasil, konfeti, dan ringkasan akhir.
+- Panggung proyektor dengan **11 varian animasi** (kocok bola, papan split-flap, amplop, kartu, papan marmer, brankas, tirai, nota cetak, tipografi kinetik, domino, dan roda undian), tombol aksi sesuai varian, modal hasil, konfeti, dan ringkasan akhir.
+- Panel **Tampilan Layar Depan** di admin untuk memilih satu dari 11 tampilan; layar depan mengikuti perubahan secara otomatis tanpa reload dan tanpa mereset acara. Tersedia juga **mode pratinjau aman** (`/?preview=<kunci>`) untuk mencoba animasi tanpa memanggil undian sungguhan.
 - Backend sebagai satu-satunya penentu pemenang; spin berjalan dalam transaksi dengan row lock dan constraint unik.
 - Monitor admin real-time sederhana, undo undian terakhir, reset acara, audit log, dan ekspor CSV.
 - Tema latar putih dengan aksen hijau–emas UNJANI, logo resmi di atas latar putih, font self-hosted (Sora, DM Sans, IBM Plex Mono, Cormorant Garamond), responsif, fokus keyboard terlihat, dan `prefers-reduced-motion`.
+- Lapisan motion baru: layar boot/loading, ornamen orbit SVG, transisi antarvarian, tombol dengan spinner/sheen, modal dengan animasi bertahap, serta motion ambien halus di tiap panggung. Semua memakai Web Animations API, Canvas 2D, CSS, dan SVG lokal; animasi panjang dilewati saat `prefers-reduced-motion`.
 - Tidak memakai `localStorage`/`sessionStorage` sebagai database; tidak ada CDN runtime.
 
-## 10 Varian Layar Depan
+## 11 Varian Layar Depan
 
-Tampilan dipilih lewat pemilih **Tampilan** di footer, atau parameter URL `?varian=1` sampai `?varian=10` (nama kunci seperti `?varian=papan` juga diterima). Default adalah **01 Kocok Bola**. Memilih tampilan memuat ulang halaman dan tidak mengubah status acara. Pemilih dinonaktifkan selama animasi berjalan.
+Tampilan dipilih operator dari panel admin di **Panggung Undian → Tampilan Layar Depan** (`/admin#tampilan`). Pilihan disimpan di server (`events.display_variant`) dan dapat diubah saat acara `draft`, `running`, atau `finished`; perubahan tidak mereset acara maupun hasil. Layar depan melakukan polling ringan dan berganti tampilan secara mulus di tempat (tanpa reload) dalam beberapa detik. Default adalah **01 Kocok Bola**.
+
+Setiap kartu di admin memiliki tautan **Pratinjau** ke `/?preview=<kunci>` (misalnya `/?preview=roda`). Mode ini membuka panggung dengan data contoh dan tombol aksi untuk mencoba animasi **tanpa pernah memanggil `POST /api/spin`**, sehingga aman dipakai kapan saja, termasuk sebelum acara dimulai atau setelah selesai. Halaman pratinjau diberi label "Mode pratinjau" dan tidak menampilkan hasil acara sungguhan.
 
 | # | Varian | Animasi |
 |---|---|---|
@@ -30,8 +34,11 @@ Tampilan dipilih lewat pemilih **Tampilan** di footer, atau parameter URL `?vari
 | 08 | Nota Undian | Printer nota lebar mencetak sertifikat, lalu menurunkan cap emas. |
 | 09 | Tipografi Kinetik | Kata "MOBIL" raksasa bergerak, lalu huruf Unit Kerja dan hadiah tampil sebagai tipografi besar. |
 | 10 | Domino | 9 domino hijau berjatuhan berantai; papan hasil berbingkai kuningan terbuka. |
+| 11 | Roda Undian | Roda undian klasik dengan segmen MOBIL (mengikuti sisa hadiah), penunjuk emas, hub bintang, dan putaran yang melambat mulus sebelum plakat hasil muncul. |
 
-Semua varian memakai alur server yang sama: animasi berjalan lebih dulu tanpa mengetahui pemenang, lalu front memanggil `POST /api/spin`; hanya Unit Kerja dan hadiah yang ditampilkan. Nama peserta tidak pernah dikirim ke layar depan. Varian hanya ada di front (HTML/CSS/JS); tidak ada perubahan skema atau API.
+Semua varian memakai alur server yang sama: animasi berjalan lebih dulu tanpa mengetahui pemenang, lalu front memanggil `POST /api/spin`; hanya Unit Kerja dan hadiah yang ditampilkan. Nama peserta tidak pernah dikirim ke layar depan. Kode varian tetap berada di front (`public/js/variants/`), sedangkan pilihan tampilan aktif disimpan server dan hanya dikirim ke publik sebagai kunci varian (`variant`).
+
+Ikon 11 varian dan ornamen orbit adalah SVG vektor lokal tanpa font/gambar eksternal; lihat [lembar aset SVG](docs/screenshots/ikon-varian.png).
 
 ## Teknologi
 
@@ -96,6 +103,15 @@ Prasyarat: Node.js 20+, npm, dan MySQL/MariaDB yang berjalan. Di XAMPP, nyalakan
      & 'C:\xampp\mysql\bin\mysql.exe' -u root -D unjani_undian
    ```
 
+   Untuk database yang dibuat sebelum fitur pilihan tampilan admin, terapkan juga migrasi kolom `display_variant`:
+
+   ```powershell
+   Get-Content -Raw database/migrations/002-display-variant.sql |
+     & 'C:\xampp\mysql\bin\mysql.exe' -u root -D unjani_undian
+   ```
+
+   Migrasi 002 hanya menambah kolom dengan default `bola`; tidak mengubah peserta, prewinner, undian, maupun hasil. Database baru dari `npm run db:setup` sudah memuat kolom ini.
+
 5. Buat akun admin:
 
    ```powershell
@@ -129,7 +145,7 @@ Prasyarat: Node.js 20+, npm, dan MySQL/MariaDB yang berjalan. Di XAMPP, nyalakan
 2. Pada panel **Peserta**, isi kolom **Nama** untuk setiap Unit Kerja yang ikut, lalu nonaktifkan 2 Unit Kerja yang tidak ikut sehingga tersisa **9 peserta aktif** yang semuanya bernama.
 3. Pada panel **Pemenang Mobil 2023**, pilih dua peserta aktif yang berbeda (label `Nama — Unit Kerja`) lalu simpan. Pilihan ini hanya tampil di admin.
 4. Tekan **Mulai Undian** dan konfirmasi. Peserta, urutan A–Z, dan pilihan 2023 dikunci.
-5. Buka layar depan di proyektor. Pilih tampilan di footer bila perlu (default 01 Kocok Bola), lalu tekan tombol aksi varian (mis. **Kocok**, **Jalankan**, **Buka Amplop**). Setelah animasi selesai, modal menampilkan Unit Kerja dan hadiah. Nama peserta tidak ditampilkan di layar depan. Progres dan sisa hadiah berkurang.
+5. Buka layar depan di proyektor. Pilih tampilan di panel admin **Tampilan Layar Depan** lalu **Simpan Tampilan** (default 01 Kocok Bola). Gunakan **Pratinjau** pada kartu untuk mencoba animasi dengan aman. Layar depan akan berganti tampilan otomatis. Tekan tombol aksi varian (mis. **Kocok**, **Jalankan**, **Buka Amplop**, **Putar**). Setelah animasi selesai, modal menampilkan Unit Kerja dan hadiah. Nama peserta tidak ditampilkan di layar depan. Progres dan sisa hadiah berkurang.
 6. Pantau hasil di panel **Monitor** admin. Panel ini memperbarui diri saat halaman admin terlihat.
 7. Bila perlu, **Batalkan Undian Terakhir** atau **Reset Acara** (keduanya dengan konfirmasi).
 8. **Ekspor CSV** mengunduh hasil yang sudah ada (kolom Unit Kerja dan Nama) dan tercatat di audit log.
@@ -148,6 +164,8 @@ Catatan perilaku:
 npm test
 ```
 
+Hasil verifikasi terakhir: **35 tests, 35 pass, 0 fail** (termasuk 2 test baru untuk pilihan tampilan admin dan route/CSRF-nya).
+
 Test memakai database tes dari `TEST_DB_NAME` (default `unjani_undian_test`) dan **menghapus serta membuat ulang tabel di database tes itu**. Helper menolak nama database yang tidak berakhiran `_test`. Jangan arahkan `TEST_DB_NAME` ke database acara/produksi. Bila database tes belum ada, helper mencoba membuatnya; bila user MySQL tidak punya hak membuat database, buat dulu secara manual.
 
 Yang diperiksa antara lain:
@@ -156,8 +174,11 @@ Yang diperiksa antara lain:
 - spin berurutan, ringkasan, undo, reset;
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak secara atomik bila konfigurasi tidak lengkap, termasuk peserta aktif yang belum memiliki Nama;
-- payload API publik dan aset front (termasuk 10 modul varian, CSS, dan font) tidak membocorkan Nama peserta, Unit Kerja, atau assignment;
-- seluruh aset front (10 varian, font self-hosted, logo) tersaji dari origin sendiri;
+- payload API publik dan aset front (termasuk 13 modul di `public/js/variants/`, CSS, dan font) tidak membocorkan Nama peserta, Unit Kerja, atau assignment;
+- payload `GET /api/state` hanya menambah kunci `variant`; detail varian dan opsi admin tidak dikirim ke publik;
+- pilihan tampilan admin (`setDisplayVariant`) memvalidasi 11 opsi, tersimpan di DB, bertahan lintas start/spin/reset, dan tercatat di audit (`variant_set`);
+- form admin `/admin/settings/variant` terlindungi CSRF, memvalidasi pilihan, dan menampilkan flash sukses/gagal;
+- seluruh aset front (11 varian, 11 ikon varian, ornamen orbit, font self-hosted, logo) tersaji dari origin sendiri;
 - login, cookie, CSRF, logout, route admin, monitor JSON, dan ekspor CSV;
 - validasi Unit Kerja/Nama, hash scrypt, pembatasan login, waktu WIB, dan netralisasi formula CSV.
 
@@ -213,6 +234,10 @@ Target yang disiapkan: **CentOS + AApanel + Nginx + Node.js 20 LTS + MySQL/Maria
    `database/migrations/001-unit-kerja-dan-nama.sql` terlebih dahulu ke database
    yang ada, lalu jalankan `npm run db:setup` bila perlu.
 
+   Untuk upgrade dari versi sebelum pilihan tampilan admin, terapkan juga
+   `database/migrations/002-display-variant.sql` (aman dijalankan sekali; hanya
+   menambah kolom `display_variant` dengan default `bola`).
+
 6. Di AApanel, buat Node project dengan working directory proyek, start command `npm start`, Node 20+, port `3000`. Jalankan **satu proses** (bukan cluster): sesi admin disimpan di memori proses.
 7. Arahkan domain ke reverse proxy Nginx ke `http://127.0.0.1:3000`. Pastikan header berikut diteruskan:
 
@@ -254,7 +279,7 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - **Rahasia di server:** prewinner hanya disimpan di DB dan hanya tampil di admin. Front tidak pernah menerima urutan, Nama/Unit Kerja, atau peta tahun sebelum hasilnya keluar.
 - **Urutan A–Z dibekukan saat mulai:** `assignments` menyimpan snapshot giliran dan hadiah; setelah itu konfigurasi dikunci.
 - **Spin setelah animasi:** panggung beranimasi dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
-- **10 varian hanya di front:** setiap varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`; pemilihan lewat query string + pemilih footer, tanpa mengubah backend atau database. Hasil akhir tetap memakai modal dan ringkasan yang sama agar aksesibilitas dan alur operator konsisten.
+- **11 varian di front, pilihan tampilan di server:** setiap varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`. Operator memilih tampilan di panel admin; pilihan disimpan di `events.display_variant`, dan `GET /api/state` hanya mengirim kunci `variant` ke publik. Layar depan mengganti modul secara dinamis lewat polling tanpa reload. Mode `?preview=` adalah jalur aman terpisah yang tidak pernah memanggil `POST /api/spin`. Hasil akhir tetap memakai modal dan ringkasan yang sama agar aksesibilitas dan alur operator konsisten.
 - **Dua lapis anti-double-spin:** `runId` + `expectedDrawn` menolak layar basi; row lock event dan unique constraint melindungi integritas di DB.
 - **Latar putih, aksen hijau–emas, logo resmi:** logo yang diberikan pengguna dipakai di layar depan, login admin, topbar admin, dan favicon; tombol utama emas dengan teks hijau gelap agar kontras tinggi; font self-hosted dan tidak ada ketergantungan CDN saat acara.
 - **Ponytail:** sesi dan throttle login di memori proses, polling alih-alih WebSocket, satu event, dan stok hadiah tetap. Ceiling ini disadari dan dicatat di kode/dokumen.
@@ -266,16 +291,18 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - Satu event; reset menghapus hasil. Riwayat audit tidak dihapus.
 - Stok hadiah tetap dari seed; tidak dapat diubah dari UI. Start menolak bila stok tidak sesuai 7 Mobil 2026 + 2 Mobil 2023.
 - Sesi dan throttle login disimpan di memori satu proses. Restart Node membuat admin harus login ulang; hasil acara tetap di MySQL.
-- Belum ada migrations framework otomatis. Instalasi baru memakai schema saat ini; database dari versi sebelum koreksi Unit Kerja + Nama perlu menjalankan `database/migrations/001-unit-kerja-dan-nama.sql` sekali.
+- Belum ada migrations framework otomatis. Instalasi baru memakai schema saat ini; database lama perlu menjalankan `database/migrations/001-unit-kerja-dan-nama.sql` dan/atau `database/migrations/002-display-variant.sql` sekali sesuai versi asalnya.
 - Export hanya CSV; belum ada PDF.
 - Diverifikasi di Chromium; Firefox/Safari dan hosting CentOS/AApanel nyata belum diuji.
 - Front membutuhkan JavaScript modern (native `<dialog>`, ES modules, fetch, ResizeObserver).
-- Varian dipilih lewat URL/selector dan memuat ulang halaman; pilihan tidak disimpan di server atau browser. Semua modul memakai Web Animations API/Canvas 2D; pengujian visual 10 varian dilakukan di Chromium.
+- Varian dipilih lewat panel admin dan disimpan di server; tidak ada pemilih tampilan di footer layar publik. Mode `?preview=` hanya untuk pratinjau aman dan tidak mengubah acara. Semua modul memakai Web Animations API, Canvas 2D, CSS, dan SVG lokal; pengujian visual 11 varian dilakukan di Chromium.
 
 ## Dokumentasi
 
 - [Design doc](docs/superpowers/specs/2026-12-15-undian-fakultas-unjani-design.md)
 - [Rencana implementasi](docs/superpowers/plans/2026-12-15-undian-fakultas-unjani.md)
 - [Laporan verifikasi](docs/verification.md)
-- [Pratinjau 10 varian](docs/screenshots/10-varian.png)
+- [Pratinjau 11 varian](docs/screenshots/11-varian.png)
+- [Panel Tampilan Layar Depan di admin](docs/screenshots/admin-tampilan.png)
+- [Lembar aset ikon SVG dan ornamen orbit](docs/screenshots/ikon-varian.png)
 - Lisensi font: `public/fonts/OFL-Inter.txt`, `public/fonts/OFL-RussoOne.txt`, `public/fonts/OFL-Sora.txt`, `public/fonts/OFL-DMSans.txt`, `public/fonts/OFL-IBMPlexMono.txt`, dan `public/fonts/OFL-CormorantGaramond.txt`

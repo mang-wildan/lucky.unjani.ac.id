@@ -86,6 +86,7 @@ export function createStage(root) {
   function reset() {
     clearCycle();
     clearPendingTimers();
+    wrapper.classList.remove('is-spinning');
     showIdle();
   }
 
@@ -94,6 +95,7 @@ export function createStage(root) {
     clearPendingTimers();
     cancelAnimations(wrapper);
     showIdle();
+    wrapper.classList.add('is-spinning');
 
     cycleTimer = window.setInterval(() => {
       for (const tile of unitTiles) {
@@ -110,6 +112,7 @@ export function createStage(root) {
 
     await wait(durationMs);
     clearCycle();
+    wrapper.classList.remove('is-spinning');
   }
 
   function flipTile(tile, character, delay, duration) {
@@ -121,6 +124,7 @@ export function createStage(root) {
           tile.node,
           [
             { transform: 'rotateX(76deg)' },
+            { transform: 'rotateX(-5deg)', offset: 0.82 },
             { transform: 'rotateX(0deg)' }
           ],
           {
@@ -137,6 +141,7 @@ export function createStage(root) {
     clearCycle();
     clearPendingTimers();
     cancelAnimations(wrapper);
+    wrapper.classList.remove('is-spinning');
 
     const unit = String(winner.unit || '').toUpperCase();
     const prize = String(winner.label || '').toUpperCase();

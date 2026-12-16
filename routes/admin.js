@@ -17,6 +17,7 @@ import {
   setParticipantActive,
   removeParticipant,
   setPrewinners,
+  setDisplayVariant,
   startEvent,
   undoLastDraw,
   resetEvent,
@@ -177,6 +178,20 @@ router.post('/prewinners', requireCsrf, (req, res) => {
     res,
     () => setPrewinners(ids, actor, req.ip),
     { anchor: '#prewinner', successMessage: 'Pilihan Mobil 2023 (rahasia) disimpan.' }
+  );
+});
+
+router.post('/settings/variant', requireCsrf, (req, res) => {
+  const actor = req.session.admin.username;
+  return runAdminAction(
+    req,
+    res,
+    () => setDisplayVariant(req.body.variant, actor, req.ip),
+    {
+      anchor: '#tampilan',
+      successMessage: (result) =>
+        `Tampilan layar depan disimpan: ${result.id.padStart(2, '0')} ${result.name}.`
+    }
   );
 });
 

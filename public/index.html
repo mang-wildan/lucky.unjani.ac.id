@@ -14,6 +14,25 @@
   <script type="module" src="/js/front.js"></script>
 </head>
 <body class="front-page front-v2" data-view="loading">
+  <div class="boot-screen" id="bootScreen" role="status" aria-live="polite">
+    <div class="boot-visual" aria-hidden="true">
+      <span class="boot-ring boot-ring--outer"></span>
+      <span class="boot-ring boot-ring--inner"></span>
+      <span class="boot-spark boot-spark--a"></span>
+      <span class="boot-spark boot-spark--b"></span>
+      <img
+        class="boot-logo"
+        src="/img/logo-unjani.png"
+        alt=""
+        width="512"
+        height="512"
+      >
+    </div>
+    <p class="boot-eyebrow">Undian Fakultas UNJANI</p>
+    <p class="boot-title" id="bootTitle">Menyiapkan panggung</p>
+    <p class="boot-note" id="bootNote">Menyambungkan ke acara dan menyiapkan tampilan…</p>
+  </div>
+
   <header class="front-header">
     <div class="brand">
       <img
@@ -28,6 +47,10 @@
         <h1>Undian Fakultas <span>UNJANI</span></h1>
         <p class="brand-sub">Universitas Jenderal Achmad Yani</p>
       </div>
+    </div>
+    <div class="event-pill" id="eventPill" data-status="loading">
+      <span class="event-pill-dot" aria-hidden="true"></span>
+      <span class="event-pill-text" id="eventPillText">Menyiapkan acara</span>
     </div>
   </header>
 
@@ -51,8 +74,9 @@
         <p class="status-text" id="statusText" role="status" aria-live="polite">Memuat status acara…</p>
 
         <button class="spin-button" id="spinButton" type="button" disabled>
+          <span class="spin-spinner" aria-hidden="true"></span>
           <span id="spinLabel">UNDI</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <svg class="spin-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
             <path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
@@ -77,9 +101,14 @@
 
   <footer class="front-footer">
     <p>Panitia Undian Fakultas UNJANI</p>
-    <div class="variant-picker">
-      <label for="variantSelect">Tampilan</label>
-      <select id="variantSelect"></select>
+    <div class="variant-status" id="variantStatus">
+      <img class="variant-status-icon" id="variantIcon" src="/img/variants/bola.svg" alt="" width="40" height="40">
+      <span class="variant-status-copy">
+        <span class="variant-status-label" id="variantStatusLabel">Tampilan aktif</span>
+        <strong id="variantName">01 · Kocok Bola</strong>
+      </span>
+      <span class="variant-status-tag" id="variantTag" hidden>Pratinjau</span>
+      <a class="variant-status-exit" id="previewExit" href="/" hidden>Kembali ke tampilan acara</a>
     </div>
   </footer>
 
@@ -94,13 +123,15 @@
   >
     <canvas class="confetti-layer" id="confettiCanvas" aria-hidden="true"></canvas>
     <div class="result-card">
+      <div class="result-card-aura" aria-hidden="true"></div>
       <div class="result-medallion" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="currentColor" focusable="false">
           <path d="M16 2.5l3.1 8.2 8.8 1-6.6 5.5 2 8.7L16 21.4 8.7 25.9l2-8.7L4.1 11.7l8.8-1z"/>
         </svg>
       </div>
-      <p class="eyebrow result-eyebrow">Undian ke-<span id="resultTurn">1</span> selesai</p>
+      <p class="eyebrow result-eyebrow" id="resultEyebrow">Undian ke-<span id="resultTurn">1</span> selesai</p>
       <h2 class="result-title" id="resultTitle">SELAMAT!</h2>
+      <div class="result-divider" aria-hidden="true"><span></span></div>
       <p class="result-faculty" id="resultFaculty"></p>
       <p class="result-prize" id="resultPrize"></p>
       <button class="result-button" id="resultContinue" type="button" autofocus>Lanjut</button>

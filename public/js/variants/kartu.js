@@ -54,7 +54,7 @@ export function createStage(root) {
         back.node,
         [
           { transform: transform(back.angle) },
-          { transform: transform(back.angle + spread * 6, -6) },
+          { transform: transform(back.angle + spread * 7.5, -8) },
           { transform: transform(back.angle) }
         ],
         {
@@ -70,7 +70,7 @@ export function createStage(root) {
         main,
         [
           { transform: 'translate(-50%, -50%)' },
-          { transform: 'translate(-50%, -54%)' },
+          { transform: 'translate(-50%, -55%) rotate(1.3deg)' },
           { transform: 'translate(-50%, -50%)' }
         ],
         {
@@ -96,6 +96,10 @@ export function createStage(root) {
       flipper,
       [
         { transform: 'translateY(0) rotateY(0deg)' },
+        {
+          transform: 'translateY(-36px) rotateY(192deg) scale(1.025)',
+          offset: 0.68
+        },
         { transform: 'translateY(-28px) rotateY(180deg)' }
       ],
       {

@@ -56,7 +56,7 @@ export function createStage(root) {
         back.node,
         [
           { transform: transform(back.angle) },
-          { transform: transform(midAngle, -8) },
+          { transform: transform(midAngle, -11) },
           { transform: transform(back.angle) }
         ],
         {
@@ -72,7 +72,7 @@ export function createStage(root) {
         main,
         [
           { transform: 'translate(-50%, -50%)' },
-          { transform: 'translate(-50%, -54%)' },
+          { transform: 'translate(-50%, -55%) rotate(1.2deg)' },
           { transform: 'translate(-50%, -50%)' }
         ],
         {
@@ -101,6 +101,7 @@ export function createStage(root) {
         flap,
         [
           { transform: 'rotateX(0deg)' },
+          { transform: 'rotateX(-172deg)', offset: 0.8 },
           { transform: 'rotateX(-165deg)' }
         ],
         {
@@ -123,6 +124,7 @@ export function createStage(root) {
         letter,
         [
           { opacity: 0, transform: 'translateY(8%)' },
+          { opacity: 1, transform: 'translateY(-43%)', offset: 0.82 },
           { opacity: 1, transform: 'translateY(-38%)' }
         ],
         {

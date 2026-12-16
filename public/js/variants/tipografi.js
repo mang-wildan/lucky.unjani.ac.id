@@ -33,12 +33,20 @@ export function createStage(root) {
 
     const runs = lines.map((line, index) => {
       const direction = index === 1 ? 1 : -1;
+      const amplitude = 48 + index * 9;
       return animate(
         line,
         [
-          { transform: 'translateX(0)' },
-          { transform: `translateX(${direction * 54}px)` },
-          { transform: 'translateX(0)' }
+          { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+          {
+            transform: `translate3d(${direction * amplitude}px, ${index === 2 ? 9 : -6}px, 0) rotate(${direction * 0.7}deg)`,
+            offset: 0.42
+          },
+          {
+            transform: `translate3d(${direction * -amplitude * 0.38}px, 0, 0) rotate(0deg)`,
+            offset: 0.76
+          },
+          { transform: 'translate3d(0, 0, 0) rotate(0deg)' }
         ],
         {
           duration: durationMs,
@@ -74,7 +82,8 @@ export function createStage(root) {
         result,
         [
           { opacity: 0, transform: 'translateY(26px)' },
-          { opacity: 1, transform: 'translateY(0)' }
+          { opacity: 1, transform: 'translateY(-4px) scale(1.01)', offset: 0.74 },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
         ],
         {
           duration: Math.max(320, durationMs * 0.82),

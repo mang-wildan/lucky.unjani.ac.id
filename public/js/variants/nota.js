@@ -134,6 +134,18 @@ export function createStage(root) {
 
     const runs = [
       animate(
+        paperWrap,
+        [
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(5px)', offset: 0.48 },
+          { transform: 'translateY(0)' }
+        ],
+        {
+          duration: durationMs * 0.62,
+          easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+        }
+      ),
+      animate(
         result,
         [
           { opacity: 0, transform: 'translateY(8px)' },
