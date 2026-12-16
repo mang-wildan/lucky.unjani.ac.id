@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1022,3 +1022,41 @@ Deploy produksi pertama aplikasi Undian Hadiah UNJANI di server 72 (`103.145.101
 ### 20.5 Gate
 
 Tidak ada perubahan UI, copy, atau aset visual pada langkah deploy ini; antislop Delivery Gate tidak berlaku untuk pekerjaan deployment. Verifikasi difokuskan pada akses domain, TLS, service, database, keamanan sesi admin, integritas situs lain, dan state aplikasi; semua bukti tercatat di 20.3.
+
+## 21. Amendemen 2026-12-16: Akses `lucky.unjani.ac.id` Hanya dari IP UNJANI
+
+Operator meminta situs hanya bisa diakses dari IP UNJANI. Allowlist Nginx diterapkan pada vhost `lucky.unjani.ac.id` dengan pola yang sama seperti `dev.screen.unjani.ac.id` di server 72. Tidak ada perubahan aplikasi, database, atau UI.
+
+### 21.1 Perubahan
+
+- **Vhost `/www/server/panel/vhost/nginx/lucky.unjani.ac.id.conf`:** pada blok HTTP 80 dan HTTPS 443 ditambahkan:
+
+  ```nginx
+  allow 127.0.0.1;
+  allow ::1;
+  allow 10.0.0.0/8;
+  allow 172.16.0.0/12;
+  allow 192.168.0.0/16;
+  allow 103.145.101.0/24;
+  deny all;
+  ```
+
+  Blok privat RFC1918 diperlukan karena klien di jaringan kampus dapat terlihat dengan IP privat (koneksi SSH operasional terlihat dari `10.40.38.34`); `103.145.101.0/24` adalah blok publik UNJANI (server dan egress langsung kampus `103.145.101.2`).
+- **Pengecualian ACME:** `location ^~ /.well-known/acme-challenge/` di blok HTTP memakai `allow all` agar Let's Encrypt tetap dapat memverifikasi perpanjangan sertifikat. Jalur ini hanya menyajikan berkas challenge; aplikasi, API, dan admin tetap tertutup.
+- **Cakupan:** seluruh domain, termasuk `/`, `/admin`, `/api/*`, dan preview. Vhost lain, termasuk `dev.screen.unjani.ac.id`, tidak diubah. Tidak ada restart Node; hanya `nginx -s reload`.
+- **Bypass proxy di mesin operator:** browser di mesin ini memakai proxy sistem `127.0.0.1:10810` dengan egress `45.58.242.53` (bukan UNJANI), sehingga ikut terkena 403. Entri `lucky.unjani.ac.id` ditambahkan ke `ProxyOverride` Windows agar browser langsung memakai jaringan UNJANI tanpa mengubah allowlist. Egress proxy tidak diizinkan.
+
+### 21.2 Verifikasi
+
+- `nginx -t`: syntax ok; reload berhasil; `systemctl is-active undian-lucky`: active; state tetap `draft`, `runId 0`, `drawn 0/9`.
+- **Dari jaringan UNJANI dengan akses langsung:**
+  - `curl.exe` (egress `103.145.101.2`): `https://lucky.unjani.ac.id/` 200; `/api/state` 200 `draft`; `/admin/login` 200.
+  - Chromium setelah bypass proxy: 200, judul "Undian Hadiah UNJANI - Kocok Bola", H1 "UNDIAN HADIAH UNJANI", "Undian ke-1 dari 9", tanpa overflow, 0 error.
+- **Dari luar jaringan UNJANI (node publik check-host.net):** `GET https://lucky.unjani.ac.id/api/state` dari node Brasil, Rusia, dan Amerika Serikat menghasilkan **403 Forbidden** dari `103.145.101.72`. Artinya pengunjung eksternal tidak dapat membuka aplikasi maupun API.
+- **Jalur ACME dari luar:** `GET http://lucky.unjani.ac.id/.well-known/acme-challenge/ip-probe.txt` dari node Bulgaria dan Jepang menghasilkan **200 OK**; berkas probe dihapus setelah uji. Perpanjangan sertifikat otomatis tetap dapat berjalan.
+- **Situs lain:** `dev.screen.unjani.ac.id` tetap menyajikan UNJANI CMS Display; allowlist hanya di vhost `lucky.unjani.ac.id`.
+- **Batasan:** pengunjung dari luar kampus perlu VPN/jaringan UNJANI; jika ada rentang IP UNJANI lain di luar `103.145.101.0/24` atau IP publik tambahan, tambahkan ke blok `allow` lalu reload nginx. Pengelolaan admin dari browser yang memakai proxy/VPN non-UNJANI harus mem-bypass domain ini atau mematikan proxy.
+
+### 21.3 Gate
+
+Tidak ada perubahan UI, copy, atau aset visual; antislop Delivery Gate tidak berlaku. Verifikasi difokuskan pada allowlist, akses eksternal, jalur ACME, layanan, dan state; semua bukti tercatat di 21.2.

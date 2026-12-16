@@ -283,6 +283,7 @@ Deploy produksi pertama dijalankan 2026-12-16 ke server 72. Aplikasi lain di ser
 | Database | MariaDB 10.11.16, `unjani_undian`, user `undian_app` (hak hanya DB aplikasi) |
 | Konfigurasi | `.env` produksi di direktori aplikasi, mode 600, owner `www`; tidak masuk repo |
 | Nginx | `/www/server/panel/vhost/nginx/lucky.unjani.ac.id.conf`; HTTP 80 ke HTTPS; reverse proxy ke `127.0.0.1:3000`; HSTS dari Helmet |
+| Pembatasan akses | Hanya IP UNJANI: `127.0.0.1`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `103.145.101.0/24`; selain itu `403 Forbidden`; `/.well-known/acme-challenge/` tetap terbuka untuk ACME |
 | TLS | Let's Encrypt ECC via acme.sh (`/opt/acme.sh`, `/root/.acme.sh`); sertifikat di `/www/server/panel/vhost/cert/lucky.unjani.ac.id/`; auto-renew cron 03:15; berlaku sampai 16 Maret 2027 |
 | Status awal | `draft`, `runId = 0`, 11 peserta seed, 9 hadiah, akun admin `admin`; belum ada undian |
 
@@ -307,6 +308,8 @@ Catatan operasional:
 - Sertifikat diperbarui otomatis oleh cron acme.sh; `--reloadcmd` me-reload nginx. Uji perpanjangan dengan `/opt/acme.sh/acme.sh --cron --home /root/.acme.sh`.
 - Password admin awal diberikan terpisah saat serah terima; ganti dengan `ADMIN_PASSWORD='...' npm run admin:create -- admin` di direktori aplikasi.
 - Log aplikasi ada di journald (`journalctl -u undian-lucky`), bukan file di dalam repo.
+- Akses situs dibatasi pada jaringan UNJANI dengan allowlist Nginx yang sama seperti `dev.screen.unjani.ac.id` (localhost, RFC1918, dan `103.145.101.0/24`). Pengunjung dari luar jaringan tersebut mendapat `403 Forbidden`, termasuk ke `/admin` dan `/api/*`. Untuk menambah IP atau rentang lain, edit blok `allow`/`deny` di vhost lalu `nginx -t && nginx -s reload`. Pengguna di luar kampus perlu VPN atau jaringan UNJANI. Browser yang memakai proxy/VPN non-UNJANI harus mem-bypass domain ini atau mematikan proxy; egress proxy tidak diizinkan.
+- Jalur `/.well-known/acme-challenge/` sengaja dibuka untuk semua IP agar Let's Encrypt tetap dapat memverifikasi perpanjangan sertifikat; jalur ini hanya menyajikan berkas challenge, bukan aplikasi.
 - Isi `.env`, password database, dan `SESSION_SECRET` tidak dicatat di repo atau dokumen.
 
 ## Variabel Lingkungan
