@@ -133,14 +133,14 @@ export const VARIANTS = [
     id: '11',
     key: 'roda',
     name: 'Roda Undian',
-    description: 'Roda undian klasik dengan segmen MOBIL, penunjuk emas, dan putaran yang melambat mulus.',
+    description: 'Roda emas-hijau satu layar: lampu marquee menyala, roda mengencang lalu berputar, penunjuk mengunci, dan plakat hasil naik.',
     cta: 'Putar',
     readyText: 'Tekan Putar untuk memutar roda.',
-    busyText: 'Roda sedang berputar…',
-    revealText: 'Mengunci hasil undian…',
+    busyText: 'Roda sedang berputar dan melambat…',
+    revealText: 'Penunjuk mengunci hasil…',
     stageTitle: 'Roda undian hadiah',
-    anticipateMs: 4300,
-    revealMs: 1100
+    anticipateMs: 3600,
+    revealMs: 1400
   }
 ];
 

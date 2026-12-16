@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), lalu **panggung Kartu satu layar penuh tanpa kartu terpotong**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, lalu **Roda Undian satu layar penuh dengan UI/UX antislop**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 1/9`, `display_variant = 'marmer'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru, dan tab lama memuat ulang otomatis lewat guard bila beralih ke Kartu. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 4` (lihat bagian 10).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 1/9`, `display_variant = 'roda'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru, dan tab lama memuat ulang otomatis lewat guard bila beralih ke Kartu atau Roda. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 5` (lihat bagian 11).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -212,4 +212,123 @@ Menggantikan detail guard dan tata letak Kartu pada bagian 9. Permintaan operato
 - Hanya `public/js/variants/kartu.js`, `public/js/variants/_shared.js` (guard 4), `public/variants.css`, dokumentasi, dan gambar yang berubah. Tidak ada perubahan backend, API, database, atau skema.
 - Server live tidak di-restart; event operator tetap berjalan. Tab lama memuat ulang otomatis sekali lewat guard saat beralih ke Kartu; tab di varian lain tidak terpengaruh. Deskripsi admin baru tampil setelah restart berikutnya.
 - **Gate kualitas (ringkas):** PASS tanpa kartu terpotong di 6 viewport dan 13 titik penerbangan; PASS panel/header/footer tidak tertutup kartu; PASS tidak ada overflow/scroll tambahan; PASS mobile nyata; PASS reduced motion; PASS tanpa loop baru; PASS hanya `transform`/`opacity` yang dianimasikan; PASS guard versi 4; PASS 35 test.
+
+## 11. Amendemen 2026-12-16: Roda Undian Satu Layar Penuh + UI/UX Antislop
+
+### 11.1 Design Read dan alasan keputusan
+
+**Design Read:** panggung seremoni undian kampus untuk penonton proyektor, dalam bahasa institusional hijau-emas yang sudah ada, dial **ENERGY 3 / RHYTHM 3 / MOTION 3**. Undian jarang dan disengaja, jadi satu momen ekspresif penuh layar dibenarkan; idle harus tenang.
+
+- **Warna:** hijau UNJANI, emas, dan krem sudah menjadi identitas; sinar emas satu layar memperluas identitas itu, bukan palet baru. Tidak ada biru-ungu, neon, atau gradien default.
+- **Layout:** satu roda raksasa sebagai titik fokus, rail status nyata di atasnya, plakat hasil menimpa bagian bawah roda saat hasil muncul. Ruang aman dihitung dari header, panel, footer, dan viewport supaya tidak ada yang terpotong atau tertutup.
+- **Tipografi:** Sora untuk angka dan plakat, IBM Plex Mono untuk rail dan label hadiah; keduanya sudah menjadi suara institusional aplikasi. Label roda radial dengan nomor `HADIAH 01..` mengikuti jumlah segmen nyata.
+- **Motion:** wind-up, putaran 7–8 putaran, deselerasi, kunci pointer, lalu plakat naik. Tidak ada loop idle. Gerak total di bawah 5 detik (3,6 detik antisipasi + sekitar 1,3 detik gerak reveal), sehingga tidak memerlukan kontrol pause.
+- **Aksen:** emas hanya di pointer, lampu marquee, sinar, dan garis plakat; hijau menjadi dasar; plakat memakai permukaan krem matte.
+- **Aset:** tidak ada aset baru. Crest memakai `seal-rosette.svg` yang sudah ada; pointer dan hub memakai SVG inline yang sudah ada. Tidak ada logo, avatar, atau ilustrasi baru.
+- **Data:** rail "Sisa n hadiah" dan nomor hadiah berasal dari state nyata; tidak ada statistik, testimoni, atau angka karangan.
+
+### 11.2 Perubahan UI/UX
+
+- **Roda besar satu layar:** ukuran panggung dihitung dari ruang aman. Pada 1920 roda tampil 844 px (sebelumnya panggung 600 px dengan roda sekitar 420 px); pada 1440 668 px; 1280 578 px; 1024 547 px; 768 562 px; 390 350 px. Panggung memakai `overflow: visible`; `.front-main` di-clip hanya selama panggung Roda aktif agar cincin/percikan tidak menambah scroll.
+- **Sinar satu layar:** lapisan `position: fixed` `.roda-screen-rays` ditambahkan ke `.front-page`; menutupi seluruh layar tanpa menambah `scrollHeight`. Dimatikan saat idle, menyala saat putaran, dan menetap di 0,58 saat hasil.
+- **Rail status:** "RODA UNDIAN" dan "Sisa n hadiah" (state nyata), sejajar dengan padding halaman; tetap terlihat selama putaran.
+- **Roda:** 9 segmen (mengikuti sisa hadiah), label `MOBIL` dan `HADIAH 01..09`, 27 lampu marquee yang mengejar hanya saat energi gerak > 0, speed arc, rim emas, hub bintang, pointer emas.
+- **Urutan gerak:** 450 ms wind-up (roda mundur, pointer terangkat, sinar mulai) → putaran dengan easing kustom → melambat → pointer mengunci dengan overshoot → hub berdenyut → 3 cincin dan 26 percikan → plakat naik dengan crest, kicker, nama Unit Kerja per kata, garis emas, dan hadiah.
+- **Plakat:** permukaan krem matte, crest rosette, tipografi display; tetap di dalam panggung pada semua viewport; nama panjang muat tanpa keluar panggung.
+- **Idle tenang:** rotasi idle dihapus; loop CSS lama (`pointer-sway`, `hub-breathe`, `pointer-buzz`, `hub-spin-pulse`) dinonaktifkan; loop ambien global di halaman Roda (orbit, dot event, dot progres, aura modal) juga dimatikan saat `is-roda-stage`. Loop rAF berhenti saat tidak ada gerak.
+- **State dan pembersihan:** perubahan sisa hadiah saat reveal ditunda sampai reset agar roda tidak berubah di bawah plakat; `setState` memperbarui rail; resize/observer menghitung ulang layout; `destroy()` menghapus overlay, kelas, observer, listener, dan menganimasikan sisa.
+- **Guard:** `--choreo-version: 5`; halaman lama dengan CSS versi 1–4 memuat ulang otomatis saat modul baru dimuat.
+- **Kontrol:** tombol Putar, modal, fokus, dan keyboard tidak diubah; semua kontrol native yang ada tetap dipakai.
+
+### 11.3 Verifikasi
+
+- **Enam viewport (reduced, tableau akhir):** 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024, 390×844. Semua: panggung, rail, dan plakat di dalam viewport; panggung di dalam `.front-main`; rail di bawah header; plakat di dalam panggung saat hasil; **0 tumpang tindih dengan panel/footer**; `scrollWidth = lebar viewport`; `scrollHeight` sama dengan tinggi konten dasar (1080, 900, 800, 768; 1171 pada 768; 1116 pada 390).
+- **Slow motion 0,25×:** 12 titik sampel (antisipasi 450–3350 ms, reveal 120–1400 ms) + final. Semua: tidak ada panggung/plakat/pointer yang terpotong; `scrollHeight` tetap 1080; sinar 0,52 → 0,84 → 0,70 saat antisipasi, 0,97 → 1 → 0,58 saat reveal; plakat 0 → 0,92 → 1; 0 error.
+- **Alur nyata desktop (DB tes):** tiga undian: `Fakultas Kedokteran` / Mobil 2023 (5,25 dtk), `Fakultas Kedokteran Gigi` / Mobil 2026 (5,39 dtk), `Fakultas Ilmu Sosial dan Ilmu Politik` / Mobil 2026 (5,44 dtk; waktu dinding termasuk jaringan; gerak animasi sendiri di bawah 5 dtk). Semua: plakat di dalam panggung, nama panjang 232 px tinggi dan muat, rail "Sisa 7 hadiah" saat hasil lalu turun ke 6 setelah reset, fokus modal lalu `spinButton`, 0 error.
+- **Mobile nyata 390×844:** klik menggeser halaman ke `scrollY = 56`; panggung di `top = 136`; spin 5,46 dtk; nama `Fakultas Ilmu dan Teknologi Kesehatan` muat di plakat 315 px (lebar teks 285 px, tinggi 43 px); 0 elemen terpotong; 0 tumpang tindih panel; tanpa overflow horizontal; 0 error.
+- **Reduced motion:** modal 230 ms; animasi berjalan 0; sinar 0,58; plakat 1; fokus benar; 0 error.
+- **Idle:** `document.getAnimations()` berjalan 0 pada preview Roda setelah entrance; rAF berhenti; tidak ada loop.
+- **Pindah varian:** Roda → Marmer lewat admin; overlay 1 → 0, kelas `is-roda-stage` dan `.roda-frame`/`.vm-roda` hilang, scroll kembali normal, 0 error.
+- **Live preview (port 3000, tanpa menyentuh acara):** penanda 5; idle animasi berjalan 0; panggung 844 px; satu putaran selesai 5,09 dtk; panggung/rail/plakat utuh, rail di bawah header, tanpa tumpang tindih panel, scroll 1920×1080, sinar 0,58, 0 error. Guard diuji dengan menurunkan penanda ke 4 lalu memuat modul baru: halaman reload otomatis, kembali dengan penanda 5, satu overlay, panggung 844 px.
+- **Teks 200% (lebar 640 px, ekuivalen zoom 200% dari 1280):** teks plakat dan rail tidak keluar wadah (`unit.scrollWidth = unit.clientWidth = 174`), tanpa overflow horizontal; halaman dapat digulir ke panggung.
+- **Kontras (dihitung):** label roda terendah `#062E1B` di `#C49010` = 5,19:1; hijau terendah `#F8F0D8` di `#1A7045` = 5,35:1; rail `#705200` di atas sinar = 6,51:1; plakat 6,08–14,61:1; prize 6,19:1.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan diulang di tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 30 file lulus.
+- **Dokumentasi:** [roda-koreografi.png](screenshots/roda-koreografi.png), [roda-undian.png](screenshots/roda-undian.png), [11-varian.png](screenshots/11-varian.png), dan [admin-tampilan.png](screenshots/admin-tampilan.png) diperbarui.
+
+### 11.4 antislop Delivery Gate
+
+Mode: **DURING** (dipilih operator pada tugas ini).
+
+**Block 1: Hard Gate**
+
+- **R-02 PASS:** tidak ada em dash di copy, kode, atau dokumen baru Roda; pemisah memakai titik, koma, titik dua, atau tanda hubung.
+- **R-03 PASS:** 390×844 tanpa overflow horizontal; teks tidak keluar wadah; plakat, rail, dan roda tidak terpotong; tombol Putar native dan target sentuh lama tetap ≥44 px.
+- **R-17 PASS:** hanya angka nyata dari state: "Sisa n hadiah" dan nomor `HADIAH 01..n` mengikuti sisa hadiah; tidak ada statistik.
+- **R-18 PASS:** tidak ada testimoni.
+- **R-23 PASS:** tidak ada aset baru; crest memakai rosette yang sudah ada, pointer dan hub SVG lama; tidak ada perubahan logo/avatar/ilustrasi.
+- **R-24 PASS:** tidak ada perubahan navigasi; semua tautan yang ada tetap berfungsi.
+- **R-25 PASS:** kontras dihitung untuk seluruh teks baru; nilai terendah 5,19:1 (label roda) dan 6,08:1 (plakat).
+- **R-26 PASS:** tidak ada kontrol baru; Putar dan modal sudah diuji di alur nyata dan pratinjau.
+- **R-27 PASS:** state kosong/menunggu/galat aplikasi tidak diubah; error panggung tetap ditangani front; mode pratinjau dan normal diuji.
+- **R-28 PASS:** tidak ada FAQ.
+- **R-32 PASS:** keyboard tidak diubah; modal fokus `resultContinue`, lalu kembali ke `spinButton`; tidak ada `outline: none` baru.
+- **R-33 PASS:** semua perubahan ditulis di sumber dengan patch; tidak ada skrip patch; salinan kerja dihapus sebelum commit.
+- **R-34 PASS:** tidak ada theme toggle; tema terang institusional dipertahankan; tidak ada mode gelap yang rusak.
+- **R-35 PASS:** aplikasi dijalankan; alur nyata 3 undian desktop, 1 undian mobile, pratinjau, reduced motion, enam viewport, idle, dan pindah varian direkam di bagian 11.3.
+- **R-36 PASS:** tidak ada klaim keamanan/kinerja/pelanggan karangan; angka yang dilaporkan adalah hasil ukur.
+- **R-37 PASS:** Design Read dideklarasikan sebelum implementasi dan diambil dari identitas yang sudah ada.
+- **R-38 PASS:** tidak ada konten karangan; semua nama, hadiah, dan hitungan berasal dari state.
+- **R-39 PASS:** kontrol native dengan nama aksesibel; gambar dekoratif `alt=""`/`aria-hidden`; `prefers-reduced-motion` dihormati; gerak Roda selesai di bawah 5 detik sehingga tidak memerlukan pause; loop idle dihapus.
+- **R-40 PASS:** tidak ada media baru; tidak ada skrip pihak ketiga; tidak ada klaim skor/kecepatan yang tidak diukur.
+
+**Block 2: Purpose-Gate**
+
+- **R-01 PASS:** hijau-emas adalah palet institusional; sinar dan glow emas menandai momen undian dan memusatkan perhatian pada roda, bukan hiasan default.
+- **R-04 PASS:** bintang/hub/pointer adalah kosa kata roda hadiah; crest rosette adalah identitas institusi; tidak ada ikon AI generik.
+- **R-06 PASS:** Sora dan IBM Plex Mono sudah menjadi tipografi merek; label besar di roda adalah konten, bukan monospace dekoratif.
+- **R-07 PASS:** tidak ada grid/dot pattern; sinar radial adalah motif seremoni yang sudah dipakai panggung lain.
+- **R-08 PASS:** panah hanya pada tombol Putar bersama yang sudah ada, sebagai penanda aksi; tidak ditambah ke elemen lain.
+- **R-09 PASS:** pill hadiah dan rail adalah label fungsional (hadiah dan sisa hadiah), bukan badge dekoratif.
+- **R-10 PASS:** tidak ada glassmorphism; plakat solid.
+- **R-12 PASS:** bayangan hanya pada plakat (elevasi hasil di atas roda) dan roda (pijakan); tidak semua komponen mengambang.
+- **R-13 PASS:** glow dibatasi pada rim/lampu marquee dan sinar saat putaran; tombol dan panel tidak diberi glow baru.
+- **R-14 PASS:** N/A; tidak ada kartu fitur.
+- **R-19 PASS:** motion mengikuti dial MOTION 3, dipicu tombol, punya urutan sebab-akibat (wind-up → putar → kunci → plakat), idle statis; loop Roda dihapus.
+- **R-22 PASS:** N/A; tidak ada ilustrasi baru.
+
+**Block 3: Liveliness**
+
+- **PASS** dial eksplisit: ENERGY 3 / RHYTHM 3 / MOTION 3.
+- **PASS** satu titik fokus: roda raksasa; panel, rail, dan plakat defer.
+- **PASS** whitespace terstruktur: rail di atas, roda di tengah, plakat di bawah; panel terpisah.
+- **PASS** satu aksen: emas pada pointer/marquee/sinar/plakat; hijau sebagai dasar.
+- **PASS** motif identitas: marquee + rosette + nomor `HADIAH 0n` + tipografi Sora/Mono.
+- **PASS** Design Read dideklarasikan sebelum implementasi.
+- **PASS** konsisten dengan dial: idle tenang, satu momen besar, hasil jelas.
+
+**Block 4: Craftsmanship & Quality Locks**
+
+- **C-1 PASS:** setiap keputusan punya alasan tertulis di 11.1.
+- **C-2 PASS:** tidak ada kontrol mati; tidak ada kontrol baru.
+- **C-3 PASS:** hanya elemen yang dibutuhkan panggung undian: rail status, roda, plakat hasil.
+- **C-4 PASS:** idle, putar, hasil, reduced motion, resize, pindah varian, dan mobile diuji.
+- **C-5 PASS:** tidak ada data/klaim karangan.
+- **R-05 PASS:** panggung tunggal, bukan template; komposisi mengikuti alur undian.
+- **R-11 PASS:** radius bervariasi: roda bulat, plakat 16–22 px, pill hadiah, tombol lama; tidak semua pill.
+- **R-15 PASS:** CTA "Putar" spesifik untuk aksi.
+- **R-16 PASS:** tidak ada buzzword.
+- **R-20 PASS:** identitas UNJANI jelas; tidak bisa ditukar dengan produk lain tanpa terasa berubah.
+- **R-21 PASS:** tema terang dipilih untuk acara siang/proyektor dan konsisten dengan merek; tidak ada permintaan dark mode.
+- **R-29 PASS:** hijau, emas, krem + netral; tidak lebih dari 3 warna inti + 1 aksen.
+- **R-30 PASS:** tidak meniru produk populer.
+- **R-31 PASS:** alasan warna, layout, tipografi, gerak, aksen, aset, dan data ditulis satu baris di 11.1.
+- **UI checklist PASS:** palet merek; aksen terbatas; tanpa emoji; tidak ada template/bento/terminal; tidak ada nested box; tanpa eyebrow pill; semua aksi nyata; motion sesuai dial; glass/glow/shadow/radius dalam batas; dot status nyata; angka nyata; state dan breakpoint diuji; media aman.
+- **Human checklist PASS:** kontras teks dan non-teks diverifikasi; fokus terlihat dan diuji; keyboard dan Escape diuji; empty/loading/error aplikasi tetap ada; teks memakai `clamp` dan wrap; tidak ada input baru yang tertutup keyboard.
+- **Layoutmobile checklist PASS:** state mobile dirancang (rail, roda 350 px, plakat overlay); breakpoint 390, 768, 1024, 1280, 1440, 1920 diuji; tanpa overflow; target sentuh lama; tidak ada hover-only interaction; tanpa nav baru.
+
+### 11.5 Deployment
+
+- Yang berubah: `public/js/variants/roda.js`, `public/js/variants/index.js`, `public/js/variants/_shared.js` (guard 5), `public/variants.css`, dokumentasi, dan gambar. Tidak ada perubahan backend, API, database, atau skema.
+- Server live tidak di-restart; event operator tetap berjalan. Tab lama dengan CSS versi 1–4 memuat ulang otomatis sekali saat beralih ke Roda; tab yang tetap di varian lain tidak terpengaruh. Deskripsi admin baru tampil setelah restart berikutnya.
+- Gate kualitas: **PASS** seluruh blok di 11.4; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

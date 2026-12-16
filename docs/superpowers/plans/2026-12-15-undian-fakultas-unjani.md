@@ -396,3 +396,14 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 2. **`kartu.js`:** pengukuran ruang aman (header, panel, footer, viewport), slots `u/v` dengan bounding box terotasi, pengecilan skala, pose scatter/rest/overshoot/arrive, penerapan ulang saat resize, lapisan sinar fixed, `destroy()` membersihkan overlay/kelas/listener.
 3. **Verifikasi:** probe 6 viewport (0 kartu terpotong, 0 tabrakan panel, scroll stabil); 13 titik penerbangan slow motion; 3 undian nyata desktop + 1 mobile nyata; reduced motion 0 animasi; 35 test lulus; storyboard dan hero diperbarui.
 4. **Deployment:** salin JS/CSS/dokumen/gambar ke live tanpa restart; event operator tetap berjalan.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Roda Undian Satu Layar Penuh + UI/UX Antislop
+
+1. **Arah & antislop:** pilih mode DURING; Design Read ENERGY 3 / RHYTHM 3 / MOTION 3; tanpa aset baru; alasan tiap keputusan ditulis.
+2. **Rancang ulang `roda.js`:** layout aman responsif, rail status, kanvas roda besar dengan label `MOBIL`/`HADIAH 0n` dan 27 lampu marquee, wind-up, pointer/hub WAAPI, 3 cincin, 26 percikan, plakat bercrest, overlay sinar fixed, loop idle dihapus, loop rAF berhenti saat diam, state sisa hadiah ditunda sampai reset, observer layout, `destroy()`.
+3. **CSS:** panggung Roda baru, rail, plakat, overlay sinar, aturan mobile, matikan loop ambien global saat `is-roda-stage`, guard 5.
+4. **Metadata:** deskripsi, status, dan timing Roda (3,6 + 1,4 dtk).
+5. **Verifikasi:** enam viewport, slow motion, alur nyata desktop/mobile, reduced motion, idle, pindah varian, kontras, zoom 200%, 35 test; storyboard/hero/11-varian/admin diperbarui; Delivery Gate antislop ditulis di laporan verifikasi.
+6. **Deployment:** salin aset statis ke live tanpa restart; event operator tetap berjalan; guard 5.

@@ -3465,7 +3465,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 4;
+  --choreo-version: 5;
 }
 
 .rosette-badge img {
@@ -4616,5 +4616,343 @@
   .front-v2 *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------- Roda Undian: satu layar penuh, marquee, dan plakat hasil ---------- */
+
+.front-page.is-roda-stage .front-main {
+  overflow: clip;
+}
+
+.front-page.is-roda-stage .stage-mount::before,
+.front-page.is-roda-stage .event-pill-dot,
+.front-page.is-roda-stage .dot.is-current,
+.front-page.is-roda-stage .result-card-aura {
+  animation: none !important;
+}
+
+.vm-roda {
+  overflow: visible;
+  isolation: isolate;
+}
+
+.roda-frame {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.roda-rail {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(112, 82, 0, 0.34);
+}
+
+.roda-rail-title,
+.roda-rail-meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(0.58rem, 0.72vw, 0.7rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.roda-rail-title {
+  color: #705200;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.roda-rail-meta {
+  color: #0B3A23;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.roda-rail-count {
+  color: #062E1B;
+  font-size: 1.16em;
+  font-weight: 700;
+}
+
+.roda-stage {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 520px);
+  max-width: none;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.roda-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(245, 197, 24, 0.15), rgba(18, 115, 66, 0.05) 48%, transparent 68%);
+  pointer-events: none;
+}
+
+.roda-canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.roda-pointer {
+  top: -0.2%;
+  left: 50%;
+  z-index: 6;
+  width: clamp(34px, 9.5%, 84px);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transform-origin: 50% 8%;
+  filter: drop-shadow(0 10px 12px rgba(6, 46, 27, 0.28));
+  animation: none !important;
+}
+
+.roda-hub {
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  width: clamp(58px, 16%, 136px);
+  border: 2px solid #F5C518;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: none !important;
+}
+
+.roda-hub svg {
+  width: 64%;
+  height: auto;
+}
+
+.roda-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 72%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(245, 197, 24, 0.7);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+
+.roda-ring--late {
+  border-color: rgba(253, 230, 138, 0.55);
+}
+
+.roda-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.roda-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(145deg, #FFF3C4, #E2B22B 58%, #A8780B);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.roda-spark--dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  clip-path: none;
+  background: #FDE68A;
+}
+
+.roda-plaque {
+  position: absolute;
+  right: auto;
+  bottom: clamp(8px, 1.6%, 16px);
+  left: 50%;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.6vh, 7px);
+  width: min(88%, 560px);
+  padding: clamp(14px, 2vw, 22px) clamp(18px, 2.4vw, 30px);
+  border: 1px solid rgba(138, 101, 0, 0.5);
+  border-radius: clamp(16px, 2vw, 22px);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.9), transparent 54%),
+    linear-gradient(160deg, #FFFDF8 0%, #F5EAD4 100%);
+  box-shadow:
+    0 26px 56px rgba(4, 31, 18, 0.34),
+    0 0 0 5px rgba(7, 48, 28, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, 28px) scale(0.96);
+  animation: none !important;
+}
+
+.vm-roda.is-revealed .roda-plaque {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.roda-plaque-crest {
+  width: clamp(30px, 3vw, 38px);
+  height: clamp(30px, 3vw, 38px);
+  margin-bottom: 1px;
+}
+
+.roda-plaque-kicker {
+  margin: 0;
+  color: #705200;
+  font-family: var(--mono);
+  font-size: clamp(0.56rem, 0.7vw, 0.66rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.roda-plaque-unit {
+  margin: 0;
+  color: #062E1B;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.roda-plaque-rule {
+  display: block;
+  width: clamp(46px, 6vw, 72px);
+  height: 2px;
+  margin: 1px 0 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(245, 197, 24, 0), #C8960F 32%, #F5C518 68%, rgba(245, 197, 24, 0));
+  transform-origin: center;
+}
+
+.roda-plaque-prize {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(112, 82, 0, 0.36);
+  border-radius: 999px;
+  background: rgba(245, 197, 24, 0.14);
+  color: #6B4E00;
+  font-family: var(--mono);
+  font-size: clamp(0.68rem, 0.86vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.roda-screen-rays {
+  position: fixed;
+  inset: -14vmax;
+  z-index: 0;
+  display: block;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(245, 197, 24, 0) 0deg 6deg,
+    rgba(245, 197, 24, 0.2) 6deg 9deg,
+    rgba(245, 197, 24, 0) 9deg 16deg,
+    rgba(18, 115, 66, 0.09) 16deg 18deg,
+    rgba(18, 115, 66, 0) 18deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0 18%, rgba(0, 0, 0, 0.38) 44%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0 18%, rgba(0, 0, 0, 0.38) 44%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(0deg) scale(1.05);
+  will-change: opacity, transform;
+}
+
+.roda-screen-rays.is-revealed {
+  opacity: 0.58;
+  transform: rotate(86deg) scale(1.08);
+}
+
+@media (max-width: 620px) {
+  .roda-rail {
+    padding-bottom: 6px;
+  }
+
+  .roda-rail-title,
+  .roda-rail-meta {
+    font-size: 0.55rem;
+    letter-spacing: 0.11em;
+  }
+
+  .roda-plaque {
+    bottom: 8px;
+    gap: 4px;
+    width: 90%;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+
+  .roda-plaque-crest {
+    width: 28px;
+    height: 28px;
+  }
+
+  .roda-plaque-unit {
+    font-size: clamp(1.15rem, 5.2vw, 1.55rem);
+  }
+
+  .roda-plaque-prize {
+    padding: 5px 10px;
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-roda .roda-pointer {
+    transform: translateX(-50%);
+  }
+
+  .vm-roda .roda-hub {
+    transform: translate(-50%, -50%);
+  }
+
+  .vm-roda.is-revealed .roda-plaque {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .roda-ring,
+  .roda-spark {
+    opacity: 0 !important;
+  }
+
+  .roda-screen-rays.is-revealed {
+    opacity: 0.58;
+    transform: rotate(86deg) scale(1.08);
   }
 }

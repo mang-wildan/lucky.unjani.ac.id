@@ -1,7 +1,7 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16), lalu **Kartu Terpilih versi mewah: kocok, sebar, berhenti saat hadiah** (2026-12-16), lalu **Kartu satu layar penuh tanpa kartu terpotong** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16), lalu **Kartu Terpilih versi mewah: kocok, sebar, berhenti saat hadiah** (2026-12-16), lalu **Kartu satu layar penuh tanpa kartu terpotong** (2026-12-16), lalu **Roda Undian satu layar penuh dengan UI/UX antislop** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
@@ -445,6 +445,19 @@ Permintaan operator: animasi boleh menutupi seluruh layar, asalkan kartu tidak t
 3. **Sinar satu layar penuh.** Sinar emas menjadi lapisan `position: fixed` `.kartu-screen-rays` di `.front-page`; `destroy()` membersihkan lapisan, kelas, dan listener.
 4. **Guard:** `--choreo-version: 4`.
 5. **Verifikasi:** 9 kartu utuh di 1920, 1440, 1280, 1024, 768, 390; tidak ada kartu di luar viewport/`.front-main`, tidak menabrak panel, tanpa scroll tambahan; 13 titik penerbangan bersih; alur nyata desktop dan mobile; reduced motion; 35 test lulus. Detail di [laporan verifikasi](../../verification.md) bagian 10.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Roda Undian Satu Layar Penuh + UI/UX Antislop
+
+Permintaan operator: Roda Undian juga satu layar penuh, UI/UX ditingkatkan, memakai skill antislop.
+
+1. **Design Read:** panggung seremoni kampus hijau-emas, ENERGY 3 / RHYTHM 3 / MOTION 3; satu titik fokus roda, idle tenang, satu momen ekspresif penuh layar. Mode antislop: DURING (dipilih operator).
+2. **Satu layar penuh:** panggung dihitung dari ruang aman header/panel/footer; roda 844 px pada 1920 (sebelumnya sekitar 420 px); sinar emas `fixed` satu layar; `.front-main` di-clip sementara agar efek tidak menambah scroll; roda/rail/plakat tidak pernah terpotong pada 1920–390.
+3. **UI/UX:** rail "Roda Undian / Sisa n hadiah" dari state nyata; label `MOBIL` + `HADIAH 01..09`; 27 lampu marquee; wind-up; pointer mengunci; 3 cincin; 26 percikan; plakat bercrest dengan nama per kata; idle tanpa loop; loop ambien global dimatikan di halaman Roda; state sisa hadiah ditunda sampai reset; `destroy()` membersihkan overlay/kelas/observer.
+4. **Durasi:** 3,6 detik antisipasi + 1,4 detik reveal; gerak selesai di bawah 5 detik sehingga tidak memerlukan kontrol pause.
+5. **Guard:** `--choreo-version: 5`.
+6. **Verifikasi:** enam viewport, 12 titik slow motion, 3 undian nyata desktop, 1 mobile, reduced motion, idle 0 animasi, pindah varian bersih, kontras dihitung; 35 test lulus. Detail dan Delivery Gate di [laporan verifikasi](../../verification.md) bagian 11.
 
 ---
 
