@@ -3137,17 +3137,17 @@
 @keyframes result-medallion-pop {
   0% {
     opacity: 0;
-    transform: scale(0.35) rotate(-22deg);
+    transform: translateY(10px) scale(0.72);
   }
 
   56% {
     opacity: 1;
-    transform: scale(1.12) rotate(4deg);
+    transform: translateY(-2px) scale(1.04);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1) rotate(0deg);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -3252,7 +3252,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 12;
+  --choreo-version: 13;
 }
 
 .rosette-badge img {

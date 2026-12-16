@@ -496,6 +496,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Logo UNJANI di Result Card
+
+1. **Kebutuhan:** medali bintang di `.result-medallion` diganti logo UNJANI, tanpa lingkaran emas, glow, atau bingkai.
+2. **Markup:** `.result-medallion` (tetap `aria-hidden="true"`) berisi `<img src="/img/logo-unjani.png" alt="" width="512" height="512">`; SVG bintang dihapus.
+3. **Gaya:** wadah transparan, 64-84 px, `mix-blend-mode: multiply` pada wadah agar latar putih logo menyatu dengan kartu; `img` tanpa blend. Animasi pop hanya geser dan skala, tanpa rotasi crest; reduced motion tetap.
+4. **Guard:** `--choreo-version: 13`.
+5. **Verifikasi:** 35 test, modal pratinjau dan nyata, tujuh lebar termasuk 320×568, guard 13; Gate antislop scoped PASS di laporan verifikasi bagian 19.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

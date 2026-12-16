@@ -473,6 +473,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-16 (lanjutan) - Logo UNJANI di Result Card
+
+1. **HTML:** ganti SVG bintang di `.result-medallion` dengan `img` logo UNJANI; alt kosong; parent tetap `aria-hidden`.
+2. **CSS:** hapus lingkaran emas, gradient, glow, bayangan; wadah transparan 64-84 px; multiply di wadah, bukan `img`; animasi pop tanpa rotasi.
+3. **Guard:** 13.
+4. **Verifikasi:** modal pratinjau dan nyata, 7 lebar (1440-320, termasuk 320×568), gambar termuat, tanpa kotak putih, tanpa overflow; screenshot modal desktop/mobile diperbarui.
+5. **Deployment:** aset statis saja; tanpa restart; tab lama refresh sekali; state event tidak disentuh.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

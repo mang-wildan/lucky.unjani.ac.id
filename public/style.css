@@ -663,20 +663,17 @@ body.front-page.dialog-open {
 .result-medallion {
   display: grid;
   place-items: center;
-  width: clamp(44px, 5vw, 58px);
+  width: clamp(64px, 7.2vw, 84px);
   aspect-ratio: 1 / 1;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #FFF0B3, #F5C518 60%, #B8860B);
-  color: #062E1B;
-  box-shadow:
-    0 0 30px rgba(245, 197, 24, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  margin: 0 auto 10px;
+  mix-blend-mode: multiply;
 }
 
-.result-medallion svg {
-  width: 55%;
-  height: auto;
+.result-medallion img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .result-eyebrow {

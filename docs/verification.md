@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 8`, `drawn = 2/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Teknik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 12` (lihat bagian 18).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 9`, `drawn = 0/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Ilmu Sosial dan Ilmu Politik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang. Bagian 19 hanya mengubah aset statis tanpa restart.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 13` (lihat bagian 19).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -907,4 +907,69 @@ Laporan **scoped** untuk perubahan panel dan data giliran; blok di luar edit tid
 - Konsekuensi restart: sesi admin di memori proses berakhir, sehingga operator perlu login ulang bila membuka `/admin`. Halaman `/admin/login` tetap tersaji normal. Layar depan tetap berjalan dan polling menyambung kembali; tab lama perlu **muat ulang sekali** untuk memuat `nextUnit` dan guard 12. Guard 12 juga memuat ulang otomatis saat tab lama beralih varian. Tombol tetap dapat dipakai untuk undian berikutnya setelah halaman dimuat ulang.
 - **Live check sesudah restart:** desktop 1920 menampilkan "Undian ke-3 dari 9" + "Fakultas Teknik", titik ke-3 aktif, tombol "Suara aktif" 44 px, panel 541×455, tanpa overflow, idle 0 animasi; mobile 390 menampilkan pasangan yang sama, panel 358×338, `scrollHeight = 1012`, tanpa overflow. Pratinjau Kartu dengan guard 11 disuntikkan memuat ulang otomatis ke versi 12, menampilkan "Undian ke-1 dari 9" + "Fakultas Contoh". State sebelum dan sesudah live check sama; 0 error.
 - Gate: **PASS** seluruh blok 18.4; tidak ada FAIL.
+
+## 19. Amendemen 2026-12-16: Logo UNJANI di Result Card
+
+Operator meminta medali bintang di result card diganti logo UNJANI. Markup `.result-medallion` yang berisi SVG bintang diganti dengan logo resmi; tidak ada perubahan pada panggung, data, suara, atau alur undian. Mode antislop tetap **DURING**.
+
+### 19.1 Perubahan
+
+- **HTML `public/index.html`:** `.result-medallion` kini berisi `<img src="/img/logo-unjani.png" alt="" width="512" height="512">`; SVG bintang dihapus. Wadah tetap `aria-hidden="true"` karena logo bersifat dekoratif di modal yang sudah membacakan "SELAMAT!", Unit Kerja, dan hadiah; `alt=""` sesuai.
+- **CSS `public/style.css`:**
+  - Lingkaran emas, gradien, warna ikon, glow, dan bayangan pada `.result-medallion` dihapus; wadah transparan, `border-radius: 0`, `box-shadow: none`.
+  - Ukuran logo `clamp(64px, 7.2vw, 84px)`; gambar memakai `object-fit: contain`, `width/height: 100%`.
+  - `mix-blend-mode: multiply` dipasang pada **wadah** `.result-medallion`, bukan pada `img`. Percobaan pertama memasang multiply pada `img` di dalam wadah yang dianimasikan (transform/opacity membentuk stacking context) meninggalkan kotak putih di sekitar crest; setelah multiply dipindah ke wadah, latar putih logo menyatu dengan kartu. Screenshot akhir sudah diperiksa.
+- **Animasi `public/variants.css`:** `@keyframes result-medallion-pop` diubah dari rotasi -22° ke 4° lalu 0° menjadi geser dan skala saja (`translateY(10px) scale(.72)` → `translateY(-2px) scale(1.04)` → `translateY(0) scale(1)`). Crest institusi tidak diputar; durasi dan kurva tetap. Reduced motion tetap mematikan animasi.
+- **Guard:** `--choreo-version: 13`; `_shared.js` 13.
+- **Dokumentasi dan gambar:** README, laporan ini, addendum spec/plan; `modal-hasil-desktop.png` dan `modal-hasil-mobile.png` diperbarui dengan hasil nyata.
+- Tidak ada perubahan backend, API, database, state, suara, atau varian.
+
+### 19.2 Verifikasi
+
+- **Desktop 1920 (modal pratinjau dan modal nyata):** tidak ada SVG bintang; `img` menunjuk `/img/logo-unjani.png`, `alt=""`, `complete`, ukuran alami 512×512, tampil 84×84; wadah transparan (`background-color: rgba(0,0,0,0)`, `background-image: none`, `border-radius: 0`, `box-shadow: none`), `mix-blend-mode: multiply`; kartu 760×513, dialog y284-796 di dalam 1920×1080; tanpa overflow; tidak ada kotak putih di sekitar crest.
+- **Mobile 390:** logo 64×64; dialog 367×395 di y225-619 pada 390×844; muat; tanpa overflow; tidak ada kotak putih.
+- **Tujuh lebar (1440, 1280, 1024, 768, 390, 360, 320):** logo 84 px pada 1440/1280, 74 px pada 1024, 64 px pada 768 ke bawah; semua dialog muat: 1440×900 y198-702; 1280×800 y150-650; 1024×768 y155-613; 768×1024 y309-715; 390×844 y225-619; 360×640 y124-516; 320×568 y88-480; tanpa overflow; tidak ada SVG bintang; gambar selesai dimuat.
+- **Alur nyata data uji:** Kartu undian ke-1 menampilkan modal "UNDIAN KE-1 SELESAI" + logo + "Fakultas Kedokteran" + "Mobil 2023"; Kartu undian ke-2 di mobile menampilkan "UNDIAN KE-2 SELESAI" + logo + "Fakultas Kedokteran Gigi" + "Mobil 2026". Tombol "Lanjut"/Escape tetap menutup modal dan mengembalikan fokus.
+- **Guard 13:** sentinel 12 disuntikkan; reload otomatis; versi 13, satu panggung, tidak ada SVG bintang, logo ada, 0 animasi.
+- **Live setelah deploy (tanpa restart):** halaman normal `runId = 9`, `drawn = 0/9` menampilkan "Undian ke-1 dari 9" + "Fakultas Ilmu Sosial dan Ilmu Politik"; modal pratinjau live menampilkan logo 84×84, tanpa SVG bintang, wadah transparan, `mix-blend-mode: multiply`, gambar termuat, dialog 513 px muat, tanpa overflow; guard 12 memuat ulang otomatis ke versi 13; state sebelum dan sesudah identik; 0 error.
+- **Error:** 0 page error dan 0 console error.
+- **Test:** 35/35 lulus di tree live; audit 0 vulnerability; 32 file JS lulus `node --check`.
+
+### 19.3 antislop Delivery Gate (lingkup: logo result card)
+
+Laporan **scoped** untuk penggantian ikon di result card; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada copy baru; teks modal tidak berubah.
+- **R-03 PASS:** 320-1920 dan 320×568 diuji; logo dan dialog muat; tanpa overflow; tombol tetap 44 px.
+- **R-17 PASS:** tidak ada angka atau data baru.
+- **R-23 PASS:** memakai aset logo yang sudah ada (`/img/logo-unjani.png`); tidak ada aset baru.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada teks atau warna teks baru; kontras teks modal yang ada tidak berubah; logo adalah gambar merek.
+- **R-26 PASS:** tombol "Lanjut" dan Escape tetap berfungsi; tidak ada kontrol baru.
+- **R-27 PASS:** modal pratinjau dan modal nyata menampilkan logo; state draft, running, selesai, dan error tidak berubah.
+- **R-32 PASS:** fokus modal dan Escape tidak berubah; gambar dekoratif memakai `alt=""` di dalam `aria-hidden`; tidak ada ARIA yang bertentangan.
+- **R-33 PASS:** perubahan langsung di sumber; tidak ada patch script; salinan kerja dibersihkan.
+- **R-35 PASS:** dijalankan di preview dan alur nyata, tujuh lebar, mobile, guard; screenshot diperiksa; 0 error.
+- **R-36, R-38 PASS:** tidak ada klaim atau data karangan; logo institusi yang benar.
+- **R-37 PASS:** arah visual tetap; hanya ikon yang diganti sesuai permintaan.
+- **R-39 PASS:** tidak ada gerak baru; pop medali tidak lagi memutar crest; reduced motion tetap mematikan animasi; `img` memiliki `width`/`height` 512 dan rasio terjaga; logo bukan hero.
+- **R-40 PASS:** tanpa media atau skrip baru; aset logo lokal yang sudah ada.
+- **Purpose-Gate:**
+  - **R-04 PASS:** bintang generik diganti crest institusi; relevansi langsung dengan identitas UNJANI dan momen hasil.
+  - **R-01, R-12, R-13 PASS:** lingkaran gradien emas, glow, dan bayangan medali dihapus; tidak ada pengganti; kartu hasil tetap satu-satunya elevasi.
+  - **R-06 PASS:** tipografi modal tidak berubah.
+  - **R-19 PASS:** animasi pop dipertahankan sebagai penanda hasil, tetapi tanpa rotasi merek; durasi 0,78 detik; reduced motion; gerak total tetap di bawah 5 detik.
+  - **R-31 PASS:** alasan satu baris: hasil undian adalah momen institusional, jadi crest UNJANI menggantikan bintang dekoratif; logo tampil telanjang seperti di header, tanpa bingkai.
+- **Liveliness PASS:** logo menjadi fokus pertama modal sebelum "SELAMAT!", lalu nama Unit Kerja; pesan dan tombol tetap satu fokus; tidak ada elemen pengisi.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 kontrol berfungsi; C-3 tidak ada bagian pengisi; C-4 semua state/lebar/modal diuji; C-5 logo asli. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** logo tajam dan menyatu dengan kartu; tidak ada kotak putih; fokus/Escape tetap; tanpa emoji; mobile tanpa overflow; kode bersih.
+
+**Blok di luar edit:** koreografi 11 varian, suara, panel giliran, `nextUnit`, ringkasan, admin, login, API, database.
+
+### 19.4 Deployment
+
+- Yang berubah: `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/variants/_shared.js`, README, dokumen, `modal-hasil-desktop.png`, `modal-hasil-mobile.png`.
+- **Hanya aset statis; server live tidak di-restart.** Saat deployment, operator sudah memulai event baru: `runId = 9`, `drawn = 0/9`, tampilan **Kartu Terpilih**, `nextUnit = 'Fakultas Ilmu Sosial dan Ilmu Politik'`. State tidak disentuh.
+- Tab layar depan perlu **muat ulang sekali** untuk memuat logo baru; guard 13 memuat ulang otomatis saat tab lama beralih varian. Sesi admin dan event tetap berjalan.
+- Gate: **PASS** seluruh blok 19.3; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.
