@@ -17,8 +17,7 @@ const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
 const resultDialog = byId('resultDialog');
 const resultTurn = byId('resultTurn');
-const resultName = byId('resultName');
-const resultUnit = byId('resultUnit');
+const resultFaculty = byId('resultFaculty');
 const resultPrize = byId('resultPrize');
 const resultContinue = byId('resultContinue');
 const confettiCanvas = byId('confettiCanvas');
@@ -158,19 +157,15 @@ function renderSummary(winners) {
     round.className = 'winner-round';
     round.textContent = `Undian ke-${winner.turnNo}`;
 
-    const name = document.createElement('h3');
-    name.className = 'winner-name';
-    name.textContent = winner.name;
-
-    const unit = document.createElement('p');
-    unit.className = 'winner-unit';
-    unit.textContent = winner.unit || '';
+    const faculty = document.createElement('h3');
+    faculty.className = 'winner-faculty';
+    faculty.textContent = winner.unit || '';
 
     const prize = document.createElement('p');
     prize.className = 'winner-prize';
     prize.textContent = winner.label || (winner.year ? `Mobil ${winner.year}` : 'Hadiah');
 
-    info.append(round, name, unit, prize);
+    info.append(round, faculty, prize);
     card.append(order, info);
     fragment.append(card);
   }
@@ -242,8 +237,7 @@ async function syncState() {
 
 function showResult(payload) {
   resultTurn.textContent = String(payload.drawn);
-  resultName.textContent = payload.winner.name;
-  resultUnit.textContent = payload.winner.unit;
+  resultFaculty.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
   resultContinue.textContent = payload.finished ? 'Lihat Ringkasan' : 'Lanjut';
 
@@ -294,7 +288,6 @@ async function handleSpin() {
 
     if (
       !payload.winner ||
-      typeof payload.winner.name !== 'string' ||
       typeof payload.winner.unit !== 'string' ||
       typeof payload.winner.label !== 'string'
     ) {

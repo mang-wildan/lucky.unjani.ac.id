@@ -1,5 +1,5 @@
 const TAU = Math.PI * 2;
-const DEFAULT_COLORS = ['#F5C518', '#FBBF24', '#FDE68A', '#2FBF71', '#F0F4F1'];
+const DEFAULT_COLORS = ['#F5C518', '#E6AE0D', '#FBBF24', '#2FBF71', '#127342'];
 
 /**
  * Konfeti dekoratif. Tidak berjalan bila pengguna memilih gerakan minimal.

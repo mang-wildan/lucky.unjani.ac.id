@@ -475,7 +475,7 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
       actor: 'front',
       ip: '127.0.0.1'
     });
-    assert.equal(result.winner.name, EXPECTED_NAMES[i]);
+    assert.equal(Object.hasOwn(result.winner, 'name'), false);
     assert.equal(result.winner.unit, EXPECTED_UNITS[i]);
     assert.equal(result.winner.year, EXPECTED_YEARS[i]);
     assert.equal(result.winner.label, `Mobil ${EXPECTED_YEARS[i]}`);
@@ -492,7 +492,7 @@ test('spin menjalankan 9 undian sesuai urutan, menutup acara, dan menyusun ringk
 
   const summary = await getSummary();
   assert.equal(summary.winners.length, 9);
-  assert.deepEqual(summary.winners.map((winner) => winner.name), EXPECTED_NAMES);
+  assert.ok(summary.winners.every((winner) => !Object.hasOwn(winner, 'name')));
   assert.deepEqual(summary.winners.map((winner) => winner.unit), EXPECTED_UNITS);
   assert.deepEqual(summary.winners.map((winner) => winner.year), EXPECTED_YEARS);
   assert.deepEqual(summary.winners.map((winner) => winner.turnNo), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -525,7 +525,7 @@ test('spin menolak state basi dan dua spin bersamaan hanya menghasilkan satu dra
   assert.ok(rejected[0].reason instanceof DomainError);
   assert.equal(rejected[0].reason.status, 409);
   assert.equal(rejected[0].reason.code, 'STALE_STATE');
-  assert.equal(fulfilled[0].value.winner.name, EXPECTED_NAMES[0]);
+  assert.equal(Object.hasOwn(fulfilled[0].value.winner, 'name'), false);
   assert.equal(fulfilled[0].value.winner.unit, EXPECTED_UNITS[0]);
   assert.equal(Number((await query('SELECT COUNT(*) AS n FROM draws'))[0].n), 1);
 
@@ -575,7 +575,7 @@ test('undoLastDraw membatalkan draw terakhir, membuka kembali acara, dan dapat d
   assert.equal(await getSummary(), null);
 
   const replay = await spin({ runId: 1, expectedDrawn: 8, actor: 'front', ip: '127.0.0.1' });
-  assert.equal(replay.winner.name, EXPECTED_NAMES[8]);
+  assert.equal(Object.hasOwn(replay.winner, 'name'), false);
   assert.equal(replay.winner.unit, EXPECTED_UNITS[8]);
   assert.equal(replay.finished, true);
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_undo'"))[0].n), 1);
@@ -676,12 +676,14 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     assert.equal(spinResponse.status, 200);
     assert.equal(spinResponse.headers.get('cache-control'), 'no-store');
     const spinBody = await spinResponse.json();
-    assert.equal(spinBody.winner.name, EXPECTED_NAMES[0]);
+    assert.equal(Object.hasOwn(spinBody.winner, 'name'), false);
     assert.equal(spinBody.winner.unit, EXPECTED_UNITS[0]);
     assert.equal(spinBody.winner.year, EXPECTED_YEARS[0]);
     assert.equal(spinBody.drawn, 1);
     assert.equal(spinBody.finished, false);
-    assert.equal(JSON.stringify(spinBody).includes(EXPECTED_NAMES[1]), false);
+    for (const name of EXPECTED_NAMES) {
+      assert.equal(JSON.stringify(spinBody).includes(name), false);
+    }
     assert.equal(JSON.stringify(spinBody).includes(EXPECTED_UNITS[1]), false);
 
     const staleResponse = await fetch(`${baseUrl}/api/spin`, {
@@ -702,8 +704,11 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
     assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
     const summary = await summaryResponse.json();
     assert.equal(summary.winners.length, 9);
-    assert.deepEqual(summary.winners.map((winner) => winner.name), EXPECTED_NAMES);
+    assert.ok(summary.winners.every((winner) => !Object.hasOwn(winner, 'name')));
     assert.deepEqual(summary.winners.map((winner) => winner.unit), EXPECTED_UNITS);
+    for (const name of EXPECTED_NAMES) {
+      assert.equal(JSON.stringify(summary).includes(name), false);
+    }
 
     const missingResponse = await fetch(`${baseUrl}/api/tidak-ada`);
     assert.equal(missingResponse.status, 404);

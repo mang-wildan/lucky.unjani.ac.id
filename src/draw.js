@@ -462,7 +462,6 @@ export async function spin({ runId, expectedDrawn, actor = 'front', ip = null } 
     );
     return {
       winner: {
-        name: assignment.name,
         unit: assignment.unit,
         year: Number(assignment.prize_year),
         label: assignment.label
@@ -564,7 +563,6 @@ export async function getSummary() {
   return {
     winners: rows.map((row) => ({
       turnNo: Number(row.turn_no),
-      name: row.name,
       unit: row.unit,
       year: Number(row.prize_year),
       label: row.label

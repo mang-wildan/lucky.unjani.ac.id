@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#062E1B">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFFFFF">
   <title>Undian Fakultas UNJANI</title>
   <link rel="icon" href="/img/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/russo-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,7 +110,7 @@
     class="result-dialog"
     id="resultDialog"
     aria-labelledby="resultTitle"
-    aria-describedby="resultName resultUnit resultPrize"
+    aria-describedby="resultFaculty resultPrize"
     aria-modal="true"
   >
     <canvas class="confetti-layer" id="confettiCanvas" aria-hidden="true"></canvas>
@@ -122,8 +122,7 @@
       </div>
       <p class="eyebrow result-eyebrow">Undian ke-<span id="resultTurn">1</span> selesai</p>
       <h2 class="result-title" id="resultTitle">SELAMAT!</h2>
-      <p class="result-name" id="resultName"></p>
-      <p class="result-unit" id="resultUnit"></p>
+      <p class="result-faculty" id="resultFaculty"></p>
       <p class="result-prize" id="resultPrize"></p>
       <button class="result-button" id="resultContinue" type="button" autofocus>Lanjut</button>
     </div>
