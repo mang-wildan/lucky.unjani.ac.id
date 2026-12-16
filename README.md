@@ -1,6 +1,6 @@
 # Undian Fakultas UNJANI
 
-Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal hasil berisi **Unit Kerja + hadiah**, dan ringkasan 9 pemenang berdasarkan Unit Kerja.
+Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A–Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih menampilkan salah satu dari **10 varian panggung undian**, progres tanpa nama, modal hasil berisi **Unit Kerja + hadiah**, dan ringkasan 9 pemenang berdasarkan Unit Kerja.
 
 ## Fitur
 
@@ -8,11 +8,30 @@ Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** un
 - CRUD peserta dengan kolom **Unit Kerja** dan **Nama**, aktif/nonaktif, serta validasi tepat 9 peserta aktif yang semuanya bernama saat mulai.
 - Pemilihan rahasia 2 penerima Mobil 2023 dari peserta aktif.
 - Urutan undian A–Z berdasarkan **Nama** dihitung server dan dibekukan saat acara dimulai.
-- Roda proyektor dengan segmen `MOBIL` sebanyak sisa hadiah, tombol SPIN, animasi 5–8 putaran `easeOutQuart` ±4,5 detik, modal hasil, konfeti, dan ringkasan akhir.
+- Panggung proyektor dengan **10 varian animasi** (kocok bola, papan split-flap, amplop, kartu, papan marmer, brankas, tirai, nota cetak, tipografi kinetik, domino), tombol aksi sesuai varian, modal hasil, konfeti, dan ringkasan akhir.
 - Backend sebagai satu-satunya penentu pemenang; spin berjalan dalam transaksi dengan row lock dan constraint unik.
 - Monitor admin real-time sederhana, undo undian terakhir, reset acara, audit log, dan ekspor CSV.
-- Tema latar putih dengan aksen hijau–emas UNJANI, logo resmi di atas latar putih, font self-hosted, responsif, fokus keyboard terlihat, dan `prefers-reduced-motion`.
+- Tema latar putih dengan aksen hijau–emas UNJANI, logo resmi di atas latar putih, font self-hosted (Sora, DM Sans, IBM Plex Mono, Cormorant Garamond), responsif, fokus keyboard terlihat, dan `prefers-reduced-motion`.
 - Tidak memakai `localStorage`/`sessionStorage` sebagai database; tidak ada CDN runtime.
+
+## 10 Varian Layar Depan
+
+Tampilan dipilih lewat pemilih **Tampilan** di footer, atau parameter URL `?varian=1` sampai `?varian=10` (nama kunci seperti `?varian=papan` juga diterima). Default adalah **01 Kocok Bola**. Memilih tampilan memuat ulang halaman dan tidak mengubah status acara. Pemilih dinonaktifkan selama animasi berjalan.
+
+| # | Varian | Animasi |
+|---|---|---|
+| 01 | Kocok Bola | Drum kaca hijau, 9 bola gading menggelinding, satu bola emas jatuh ke nampan kuningan. |
+| 02 | Papan Putar | Papan split-flap hijau tua; huruf berputar lalu mengunci Unit Kerja dan hadiah. |
+| 03 | Amplop Bersegel | Kipas 9 amplop; satu amplop membuka segel dan menarik keluar kartu hasil. Font display Cormorant Garamond. |
+| 04 | Kartu Terpilih | Dek 9 kartu hijau berbalik 3D memperlihatkan kartu hasil. |
+| 05 | Papan Marmer | Papan pegas dengan 9 nampan kuningan; marmer emas meluncur dan meninggalkan jejak. |
+| 06 | Brankas | Brankas bundar dengan tiga dial; dial berputar, pintu terbuka, plakat hasil muncul. |
+| 07 | Tirai Seremoni | Tirai beludru hijau dalam panggung; tirai membuka ke kartu hasil. |
+| 08 | Nota Undian | Printer nota lebar mencetak sertifikat, lalu menurunkan cap emas. |
+| 09 | Tipografi Kinetik | Kata "MOBIL" raksasa bergerak, lalu huruf Unit Kerja dan hadiah tampil sebagai tipografi besar. |
+| 10 | Domino | 9 domino hijau berjatuhan berantai; papan hasil berbingkai kuningan terbuka. |
+
+Semua varian memakai alur server yang sama: animasi berjalan lebih dulu tanpa mengetahui pemenang, lalu front memanggil `POST /api/spin`; hanya Unit Kerja dan hadiah yang ditampilkan. Nama peserta tidak pernah dikirim ke layar depan. Varian hanya ada di front (HTML/CSS/JS); tidak ada perubahan skema atau API.
 
 ## Teknologi
 
@@ -28,7 +47,7 @@ server.js                 entry point
 src/                      config, koneksi DB, auth, logika undian, validasi, CSV
 routes/                   API publik dan route admin
 views/                    template EJS login + dashboard admin
-public/                   index.html, CSS, JS front/admin, font, gambar/logo, favicon
+public/                   index.html, style.css, variants.css, JS front/admin, js/variants/, font, gambar/logo, favicon
 database/                 schema.sql, seed.sql, migrations/
 scripts/                  setup database dan pembuatan akun admin
 tests/                    unit test + integration test
@@ -110,7 +129,7 @@ Prasyarat: Node.js 20+, npm, dan MySQL/MariaDB yang berjalan. Di XAMPP, nyalakan
 2. Pada panel **Peserta**, isi kolom **Nama** untuk setiap Unit Kerja yang ikut, lalu nonaktifkan 2 Unit Kerja yang tidak ikut sehingga tersisa **9 peserta aktif** yang semuanya bernama.
 3. Pada panel **Pemenang Mobil 2023**, pilih dua peserta aktif yang berbeda (label `Nama — Unit Kerja`) lalu simpan. Pilihan ini hanya tampil di admin.
 4. Tekan **Mulai Undian** dan konfirmasi. Peserta, urutan A–Z, dan pilihan 2023 dikunci.
-5. Buka layar depan di proyektor. Tekan **SPIN**; setelah animasi selesai, modal menampilkan Unit Kerja dan hadiah. Nama peserta tidak ditampilkan di layar depan. Progres dan sisa hadiah berkurang.
+5. Buka layar depan di proyektor. Pilih tampilan di footer bila perlu (default 01 Kocok Bola), lalu tekan tombol aksi varian (mis. **Kocok**, **Jalankan**, **Buka Amplop**). Setelah animasi selesai, modal menampilkan Unit Kerja dan hadiah. Nama peserta tidak ditampilkan di layar depan. Progres dan sisa hadiah berkurang.
 6. Pantau hasil di panel **Monitor** admin. Panel ini memperbarui diri saat halaman admin terlihat.
 7. Bila perlu, **Batalkan Undian Terakhir** atau **Reset Acara** (keduanya dengan konfirmasi).
 8. **Ekspor CSV** mengunduh hasil yang sudah ada (kolom Unit Kerja dan Nama) dan tercatat di audit log.
@@ -137,7 +156,8 @@ Yang diperiksa antara lain:
 - spin berurutan, ringkasan, undo, reset;
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak secara atomik bila konfigurasi tidak lengkap, termasuk peserta aktif yang belum memiliki Nama;
-- payload API publik dan aset front tidak membocorkan Nama peserta, Unit Kerja, atau assignment;
+- payload API publik dan aset front (termasuk 10 modul varian, CSS, dan font) tidak membocorkan Nama peserta, Unit Kerja, atau assignment;
+- seluruh aset front (10 varian, font self-hosted, logo) tersaji dari origin sendiri;
 - login, cookie, CSRF, logout, route admin, monitor JSON, dan ekspor CSV;
 - validasi Unit Kerja/Nama, hash scrypt, pembatasan login, waktu WIB, dan netralisasi formula CSV.
 
@@ -233,7 +253,8 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - **Nama untuk urutan, Unit Kerja untuk hasil:** urutan A–Z dihitung dari Nama. Modal hasil dan ringkasan publik menampilkan Unit Kerja + hadiah tanpa Nama; panel admin tetap menampilkan Nama untuk pengelolaan, dan CSV memuat Unit Kerja + Nama.
 - **Rahasia di server:** prewinner hanya disimpan di DB dan hanya tampil di admin. Front tidak pernah menerima urutan, Nama/Unit Kerja, atau peta tahun sebelum hasilnya keluar.
 - **Urutan A–Z dibekukan saat mulai:** `assignments` menyimpan snapshot giliran dan hadiah; setelah itu konfigurasi dikunci.
-- **Spin setelah animasi:** roda berputar dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
+- **Spin setelah animasi:** panggung beranimasi dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
+- **10 varian hanya di front:** setiap varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`; pemilihan lewat query string + pemilih footer, tanpa mengubah backend atau database. Hasil akhir tetap memakai modal dan ringkasan yang sama agar aksesibilitas dan alur operator konsisten.
 - **Dua lapis anti-double-spin:** `runId` + `expectedDrawn` menolak layar basi; row lock event dan unique constraint melindungi integritas di DB.
 - **Latar putih, aksen hijau–emas, logo resmi:** logo yang diberikan pengguna dipakai di layar depan, login admin, topbar admin, dan favicon; tombol utama emas dengan teks hijau gelap agar kontras tinggi; font self-hosted dan tidak ada ketergantungan CDN saat acara.
 - **Ponytail:** sesi dan throttle login di memori proses, polling alih-alih WebSocket, satu event, dan stok hadiah tetap. Ceiling ini disadari dan dicatat di kode/dokumen.
@@ -249,10 +270,12 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - Export hanya CSV; belum ada PDF.
 - Diverifikasi di Chromium; Firefox/Safari dan hosting CentOS/AApanel nyata belum diuji.
 - Front membutuhkan JavaScript modern (native `<dialog>`, ES modules, fetch, ResizeObserver).
+- Varian dipilih lewat URL/selector dan memuat ulang halaman; pilihan tidak disimpan di server atau browser. Semua modul memakai Web Animations API/Canvas 2D; pengujian visual 10 varian dilakukan di Chromium.
 
 ## Dokumentasi
 
 - [Design doc](docs/superpowers/specs/2026-12-15-undian-fakultas-unjani-design.md)
 - [Rencana implementasi](docs/superpowers/plans/2026-12-15-undian-fakultas-unjani.md)
 - [Laporan verifikasi](docs/verification.md)
-- Lisensi font: `public/fonts/OFL-Inter.txt` dan `public/fonts/OFL-RussoOne.txt`
+- [Pratinjau 10 varian](docs/screenshots/10-varian.png)
+- Lisensi font: `public/fonts/OFL-Inter.txt`, `public/fonts/OFL-RussoOne.txt`, `public/fonts/OFL-Sora.txt`, `public/fonts/OFL-DMSans.txt`, `public/fonts/OFL-IBMPlexMono.txt`, dan `public/fonts/OFL-CormorantGaramond.txt`

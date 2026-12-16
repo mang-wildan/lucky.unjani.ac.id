@@ -4,6 +4,8 @@
 
 > **Amendemen 2026-12-15/16:** Setelah implementasi awal, pengguna mengoreksi model peserta menjadi **Unit Kerja + Nama**; urutan A–Z memakai **Nama**, sedangkan pengumuman publik hanya menampilkan **Unit Kerja + hadiah**. Logo resmi yang diunggah pengguna dipakai di atas latar putih, dan tema aplikasi diubah menjadi latar putih. Langkah historis di bawah yang menyebut `name` sebagai nama fakultas sudah digantikan oleh design doc yang diperbarui dan migrasi `database/migrations/001-unit-kerja-dan-nama.sql`.
 
+> **Amendemen 2026-12-16 (10 varian layar depan):** Roda lama diganti 10 varian panggung mandiri di `public/js/variants/` (Kocok Bola, Papan Putar, Amplop Bersegel, Kartu Terpilih, Papan Marmer, Brankas, Tirai Seremoni, Nota Undian, Tipografi Kinetik, Domino) dengan pemilih di footer/query string dan default 01 Kocok Bola. Alur backend/API, modal hasil, ringkasan, dan data tetap sama. Langkah historis yang menyebut roda, `wheel.js`, atau animasi 4,5 detik sudah digantikan oleh implementasi ini; lihat README, design doc bagian 15, dan `docs/verification.md`.
+
 **Goal:** Build the server-authoritative UNJANI faculty prize-draw app: 9 active participants, 9 prizes (7 Mobil 2026 + 2 Mobil 2023), a public projector wheel that never reveals names early, and a single-admin dashboard.
 
 **Architecture:** One Express app serves the static front page, public JSON API, and server-rendered EJS admin, all backed by MySQL. Draw state, alphabetical order, prewinner assignments, transactions, audit logs, and anti-double-spin constraints live on the server. The front is vanilla HTML/CSS/JS with no build step; admin forms are ordinary POST/redirect/GET requests.

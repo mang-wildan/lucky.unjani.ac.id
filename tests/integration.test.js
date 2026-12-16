@@ -2,7 +2,7 @@ import 'dotenv/config';
 import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 const testDbName = process.env.TEST_DB_NAME || 'unjani_undian_test';
 if (!testDbName.endsWith('_test')) {
@@ -719,13 +719,30 @@ test('API spin memvalidasi content-type dan origin, menolak state basi, lalu sum
 test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async () => {
   const resource = (relativePath) => readFile(new URL(`../public/${relativePath}`, import.meta.url), 'utf8');
   const html = await resource('index.html');
-  const css = await resource('style.css');
+  const cssFiles = await Promise.all([resource('style.css'), resource('variants.css')]);
+  const variantFiles = (await readdir(new URL('../public/js/variants/', import.meta.url)))
+    .filter((file) => file.endsWith('.js'))
+    .sort();
+  assert.deepEqual(variantFiles, [
+    '_shared.js',
+    'amplop.js',
+    'bola.js',
+    'brankas.js',
+    'domino.js',
+    'index.js',
+    'kartu.js',
+    'marmer.js',
+    'nota.js',
+    'papan.js',
+    'tipografi.js',
+    'tirai.js'
+  ]);
   const jsFiles = await Promise.all([
     resource('js/front.js'),
-    resource('js/wheel.js'),
-    resource('js/confetti.js')
+    resource('js/confetti.js'),
+    ...variantFiles.map((file) => resource(`js/variants/${file}`))
   ]);
-  const allSources = [html, css, ...jsFiles];
+  const allSources = [html, ...cssFiles, ...jsFiles];
 
   const sensitiveValues = [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)];
   for (const name of sensitiveValues) {
@@ -738,6 +755,9 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
     assert.equal(source.includes('Mobil 2026'), false);
     assert.equal(/2023|2026/.test(source), false);
   }
+  assert.match(html, /href="\/variants\.css"/);
+  assert.match(html, /src="\/js\/front\.js"/);
+  assert.equal(/https?:\/\//.test(html), false, 'Front tidak boleh memuat aset dari CDN eksternal.');
 });
 
 test('halaman front disajikan dengan header keamanan dan aset yang benar', async () => {
@@ -754,9 +774,26 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
 
     for (const assetPath of [
       '/style.css',
+      '/variants.css',
       '/js/front.js',
-      '/js/wheel.js',
       '/js/confetti.js',
+      '/js/variants/index.js',
+      '/js/variants/_shared.js',
+      '/js/variants/bola.js',
+      '/js/variants/papan.js',
+      '/js/variants/amplop.js',
+      '/js/variants/kartu.js',
+      '/js/variants/marmer.js',
+      '/js/variants/brankas.js',
+      '/js/variants/tirai.js',
+      '/js/variants/nota.js',
+      '/js/variants/tipografi.js',
+      '/js/variants/domino.js',
+      '/fonts/sora-latin-400-700.woff2',
+      '/fonts/dm-sans-latin-400-700.woff2',
+      '/fonts/ibm-plex-mono-latin-400.woff2',
+      '/fonts/ibm-plex-mono-latin-600.woff2',
+      '/fonts/cormorant-garamond-latin-400-700.woff2',
       '/img/logo-unjani.png',
       '/img/favicon.png'
     ]) {

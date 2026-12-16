@@ -1,13 +1,13 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
 ## 1. Ringkasan
 
-Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan berlatar putih hanya memperlihatkan roda berlabel "MOBIL", progres tanpa nama, modal Unit Kerja + hadiah setelah spin, dan ringkasan Unit Kerja + hadiah setelah semua undian selesai.
+Aplikasi web untuk acara undian hadiah fakultas UNJANI. Admin mengisi kolom **Nama** untuk peserta dari daftar **Unit Kerja**, menentukan peserta yang ikut, lalu secara rahasia menetapkan **2 peserta** sebagai penerima **Mobil 2023**. Tujuh peserta aktif lainnya menerima **Mobil 2026**. Urutan undian adalah alfabetis **Nama** A–Z yang dihitung server; Unit Kerja dipakai sebagai pembeda bila Nama sama. Halaman depan berlatar putih menampilkan salah satu dari **10 varian panggung undian** (default 01 Kocok Bola), progres tanpa nama, modal Unit Kerja + hadiah setelah spin, dan ringkasan Unit Kerja + hadiah setelah semua undian selesai.
 
 ### Keputusan pengguna
 
@@ -393,3 +393,30 @@ Halaman depan tidak memakai PIN/login sesuai brief "publik". Artinya, siapa pun 
 7. Front tidak memakai PIN sesuai brief "publik". Bila perlu dikunci, mohon sebutkan sebelum implementasi.
 
 Setelah dokumen ini disetujui: susun rencana implementasi, jalankan `ui-ux-pro-max` untuk design system, lalu mulai menulis kode.
+
+## 15. Amendemen 2026-12-16: 10 Varian Layar Depan
+
+Setelah umpan balik bahwa roda lama belum memuaskan dari sisi UI/UX dan animasi, layar depan dirombak menjadi **10 varian panggung** yang dapat dipilih operator:
+
+1. Kocok Bola
+2. Papan Putar (split-flap)
+3. Amplop Bersegel (font display Cormorant Garamond)
+4. Kartu Terpilih
+5. Papan Marmer
+6. Brankas
+7. Tirai Seremoni
+8. Nota Undian
+9. Tipografi Kinetik
+10. Domino
+
+Keputusan implementasi:
+
+- **Hanya front:** varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`. Tidak ada perubahan API, skema, database, atau alur backend.
+- **Pemilihan:** pemilih **Tampilan** di footer atau query string `?varian=1..10` (kunci seperti `papan` juga diterima). Default **01 Kocok Bola**. Memilih varian memuat ulang halaman; pilihan tidak disimpan di database/browser.
+- **Alur aman tetap sama:** animasi berjalan lebih dulu tanpa mengetahui pemenang, lalu `POST /api/spin` dipanggil dengan `runId` + `expectedDrawn`; hasil resmi tetap di modal `<dialog>` dan ringkasan bersama. Semua varian hanya menampilkan Unit Kerja + hadiah.
+- **Tipografi:** Sora (display) + DM Sans (body) untuk layar depan; IBM Plex Mono untuk label mesin/papan; Cormorant Garamond khusus varian Amplop. Russo One + Inter tetap untuk login/admin. Semua font di-host sendiri.
+- **Komponen bersama:** header putih kompak rata kiri, panel progres putih, pemilih varian di footer, modal hasil, dan ringkasan akhir. Setiap varian mengisi area panggung dengan mekanisme dan animasinya sendiri.
+- **Aksesibilitas:** panggung visual `aria-hidden`; status `aria-live`, modal native, fokus kembali ke tombol/judul, target 44 px, dan `prefers-reduced-motion` melewati animasi panjang.
+- **Status lama:** CSS `.wheel-*`, `public/js/wheel.js`, dan markup roda dihapus. Dokumen bagian awal yang menyebut roda merupakan catatan historis sebelum amendemen ini.
+
+Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).

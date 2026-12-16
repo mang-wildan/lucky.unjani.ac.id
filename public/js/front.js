@@ -1,5 +1,5 @@
-import { createWheel } from './wheel.js';
 import { launchConfetti } from './confetti.js';
+import { VARIANTS, resolveVariant } from './variants/index.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -8,8 +8,10 @@ const summarySection = byId('summarySection');
 const summaryTitle = byId('summaryTitle');
 const summaryStatus = byId('summaryStatus');
 const summaryGrid = byId('summaryGrid');
-const wheelCanvas = byId('wheelCanvas');
+const stageTitle = byId('stageTitle');
+const stageMount = byId('stageMount');
 const spinButton = byId('spinButton');
+const spinLabel = byId('spinLabel');
 const drawNumber = byId('drawNumber');
 const totalRounds = byId('totalRounds');
 const progressDots = byId('progressDots');
@@ -22,23 +24,36 @@ const resultPrize = byId('resultPrize');
 const resultContinue = byId('resultContinue');
 const confettiCanvas = byId('confettiCanvas');
 const toast = byId('toast');
+const variantSelect = byId('variantSelect');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const PLACEHOLDER_TOTAL = 9;
 const POLL_INTERVAL_MS = 3000;
-const SPIN_DURATION_MS = 4500;
 
-const wheel = createWheel(wheelCanvas);
-const initialState = {
+const params = new URLSearchParams(window.location.search);
+const variant = resolveVariant(params.get('varian'));
+document.body.dataset.variant = variant.id;
+document.title = `Undian Fakultas UNJANI - ${variant.name}`;
+stageTitle.textContent = variant.stageTitle;
+spinLabel.textContent = variant.cta;
+
+for (const item of VARIANTS) {
+  const option = document.createElement('option');
+  option.value = item.id;
+  option.textContent = `${item.id.padStart(2, '0')} - ${item.name}`;
+  variantSelect.append(option);
+}
+variantSelect.value = variant.id;
+
+let state = {
   status: 'loading',
   drawn: 0,
   total: PLACEHOLDER_TOTAL,
   runId: 0
 };
-
-let state = { ...initialState };
 let busy = false;
-let wheelCount = PLACEHOLDER_TOTAL;
+let stage = null;
+let stageFailed = false;
 let summaryKey = '';
 let summaryLoadingKey = '';
 let stopConfetti = null;
@@ -46,12 +61,6 @@ let toastTimer = 0;
 
 function sleep(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-function updateControls() {
-  const canSpin = !busy && state.status === 'running' && state.drawn < state.total;
-  spinButton.disabled = !canSpin;
-  spinButton.setAttribute('aria-busy', busy ? 'true' : 'false');
 }
 
 function setStatus(message) {
@@ -66,6 +75,17 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => {
     toast.hidden = true;
   }, 5000);
+}
+
+function updateControls() {
+  const canSpin =
+    !busy &&
+    !stageFailed &&
+    state.status === 'running' &&
+    state.drawn < state.total;
+  spinButton.disabled = !canSpin;
+  spinButton.setAttribute('aria-busy', busy ? 'true' : 'false');
+  variantSelect.disabled = busy;
 }
 
 function renderProgress(total, drawn, status) {
@@ -93,10 +113,6 @@ function renderProgress(total, drawn, status) {
   });
 }
 
-function wheelAriaLabel(count) {
-  return `Roda undian dengan ${count} segmen berlabel MOBIL`;
-}
-
 function showStage() {
   summarySection.hidden = true;
   stageSection.hidden = false;
@@ -117,20 +133,17 @@ function renderState() {
 
   showStage();
   renderProgress(total, drawn, status);
-
-  const remaining = Math.max(1, total - drawn);
-  if (remaining !== wheelCount) {
-    wheel.setSegments(remaining);
-    wheelCount = remaining;
-  }
-  wheelCanvas.setAttribute('aria-label', wheelAriaLabel(remaining));
+  stage?.setState?.(state);
 
   if (status === 'running') {
-    setStatus('Tekan SPIN untuk mengundi.');
+    setStatus(variant.readyText);
   } else if (status === 'draft') {
     setStatus('Menunggu panitia memulai undian.');
   } else {
     setStatus('Memuat status acara…');
+  }
+  if (stageFailed) {
+    setStatus('Tampilan undian tidak dapat dimuat. Muat ulang halaman.');
   }
   updateControls();
 }
@@ -240,6 +253,7 @@ function showResult(payload) {
   resultFaculty.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
   resultContinue.textContent = payload.finished ? 'Lihat Ringkasan' : 'Lanjut';
+  setStatus(`Undian ke-${payload.drawn}: ${payload.winner.unit} mendapat ${payload.winner.label}.`);
 
   document.body.classList.add('dialog-open');
   resultDialog.showModal();
@@ -249,22 +263,34 @@ function showResult(payload) {
   stopConfetti = launchConfetti(confettiCanvas, { durationMs: 3000 });
 }
 
+function isCompleteWinner(payload) {
+  return Boolean(
+    payload?.winner &&
+      typeof payload.winner.unit === 'string' &&
+      typeof payload.winner.label === 'string'
+  );
+}
+
 async function handleSpin() {
-  if (busy || state.status !== 'running' || state.drawn >= state.total) return;
+  if (busy || stageFailed || state.status !== 'running' || state.drawn >= state.total) {
+    return;
+  }
 
   const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
+  const reduced = reducedMotion.matches;
   busy = true;
   updateControls();
-  setStatus('Roda sedang berputar…');
+  setStatus(variant.busyText);
 
   try {
-    if (reducedMotion.matches) {
+    if (reduced) {
       await sleep(120);
-    } else {
-      await wheel.spin({ durationMs: SPIN_DURATION_MS });
+    } else if (stage) {
+      await stage.anticipate({ durationMs: variant.anticipateMs });
     }
 
-    setStatus('Menampilkan hasil undian…');
+    setStatus('Menunggu hasil undian…');
+
     const response = await fetch('/api/spin', {
       method: 'POST',
       headers: {
@@ -276,21 +302,18 @@ async function handleSpin() {
     const payload = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      busy = false;
-      updateControls();
       if (response.status === 409) {
-        showToast(payload.error || 'Status undian sudah berubah. Layar disinkronkan ulang.');
+        await stage?.reset?.();
+        busy = false;
+        updateControls();
+        showToast('Status undian sudah berubah. Layar ini sudah disinkronkan.');
         await syncState();
         return;
       }
       throw new Error(payload.error || 'Undian gagal diproses. Silakan coba lagi.');
     }
 
-    if (
-      !payload.winner ||
-      typeof payload.winner.unit !== 'string' ||
-      typeof payload.winner.label !== 'string'
-    ) {
+    if (!isCompleteWinner(payload)) {
       throw new Error('Respons undian tidak lengkap. Silakan coba lagi.');
     }
 
@@ -300,12 +323,20 @@ async function handleSpin() {
       drawn: Number(payload.drawn) || state.drawn + 1,
       total: Number(payload.total) || state.total
     };
+
+    setStatus(variant.revealText);
+    if (stage) {
+      await stage.reveal(payload.winner, {
+        durationMs: reduced ? 0 : variant.revealMs,
+        reducedMotion: reduced
+      });
+    }
+
     showResult(payload);
   } catch (error) {
-    if (busy) {
-      busy = false;
-      updateControls();
-    }
+    await stage?.reset?.();
+    busy = false;
+    updateControls();
     await syncState();
     showToast(error.message || 'Tidak dapat menghubungi server. Silakan coba lagi.');
   }
@@ -327,6 +358,7 @@ resultDialog.addEventListener('close', () => {
   }
   const finished = state.status === 'finished';
   busy = false;
+  stage?.reset?.();
   renderState();
   syncState();
   if (finished) {
@@ -338,16 +370,49 @@ resultDialog.addEventListener('close', () => {
 
 spinButton.addEventListener('click', handleSpin);
 
+variantSelect.addEventListener('change', () => {
+  if (busy || resultDialog.open) {
+    variantSelect.value = variant.id;
+    return;
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.set('varian', variantSelect.value);
+  window.location.assign(url);
+});
+
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) syncState();
 });
 
-if (document.fonts?.ready) {
-  document.fonts.ready.then(() => wheel.redraw()).catch(() => {});
+async function loadStage() {
+  try {
+    const module = await import(`/js/variants/${variant.key}.js`);
+    return module.createStage(stageMount, { variant });
+  } catch (error) {
+    console.error(error);
+    const message = document.createElement('p');
+    message.className = 'stage-error';
+    message.textContent = 'Tampilan undian tidak dapat dimuat. Muat ulang halaman.';
+    stageMount.replaceChildren(message);
+    return null;
+  }
+}
+
+stage = await loadStage();
+if (!stage) {
+  stageFailed = true;
+  setStatus('Tampilan undian tidak dapat dimuat. Muat ulang halaman.');
 }
 
 renderState();
 await syncState();
+
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    stage?.refresh?.();
+  }).catch(() => {});
+}
+
 // ponytail: polling ringan 3 detik; satu acara tidak membutuhkan WebSocket.
 window.setInterval(() => {
   if (!document.hidden) syncState();
