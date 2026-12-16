@@ -423,6 +423,18 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Evaluasi Halaman Utama dengan antislop
+
+1. **Lingkup:** halaman depan publik `/` dan seluruh state; panel admin tidak diubah.
+2. **Idle tenang:** semua loop idle dihapus (orbit, pulse status, breathe dot progres, aura modal, glint/glow varian). Boot, spinner sibuk, dan koreografi terpicu tetap ada. Idle berjalan 0 di desktop dan 11 varian.
+3. **Status dan label:** pill status menjadi teks biasa dengan titik status; label footer/tag/ringkasan memakai huruf biasa; ukuran label kecil naik dari 8,6-10,9 px menjadi 10,9-13,1 px.
+4. **Aksesibilitas:** Escape menutup modal dan fokus kembali; skip link 44 px; link pratinjau 44 px; label aksesibel tombol pratinjau memuat label terlihat; ring fokus 5,33:1; border tombol dan penanda progres 5,33:1.
+5. **Ringkasan datar:** garis dekoratif dan bayangan di setiap kartu dihapus; eyebrow duplikat dihapus.
+6. **Guard:** `--choreo-version: 6`.
+7. **Verifikasi:** 35 test lulus; 9 lebar layar; semua state; kontras; keyboard; idle 0; Gate antislop PASS di laporan verifikasi bagian 12.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

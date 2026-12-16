@@ -64,6 +64,32 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 300;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #062E1B;
+  color: #FFF6D8;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.18s ease;
+}
+
+.skip-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  transform: translateY(0);
+}
+
 h1,
 h2,
 h3,
@@ -238,9 +264,9 @@ body.front-page.dialog-open {
 .round-kicker {
   margin: 0;
   color: var(--muted);
-  font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+  font-size: clamp(0.72rem, 0.88vw, 0.8rem);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -329,7 +355,7 @@ body.front-page.dialog-open {
   width: 100%;
   min-height: clamp(64px, 7.2vh, 78px);
   padding: 0 24px;
-  border: 0;
+  border: 1px solid var(--gold);
   border-radius: 18px;
   background: linear-gradient(135deg, var(--gold-bright-2) 0%, var(--gold-bright) 55%, #E6AE0D 100%);
   color: #052416;
@@ -357,6 +383,10 @@ body.front-page.dialog-open {
   background: var(--surface-2);
   color: var(--muted);
   box-shadow: none;
+}
+
+.spin-button:disabled .spin-arrow {
+  display: none;
 }
 
 .spin-button:not(:disabled):active {
@@ -388,9 +418,9 @@ body.front-page.dialog-open {
   padding-top: clamp(14px, 1.6vw, 18px);
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: clamp(0.66rem, 0.8vw, 0.75rem);
+  font-size: clamp(0.72rem, 0.86vw, 0.8rem);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -433,7 +463,7 @@ body.front-page.dialog-open {
 }
 
 .summary-heading h2 {
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--text);
   font-family: var(--display);
   font-size: clamp(2rem, 4.2vw, 3.75rem);
@@ -444,8 +474,10 @@ body.front-page.dialog-open {
   text-transform: uppercase;
 }
 
-.summary-heading h2:focus {
-  outline: none;
+.summary-heading h2:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 6px;
+  border-radius: 2px;
 }
 
 .summary-sub {
@@ -477,18 +509,6 @@ body.front-page.dialog-open {
   border: 1px solid var(--border);
   border-radius: clamp(16px, 1.6vw, 22px);
   background: var(--surface);
-  box-shadow: 0 10px 30px rgba(6, 46, 27, 0.08);
-}
-
-.winner-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: clamp(14px, 1.6vw, 20px);
-  width: 42px;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, var(--gold-2), transparent);
 }
 
 .winner-order {
@@ -505,12 +525,11 @@ body.front-page.dialog-open {
 }
 
 .winner-round {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--muted);
-  font-size: clamp(0.58rem, 0.72vw, 0.67rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: clamp(0.72rem, 0.8vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .winner-faculty {
@@ -532,10 +551,9 @@ body.front-page.dialog-open {
   border-radius: 999px;
   background: rgba(245, 197, 24, 0.08);
   color: var(--gold-2);
-  font-size: clamp(0.62rem, 0.76vw, 0.72rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: clamp(0.72rem, 0.82vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Dialog hasil ---------- */
@@ -638,8 +656,7 @@ body.front-page.dialog-open {
   font-family: var(--display);
   font-size: clamp(1.05rem, 1.7vw, 1.4rem);
   font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .result-button {
@@ -649,7 +666,7 @@ body.front-page.dialog-open {
   width: 100%;
   min-height: clamp(56px, 6vh, 66px);
   margin-top: clamp(22px, 2.8vw, 30px);
-  border: 0;
+  border: 1px solid var(--gold);
   border-radius: 16px;
   background: linear-gradient(135deg, var(--gold-bright-2), var(--gold-bright));
   color: #052416;

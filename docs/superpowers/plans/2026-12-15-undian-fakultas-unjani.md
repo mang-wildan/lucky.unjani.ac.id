@@ -407,3 +407,14 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 4. **Metadata:** deskripsi, status, dan timing Roda (3,6 + 1,4 dtk).
 5. **Verifikasi:** enam viewport, slow motion, alur nyata desktop/mobile, reduced motion, idle, pindah varian, kontras, zoom 200%, 35 test; storyboard/hero/11-varian/admin diperbarui; Delivery Gate antislop ditulis di laporan verifikasi.
 6. **Deployment:** salin aset statis ke live tanpa restart; event operator tetap berjalan; guard 5.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) - Evaluasi Halaman Utama dengan antislop
+
+1. **Audit:** runtime 9 lebar layar; state boot, gagal koneksi, draft, running, sibuk, modal, ringkasan, preview, gagal panggung; 11 varian idle; keyboard; kontras; copy.
+2. **Perbaikan:** hapus semua loop idle; status acara menjadi teks biasa bertitik; label kecil dinaikkan; link pratinjau 44 px; Escape menutup modal; skip link; panah tombol nonaktif disembunyikan; nama aksesibel pratinjau memuat "Putar"; ringkasan datar tanpa garis/bayangan; border tombol dan penanda progres; ukuran label ringkasan/modal.
+3. **CSS/HTML/JS:** `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/front.js`, `public/js/variants/_shared.js` (guard 6).
+4. **Dokumentasi:** laporan verifikasi bagian 12; screenshot `halaman-utama-*`, `11-varian`, `modal-hasil-*`, `ringkasan-*` diperbarui.
+5. **Verifikasi:** 35 test, audit 0, syntax 30 file; idle 0; 320-1920 tanpa overflow; keyboard dan seluruh state lulus.
+6. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab lama perlu refresh atau memuat ulang otomatis lewat guard 6.

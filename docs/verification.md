@@ -2,9 +2,9 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, lalu **Roda Undian satu layar penuh dengan UI/UX antislop**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, lalu **evaluasi dan perbaikan halaman utama dengan antislop**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
-- Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
+- Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
 ## 1. Test Otomatis
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 1/9`, `display_variant = 'roda'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi baru, dan tab lama memuat ulang otomatis lewat guard bila beralih ke Kartu atau Roda. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 5` (lihat bagian 11).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 2/9`, `display_variant = 'roda'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 6` (lihat bagian 12).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -331,4 +331,118 @@ Mode: **DURING** (dipilih operator pada tugas ini).
 - Yang berubah: `public/js/variants/roda.js`, `public/js/variants/index.js`, `public/js/variants/_shared.js` (guard 5), `public/variants.css`, dokumentasi, dan gambar. Tidak ada perubahan backend, API, database, atau skema.
 - Server live tidak di-restart; event operator tetap berjalan. Tab lama dengan CSS versi 1–4 memuat ulang otomatis sekali saat beralih ke Roda; tab yang tetap di varian lain tidak terpengaruh. Deskripsi admin baru tampil setelah restart berikutnya.
 - Gate kualitas: **PASS** seluruh blok di 11.4; tidak ada FAIL.
+
+## 12. Amendemen 2026-12-16: Evaluasi dan Perbaikan Halaman Utama dengan antislop
+
+Mode: **DURING** (pilihan sesi yang sama). Lingkup: halaman depan publik `/` dan seluruh state-nya; panel admin tidak diubah.
+
+### 12.1 Metode audit
+
+- Audit runtime pada 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024, 640×800, 390×844, 360×800, dan 320×800.
+- State yang diperiksa: boot loading, koneksi gagal, draft, running idle, sibuk/spin, modal hasil, ringkasan selesai, preview, dan panggung gagal dimuat.
+- Semua 11 varian diperiksa dalam keadaan idle di 390 px: daftar animasi berjalan, overflow horizontal, dan target sentuh.
+- Pemeriksaan keyboard: urutan Tab, skip link, Escape pada modal, pengembalian fokus; pemeriksaan aksesibilitas: heading, landmark, alt gambar, ID ganda, nama aksesibel, kontras teks dan non-teks; pemeriksaan copy: em dash, emoji, buzzword, angka nyata.
+
+### 12.2 Temuan dan perbaikan
+
+1. **Loop idle di halaman utama (R-19).** Ditemukan 4 loop global (orbit-drift, event-pill-pulse, current-dot-breathe, result-aura-drift) dan loop ambien varian (bola, papan, marmer, domino, serta aturan CSS varian lain). Semua loop idle dihapus. Hasil: `document.getAnimations()` berjalan **0** pada desktop idle dan **0** pada 11 varian di 390 px; modal hanya memakai animasi masuk sekali; setelah modal ditutup, animasi berjalan 0. Spinner dan sheen hanya aktif selama tombol sibuk; boot screen hanya selama memuat.
+2. **Kombinasi kapsul status (R-09).** Pill "ACARA BERLANGSUNG" sebelumnya menggabungkan kapsul, border, bayangan, titik, glow, pulse, dan kapital semua. Kini status acara adalah teks biasa dengan titik status: tanpa border, latar, bayangan, pulse, atau kapital paksa; teks 12,8 px; titik hijau 5,9:1 dan emas 5,33:1. Label footer "Tampilan aktif" dan tag "Pratinjau" memakai huruf biasa; label "Mode pratinjau" tidak lagi diulang di footer; modal memakai "Tutup pratinjau" (bukan "Tutup Pratinjau").
+3. **Teks terlalu kecil.** Sebelumnya label 8,64–10,88 px (label varian 8,64 px, teks status 9,28 px, footer 9,98 px, eyebrow 9,47 px, `UNDIAN KE-` 10,72 px, label ringkasan 9,28–10,72 px). Ukuran dinaikkan: event 12,8 px, footer 13,12 px desktop / 11,52 px mobile, label varian dan tag 11,52 px, link keluar 12,48 px, eyebrow 12,48 px, `UNDIAN KE-` 12,8 px, label ringkasan 12,48 px, hadiah 12,8 px, brand-sub 10,88–12,16 px. Tidak ada label di bawah 10,2 px pada lebar yang diuji.
+4. **Target sentuh link pratinjau.** "Kembali ke tampilan acara" sebelumnya 142×16 px desktop dan 328×21 px mobile. Kini 169×44 px desktop dan 328×44 px (298×44 pada 360, 258×44 pada 320), memakai `inline-flex`, `min-height: 44px`, dan garis bawah sebagai penanda tautan.
+5. **Escape tidak menutup modal.** Handler `cancel` sebelumnya selalu `preventDefault()` sehingga Escape tidak berfungsi. Kini Escape menutup dialog, menjalankan handler close, mereset panggung, dan mengembalikan fokus ke `spinButton`; diuji di desktop, preview, dan mobile.
+6. **Tombol nonaktif masih menampilkan panah.** Pada state draft, tombol "Kocok" nonaktif masih menampilkan panah. Panah kini disembunyikan saat `:disabled`; label dan status tetap jelas.
+7. **Nama aksesibel tombol pratinjau tidak memuat label terlihat.** Sebelumnya `aria-label="Coba animasi Roda Undian"` sementara label terlihat "Putar". Kini `aria-label="Coba animasi Roda Undian: Putar"`, sehingga memenuhi Label in Name.
+8. **Ringkasan terlalu ramai.** Garis emas dekoratif di setiap kartu dan bayangan pada 9 kartu dihapus; kartu menjadi daftar datar dengan border. Eyebrow "ACARA SELESAI" yang menduplikasi status event dihapus; heading "Daftar Pemenang" langsung mengikuti header. Label "Undian ke-1" dan "Mobil 2023" memakai huruf biasa, bukan kapital semua.
+9. **Fokus dan keyboard.** Ring fokus `#8A6500` di atas putih 5,33:1 (lulus 3:1). `outline: none` pada heading ringkasan diganti ring `:focus-visible`; skip link 201×44 px ditambahkan sebagai Tab stop pertama dan memindahkan fokus ke tombol undian.
+10. **Batas dan indikator non-teks.** Tombol utama dan tombol modal mendapat border emas gelap `#8A6500` (5,33:1 terhadap putih). Penanda progres aktif mendapat border emas yang sama (sebelumnya gradien emas muda tanpa batas). Titik status statis. Kartu ringkasan tidak lagi mengambang.
+11. **Copywriting.** Tidak ada em dash atau emoji di copy halaman utama. Heading dan tombol memakai kalimat langsung: "Daftar Pemenang", "Putar", "Lanjut", "Tutup pratinjau", "Kembali ke tampilan acara". Pesan error spesifik: "Belum dapat terhubung. Periksa server undian, lalu muat ulang halaman." dan "Tampilan undian tidak dapat dimuat. Muat ulang halaman." Semua angka berasal dari state.
+
+### 12.3 Verifikasi
+
+- **Idle:** desktop normal dan 11 varian di 390 px: animasi berjalan 0; setelah modal ditutup: 0; setelah pindah varian: tidak ada sisa animasi.
+- **Viewport:** 1920, 1440, 1280, 1024, 768, 640, 390, 360, 320: `scrollWidth = lebar viewport`, tidak ada overflow header, semua target interaktif ≥44 px, tidak ada teks terpotong. Lebar 640 (ekuivalen zoom 200% dari 1280) juga bersih.
+- **Keyboard:** Tab pertama → skip link (44 px, terlihat); Enter → fokus `spinButton`; tombol bisa diaktifkan; modal fokus `resultContinue`; Escape menutup modal dan fokus kembali ke `spinButton`; tombol "Lanjut" juga berfungsi.
+- **State:** draft (tombol nonaktif tanpa panah, status "Menunggu panitia memulai undian.", event "Belum dimulai"); running; modal; preview (tombol `aria-label` memuat "Putar", tag "Pratinjau", link 44 px, "Tutup pratinjau"); selesai (9 kartu, event "Acara selesai", tanpa animasi berjalan); panggung gagal ("Tampilan undian tidak dapat dimuat. Muat ulang halaman.", tombol nonaktif); koneksi gagal ("Belum dapat terhubung", instruksi muat ulang).
+- **Ringkasan:** desktop 1920×1080 tanpa scroll; mobile 390×844 `scrollHeight = 1479`, tanpa overflow horizontal; 9 kartu datar; heading dan label terbaca.
+- **Kontras:** teks utama 15,42:1; muted 6,45:1 (6,07:1 di surface-2); emas 5,33:1 di putih, 5,24:1 di krem; teks tombol di emas 10,14:1; border tombol 5,33:1; ring fokus 5,33:1; titik hijau 5,9:1; titik emas 5,33:1; teks skip link 13,73:1.
+- **Roda setelah perubahan chrome:** panggung 837 px pada 1920 (menyesuaikan header yang sedikit lebih tinggi), rail di bawah header, plakat di dalam panggung, tanpa clipping, `scrollHeight = 1080`, 0 error.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan diulang di tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 30 file lulus.
+- **Dokumentasi:** [halaman-utama-desktop.png](screenshots/halaman-utama-desktop.png), [halaman-utama-mobile.png](screenshots/halaman-utama-mobile.png), [11-varian.png](screenshots/11-varian.png), [modal-hasil-desktop.png](screenshots/modal-hasil-desktop.png), [modal-hasil-mobile.png](screenshots/modal-hasil-mobile.png), [ringkasan-desktop.png](screenshots/ringkasan-desktop.png), dan [ringkasan-mobile.png](screenshots/ringkasan-mobile.png) diperbarui. Storyboard panggung varian tetap menjadi bukti koreografi; chrome header/footer pada gambar tersebut berasal dari build sebelumnya.
+
+### 12.4 antislop Delivery Gate (halaman utama)
+
+**Block 1: Hard Gate**
+
+- **R-02 PASS:** copy halaman utama bebas em dash dan emoji; tidak ada kapital semua untuk kalimat; "SELAMAT!" hanya headline momen pemenang.
+- **R-03 PASS:** 390, 360, 320 tanpa overflow horizontal; 640/768/1024/1280/1440/1920 bersih; target interaktif ≥44 px; tidak ada teks terpotong.
+- **R-17 PASS:** semua angka dari state: undian ke-n, total 9, sisa hadiah, nomor undian ringkasan; tidak ada statistik.
+- **R-18 PASS:** tidak ada testimoni.
+- **R-23 PASS:** tidak ada aset baru atau yang dihapus; logo dan ikon tidak diubah.
+- **R-24 PASS:** navigasi tidak diubah; skip link hanya lompatan dalam halaman.
+- **R-25 PASS:** seluruh pasangan teks dihitung; terendah 5,24:1; tidak ada teks di bawah AA.
+- **R-26 PASS:** tombol Putar/Kocok, Lanjut, Tutup pratinjau, dan link kembali berfungsi; tidak ada kontrol mati; state draft menonaktifkan tombol dengan benar.
+- **R-27 PASS:** loading ("Menyiapkan panggung"), error koneksi ("Belum dapat terhubung" + langkah), error panggung ("Muat ulang halaman"), ringkasan memuat, dan preview memiliki pesan spesifik.
+- **R-28 PASS:** tidak ada FAQ.
+- **R-32 PASS:** skip link, urutan Tab, Escape menutup modal, fokus kembali, ring fokus terlihat; tidak ada `outline: none` tanpa pengganti.
+- **R-33 PASS:** perubahan di sumber dengan patch; tidak ada skrip patch; salinan kerja dibersihkan.
+- **R-34 PASS:** tema terang institusional dipertahankan; tidak ada toggle tema yang dijanjikan.
+- **R-35 PASS:** aplikasi dijalankan; state, lebar, keyboard, dan alur nyata diuji; bukti di 12.3.
+- **R-36 PASS:** semua klaim disertai pengukuran; tidak ada metrik karangan.
+- **R-37 PASS:** arah visual dan motion sudah ada dan konsisten; tidak ada redesign acak.
+- **R-38 PASS:** tidak ada konten karangan.
+- **R-39 PASS:** kontrol native, nama aksesibel, `alt` dekoratif benar, reduced motion dihormati; loop idle dihapus; tidak ada gerak terus-menerus di halaman utama.
+- **R-40 PASS:** tidak ada media atau skrip pihak ketiga baru; gambar punya dimensi; tidak ada klaim performa tanpa ukur.
+
+**Block 2: Purpose-Gate**
+
+- **R-01 PASS:** palet hijau-emas sudah menjadi identitas; tidak ada gradien generik baru.
+- **R-04 PASS:** ikon varian dan ornamen orbit adalah aset identitas; tidak ada ikon AI generik.
+- **R-06 PASS:** Sora, DM Sans, dan IBM Plex Mono sudah menjadi sistem tipografi; label kecil dinaikkan agar terbaca.
+- **R-07 PASS:** tidak ada grid/dot pattern dekoratif; orbit adalah motif seremoni.
+- **R-08 PASS:** panah hanya pada tombol aksi utama sebagai penunjuk arah; tombol Lanjut dan Tutup pratinjau tanpa panah.
+- **R-09 PASS:** kapsul status dekoratif dihapus; label yang tersisa (tag pratinjau, badge hadiah, status tampilan aktif) membawa informasi nyata dan tanpa pulse/glow.
+- **R-10 PASS:** tidak ada glassmorphism baru; modal memakai backdrop blur fungsional untuk memisahkan dialog.
+- **R-12 PASS:** bayangan hanya pada panel, modal, tombol, dan pill status; kartu ringkasan kini datar.
+- **R-13 PASS:** glow dikurangi (dot progres, titik status); tidak ada glow dekoratif baru.
+- **R-14 PASS:** N/A; tidak ada kartu fitur.
+- **R-19 PASS:** tidak ada loop idle; animasi hanya masuk sekali, spinner saat sibuk, dan koreografi terpicu.
+- **R-22 PASS:** N/A; tidak ada ilustrasi baru.
+
+**Block 3: Liveliness**
+
+- **PASS** dial tetap ENERGY 3 / RHYTHM 3 / MOTION 3 untuk panggung, dengan halaman utama yang tenang saat idle.
+- **PASS** satu titik fokus per layar: panggung undian; panel kontrol adalah satu-satunya blok aksi.
+- **PASS** whitespace terstruktur: header, panggung + panel, footer; ringkasan grid 3×3.
+- **PASS** aksen emas terbatas pada aksi, hadiah, dan penanda aktif.
+- **PASS** motif identitas: logo, orbit, ikon varian, Sora/Mono.
+- **PASS** alasan keputusan tertulis di 12.2 dan README.
+- **PASS** konsisten: idle tenang, aksi jelas, hasil terbaca.
+
+**Block 4: Craftsmanship & Quality Locks**
+
+- **C-1 PASS:** setiap perbaikan punya alasan di 12.2.
+- **C-2 PASS:** tidak ada kontrol mati; state draft/error diuji.
+- **C-3 PASS:** hanya elemen yang dibutuhkan: brand, status, panggung, progres, tombol, sisa hadiah, ringkasan, modal.
+- **C-4 PASS:** semua state utama dan lebar diuji; keyboard diuji.
+- **C-5 PASS:** data nyata; tidak ada angka/klaim karangan.
+- **R-05 PASS:** panggung tunggal, bukan template landing.
+- **R-11 PASS:** radius bervariasi: tombol 18 px, panel 28–32 px, kartu ringkasan 16–22 px, pill status; tidak semua pill.
+- **R-15 PASS:** CTA spesifik per varian; "Lanjut" dan "Tutup pratinjau" sesuai konteks.
+- **R-16 PASS:** tidak ada buzzword atau klaim kosong.
+- **R-20 PASS:** identitas UNJANI jelas; tidak dapat ditukar dengan produk lain.
+- **R-21 PASS:** tema terang sesuai acara dan merek; tidak ada dark mode yang dijanjikan.
+- **R-29 PASS:** hijau, emas, krem, netral; tidak ada palet tambahan.
+- **R-30 PASS:** tidak meniru produk populer.
+- **R-31 PASS:** alasan warna, layout, tipografi, gerak, aksen, aset, dan data tertulis.
+- **UI checklist PASS:** palet merek; aksen terbatas; tanpa emoji; bukan template; tanpa nested box; eyebrow berlebih dihapus; aksi nyata; motion sesuai dial; glass/glow/shadow/radius terukur; status nyata; angka nyata; state dan breakpoint diuji; media aman.
+- **Human checklist PASS:** kontras teks 5,24–15,42:1; non-teks ≥3:1; fokus terlihat; skip link; Escape; 44 px; tanpa input baru; teks memakai clamp/wrap; 200% lebar 640 bersih.
+- **Layoutmobile checklist PASS:** state mobile dirancang; 320–390 diuji; tanpa overflow; target 44 px; tanpa hover-only; tanpa nav baru.
+- **Copywriting checklist PASS:** heading mengikuti isi; tanpa buzzword; angka nyata; tanpa em dash; kalimat langsung; suara institusional; error/loading menyebut sebab dan langkah.
+- **Code comment checklist PASS:** tidak ada komentar baru; perubahan kode tanpa komentar dekoratif.
+
+### 12.5 Deployment
+
+- Yang berubah: `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/front.js`, `public/js/variants/_shared.js` (guard 6), README, dokumen, dan gambar. Tidak ada perubahan backend, API, database, skema, atau panel admin.
+- Server live tidak di-restart; event operator tetap berjalan. Tab lama perlu dimuat ulang untuk memuat UI baru; guard 6 memuat ulang otomatis sekali bila tab lama beralih varian. Sesi admin tetap hidup.
+- Gate: **PASS** seluruh blok 12.4; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

@@ -155,7 +155,7 @@ function updateVariantChrome(variant) {
   spinLabel.textContent = variant.cta;
   variantIcon.src = `/img/variants/${variant.key}.svg`;
   variantName.textContent = `${variant.id.padStart(2, '0')} · ${variant.name}`;
-  variantStatusLabel.textContent = previewMode ? 'Mode pratinjau' : 'Tampilan aktif';
+  variantStatusLabel.textContent = 'Tampilan aktif';
   variantTag.hidden = !previewMode;
   previewExit.hidden = !previewMode;
 }
@@ -172,7 +172,8 @@ function updateControls() {
   spinButton.setAttribute('aria-busy', busy ? 'true' : 'false');
   spinButton.classList.toggle('is-busy', busy);
   if (previewMode) {
-    spinButton.setAttribute('aria-label', `Coba animasi ${activeVariant?.name || ''}`);
+    const cta = activeVariant?.cta || 'Mulai';
+    spinButton.setAttribute('aria-label', `Coba animasi ${activeVariant?.name || ''}: ${cta}`);
   } else {
     spinButton.removeAttribute('aria-label');
   }
@@ -420,7 +421,7 @@ function showResult(payload) {
   resultFaculty.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
   resultContinue.textContent = isPreview
-    ? 'Tutup Pratinjau'
+    ? 'Tutup pratinjau'
     : payload.finished
       ? 'Lihat Ringkasan'
       : 'Lanjut';
@@ -572,6 +573,7 @@ resultContinue.addEventListener('click', () => {
 
 resultDialog.addEventListener('cancel', (event) => {
   event.preventDefault();
+  resultDialog.close();
 });
 
 resultDialog.addEventListener('close', () => {
