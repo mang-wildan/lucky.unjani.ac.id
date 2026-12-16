@@ -418,3 +418,13 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 4. **Dokumentasi:** laporan verifikasi bagian 12; screenshot `halaman-utama-*`, `11-varian`, `modal-hasil-*`, `ringkasan-*` diperbarui.
 5. **Verifikasi:** 35 test, audit 0, syntax 30 file; idle 0; 320-1920 tanpa overflow; keyboard dan seluruh state lulus.
 6. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab lama perlu refresh atau memuat ulang otomatis lewat guard 6.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) - Kartu Terpilih: Tumpuk, Melebar, Kocok Saling Timpa, Berterbangan, Terpilih dan Terbuka
+
+1. **Rancang ulang `kartu.js`:** 8 kartu belakang + 1 utama; pose tumpuk; pose melebar adaptif (busur 9 kartu atau kisi 3x3); tiga lintasan kocok paket kiri-kanan yang saling timpa; sebar radial 9 arah; kartu utama kembali ke tengah; flip 180 derajat dengan overshoot; kartu belakang memudar; `focusStage()` untuk mobile dan reduced motion; resize saat hasil.
+2. **Metadata dan CSS:** timing 3,0 + 1,3 detik; deskripsi dan status baru; opasitas kartu belakang 0,2; guard 7.
+3. **Verifikasi:** slow motion 0,15x, 8 lebar layar (320-1920), 4 undian nyata, reduced motion, guard 7, idle 0, tanpa kartu di luar layar atau menabrak panel; 35 test.
+4. **Dokumentasi:** bagian 13 laporan verifikasi; `kartu-koreografi.png`, `kartu-terpilih.png`, `koreografi-tiga-varian.png`, `11-varian.png` diperbarui.
+5. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab Kartu lama perlu refresh sekali.

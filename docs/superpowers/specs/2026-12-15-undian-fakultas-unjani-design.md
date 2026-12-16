@@ -435,6 +435,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Kartu Terpilih, Tumpuk lalu Melebar, Dikocok, Berterbangan, Satu Kartu Terbuka
+
+1. **Urutan baru:** 9 kartu menumpuk saat idle; saat Tarik Kartu kartu mengencang lalu melebar menjadi 9 kartu (busur di layar lebar, kisi 3x3 di layar sempit), berkumpul dan dikocok saling timpa dalam tiga lintasan paket kiri-kanan, berterbangan radial ke segala arah, lalu satu kartu terpilih kembali ke tengah dan terbuka 180 derajat.
+2. **Layout:** posisi dan skala dihitung dari ruang aman layar; semua kartu utuh di 1920 sampai 320 px; tidak menabrak header, panel, atau footer. Kartu belakang memudar ke 0,2 saat kartu pilihan terbuka.
+3. **Durasi:** 3,0 detik antisipasi + 1,3 detik reveal; gerak aktual sekitar 4,14 detik, di bawah 5 detik.
+4. **Mobile dan reduced motion:** panggung digulir ke tampilan sebelum animasi; reduced motion langsung menampilkan kartu terbuka di tengah tanpa animasi.
+5. **Guard:** `--choreo-version: 7`.
+6. **Verifikasi:** 8 lebar layar, slow motion 0,15x, 4 undian nyata desktop/mobile, reduced motion, guard 7, 35 test; Gate antislop scoped PASS di laporan verifikasi bagian 13.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

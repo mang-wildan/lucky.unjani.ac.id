@@ -3407,7 +3407,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 6;
+  --choreo-version: 7;
 }
 
 .rosette-badge img {
@@ -3996,7 +3996,7 @@
 }
 
 .vm-kartu.is-revealed .kartu-back {
-  opacity: 0.66;
+  opacity: 0.2;
 }
 
 .kartu-main {

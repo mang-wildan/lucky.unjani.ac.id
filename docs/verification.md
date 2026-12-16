@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, lalu **evaluasi dan perbaikan halaman utama dengan antislop**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, lalu **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -98,8 +98,8 @@ Verifikasi tambahan:
 ## 6. Keadaan Lokal Setelah Verifikasi
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
-- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 6`, `drawn = 2/9`, `display_variant = 'roda'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 6` (lihat bagian 12).
+- Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 7`, `drawn = 2/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 7` (lihat bagian 13).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -445,4 +445,134 @@ Mode: **DURING** (pilihan sesi yang sama). Lingkup: halaman depan publik `/` dan
 - Yang berubah: `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/front.js`, `public/js/variants/_shared.js` (guard 6), README, dokumen, dan gambar. Tidak ada perubahan backend, API, database, skema, atau panel admin.
 - Server live tidak di-restart; event operator tetap berjalan. Tab lama perlu dimuat ulang untuk memuat UI baru; guard 6 memuat ulang otomatis sekali bila tab lama beralih varian. Sesi admin tetap hidup.
 - Gate: **PASS** seluruh blok 12.4; tidak ada FAIL.
+
+## 13. Amendemen 2026-12-16: Kartu Terpilih, Tumpuk lalu Melebar, Dikocok Saling Timpa, Berterbangan, Satu Kartu Terbuka
+
+Menggantikan koreografi dan timing Kartu Terpilih pada bagian 9, 10, dan 12. Permintaan operator: kartu mula-mula menumpuk, lalu melebar sejumlah 9 kartu, lalu mengacak saling timpa beberapa kali, lalu kartu berterbangan ke segala arah, lalu satu kartu terpilih dan terbuka. Mode antislop tetap **DURING**.
+
+### 13.1 Arah dan urutan gerak
+
+- **Design Read:** panggung seremoni undian kampus hijau-emas di proyektor, ENERGY 3 / RHYTHM 3 / MOTION 3; satu titik fokus, kartu pilihan; frekuensi undian jarang (satu kali per hadiah), jadi koreografi ekspresif dibenarkan, tetapi tetap di bawah 5 detik dan tanpa loop idle.
+- **Urutan enam gerak:**
+  1. **Menumpuk:** idle adalah tumpukan rapat 9 kartu (8 belakang + 1 utama) dengan tepi dan sudut sedikit bergeser; tidak ada gerak saat idle.
+  2. **Melebar 9 kartu:** tumpukan mengencang 210 ms, lalu kesembilan kartu melebar ke seluruh ruang aman. Pada layar lebar (ruang aman minimal 780 px) kartu membentuk busur 9 kartu; pada layar sempit menjadi kisi 3x3 agar kesembilan kartu tetap terbaca. Kartu berhenti sesaat di posisi melebar.
+  3. **Kocok saling timpa:** kartu berkumpul ke tengah, terbelah menjadi paket kiri (5 kartu) dan kanan (4 kartu), lalu menyilang saling timpa dalam tiga lintasan. Setiap lintasan mempertemukan kedua paket di tengah dengan offset vertikal dan rotasi, sehingga kartu benar-benar bertumpuk saat menyilang.
+  4. **Berterbangan ke segala arah:** dari tumpukan tengah, kesembilan kartu melesat radial ke sembilan arah berbeda sampai tepi ruang aman (atas, kanan, bawah, kiri, dan diagonal), dengan rotasi dan yaw berbeda; semuanya tetap di dalam layar dan tidak menabrak header, panel, atau footer.
+  5. **Satu kartu terpilih:** kartu utama kembali ke tengah pada ukuran penuh, sementara delapan kartu lain berhenti di tepi; cincin emas dan kilau menandai kartu pilihan. Tidak ada kartu yang terpotong.
+  6. **Terbuka:** kartu pilihan membuka lipatan 3D 180 derajat dengan overshoot (bukan putaran 540 derajat), lalu crest, kicker, nama Unit Kerja per kata, garis emas, hadiah, dan footer tersusun; tiga cincin, sinar emas `fixed` satu layar, dan 22 percikan mengiringi. Delapan kartu lain memudar ke 0,2 di tepi.
+- **Durasi:** metadata `anticipateMs: 3000`, `revealMs: 1300`. Gerak aktual 3000 ms antisipasi + 1144 ms reveal = **4,14 detik**, di bawah 5 detik; tidak perlu pause control. Wall-clock alur nyata termasuk jaringan dan modal 4,36-4,83 detik.
+- **Mobile:** tombol Tarik Kartu berada di bawah panggung, sehingga sebelum animasi dimulai panggung digulir ke tampilan (tepi atas 16 px). Tanpa ini, klik tombol di 390 px membuat panggung berada di atas viewport. `focusStage()` juga dipanggil pada reveal, sehingga reduced motion tetap menampilkan kartu terbuka di tengah.
+- **Reduced motion:** antisipasi dilewati dan reveal `durationMs: 0`; kartu pilihan langsung tampil terbuka di tengah, delapan kartu lain di tepi, tanpa animasi berjalan.
+- **Aset dan data:** tanpa aset baru atau dihapus; punggung kartu memakai `kartu-back.svg` yang sudah ada; hadiah dan nama berasal dari state nyata; tidak ada angka karangan.
+
+### 13.2 Perubahan
+
+- `public/js/variants/kartu.js`: ditulis ulang. 8 kartu belakang + 1 kartu utama; pose tumpuk, pose melebar adaptif (busur atau kisi 3x3), pose paket kocok kiri-kanan dengan tiga lintasan, pose sebar radial 9 arah, pose akhir kartu terpilih; `focusStage()`; flip 180 derajat dengan overshoot; kartu belakang memudar; `handleResize()` menghitung ulang saat hasil; `reset()` mengembalikan tumpukan rapat.
+- `public/js/variants/index.js`: deskripsi, status, dan timing Kartu Terpilih (3,0 + 1,3 detik; "Tarik Kartu untuk membuka dek", "Kartu melebar, dikocok, lalu berterbangan", "Kartu pilihan kembali dan terbuka").
+- `public/variants.css`: opasitas kartu belakang saat hasil 0,2; guard `--choreo-version: 7`.
+- `public/js/variants/_shared.js`: guard 7.
+- Dokumentasi: README, laporan ini, addendum spec/plan, dan gambar `kartu-koreografi.png`, `kartu-terpilih.png`, `koreografi-tiga-varian.png`, `11-varian.png`.
+- Tidak ada perubahan backend, API, database, admin, atau varian lain.
+
+### 13.3 Verifikasi
+
+- **Slow motion 0,15x, 1920x1080 (10 sampel + 3 tangkapan lintasan kocok):**
+  - Idle: 9 kartu, pusat x 636-667 (tumpuk), 0 kartu di luar layar, 0 tabrakan.
+  - Melebar: 9 pusat unik x 132-1025, bounds x 33-1125, y 380-670; 0 di luar layar, 0 tabrakan panel/header/footer; 8 pasang kartu bersinggungan di busur.
+  - Kocok: paket kiri x 412 dan kanan x 892; pada titik tengah lintasan, 9 kartu berkumpul di sekitar pusat (x 645-659, y 505-604), **36 pasang kartu saling timpa**, 0 di luar layar; tiga lintasan terdeteksi.
+  - Berterbangan: 9 kartu di 4 kuadran, sebaran x 877 px dan y 585 px; bounds x 75-1092, y 150-955; 0 di luar layar, 0 tabrakan.
+  - Terpilih: kartu utama di pusat (652, 551); 8 kartu lain di tepi; 0 di luar layar, 0 tabrakan.
+  - Terbuka: class `is-revealed`, `is-flipped`; opasitas crest, kicker, unit, prize, foot = 1; kartu 320x471 di tengah; kartu belakang 0,2; 0 error.
+- **Tujuh viewport tambahan (1440, 1280, 1024, 768, 390, 360, 320; plus 1920 di slow motion):** pada idle, melebar, terpilih, dan hasil: 9 kartu; 0 kartu di luar layar; 0 tabrakan panel, header, atau footer; tanpa overflow horizontal. Melebar: 9 pusat unik di semua lebar; 1920/1440 memakai busur, 1280/1024/768/390/360/320 memakai kisi 3x3. Kartu terbuka di dalam layar: 320 px 184x271, 390 px 229x337, 1440 px 320x471. Tidak ada teks keluar dari kartu; nama panjang muat.
+- **Alur nyata (DB tes, 4 undian):**
+  - Desktop 1920: Fakultas Kedokteran / Mobil 2023 (4,83 dtk), Fakultas Kedokteran Gigi / Mobil 2026 (4,41 dtk), Fakultas Ilmu Sosial dan Ilmu Politik / Mobil 2026 (4,36 dtk). Nama 3 baris muat di kartu 320x471; kartu di dalam layar; tidak menabrak panel; modal fokus `resultContinue`; Escape mengembalikan fokus ke `spinButton`; kartu kembali ke tumpukan 9 (sebaran pusat 31 px); 0 error.
+  - Mobile 390: Fakultas Ilmu dan Teknologi Kesehatan / Mobil 2026 (4,69 dtk); panggung digulir (scrollY 58); kartu 229x337 di dalam layar; nama 3 baris muat; modal; Escape; tumpukan kembali; 0 error.
+  - Preview nyata: modal terbuka 4,77 detik setelah klik; setelah Escape animasi 0; 0 error.
+- **Reduced motion:** 1920 dan 390: idle 0 animasi; kartu terbuka 283 ms / 260 ms; kartu di dalam layar; 0 animasi berjalan; modal dan fokus benar; setelah Escape 0 animasi dan fokus kembali.
+- **Idle:** 0 animasi berjalan pada semua lebar; tidak ada loop CSS atau rAF baru.
+- **Guard 7:** sentinel 6 disuntikkan di halaman preview; pemanggilan `ensureChoreographyStyles()` memuat ulang halaman; hasil versi 7, satu panggung, 0 animasi.
+- **Kontras kartu (diwarisi dari desain wajah kartu):** nama Unit Kerja 13,15-15,17:1; kicker emas 4,54-5,24:1; hadiah sekitar 4,77:1; footer 6,18:1.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan diulang di tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` semua file JS lulus.
+- **Screenshot:** `kartu-koreografi.png` (8 fase: tumpuk, melebar, kocok bertumpuk, kocok menyilang, berterbang, terpilih, mulai terbuka, hasil), `kartu-terpilih.png` (FISIP nyata), `koreografi-tiga-varian.png` (baris Kartu diperbarui), `11-varian.png` (ubin Kartu diperbarui).
+
+### 13.4 antislop Delivery Gate (lingkup: panggung Kartu Terpilih)
+
+Laporan **scoped** untuk edit satu panggung; blok di luar edit tidak berubah.
+
+**Hard Gate**
+
+- **R-02 PASS:** copy baru tanpa em dash; emoji 0; pesan status dan deskripsi memakai kalimat langsung.
+- **R-03 PASS:** 1920-320 diuji; 0 overflow; 9 kartu tidak terpotong; kartu 320-390 di dalam layar; target sentuh tidak berubah (44 px); mobile digulir ke panggung sebelum animasi.
+- **R-17 PASS:** 9 kartu = 9 undian; nama dan hadiah dari state; tidak ada angka karangan.
+- **R-18 PASS:** tidak ada testimoni.
+- **R-23 PASS:** tanpa aset baru; punggung kartu dan rosette yang ada dipakai ulang.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** teks wajah kartu 4,54:1 ke atas; label kecil dan hadiah tetap di atas AA.
+- **R-26 PASS:** tombol Tarik Kartu, modal, Lanjut, Tutup pratinjau, dan Escape berfungsi; tidak ada kontrol mati.
+- **R-27 PASS:** idle, berjalan, preview, hasil, modal, gagal panggung, dan koneksi gagal tetap memiliki state yang jelas; tidak ada state baru yang kosong.
+- **R-28 PASS:** tidak ada FAQ.
+- **R-32 PASS:** modal fokus, Escape, pengembalian fokus; skip link dan ring fokus dari bagian 12 tetap berlaku.
+- **R-33 PASS:** perubahan di sumber; tidak ada skrip patch; salinan kerja dibersihkan.
+- **R-34 PASS:** tema terang tetap; tidak ada klaim toggle tema.
+- **R-35 PASS:** dijalankan; 4 undian nyata desktop/mobile, preview, reduced, 8 lebar; 0 error.
+- **R-36 PASS:** semua klaim disertai pengukuran; jumlah lintasan, durasi, dan jumlah kartu sesuai kode.
+- **R-37 PASS:** arah dan dial sudah ada; urutan baru mengikuti permintaan operator dan bahasa gerak kartu.
+- **R-38 PASS:** tidak ada konten karangan.
+- **R-39 PASS:** kontrol native; reduced motion melewati seluruh koreografi; gerak 4,14 detik (di bawah 5 detik); tidak ada loop idle; kartu tidak beranimasi di luar layar mobile.
+- **R-40 PASS:** tanpa media atau skrip pihak ketiga; animasi hanya `transform` dan `opacity`; 9 kartu memakai elemen yang sudah ada.
+
+**Purpose-Gate**
+
+- **R-01 PASS:** hijau-emas adalah identitas; sinar emas menandai hasil, bukan latar default.
+- **R-04 PASS:** motif matahari/rosette dan punggung kartu adalah identitas kartu; tidak ada ikon generik baru.
+- **R-06 PASS:** Sora, DM Sans, dan IBM Plex Mono dipertahankan; tidak ada tipografi baru.
+- **R-07 PASS:** tidak ada grid atau dot pattern dekoratif; orbit adalah motif seremoni.
+- **R-08 PASS:** panah tetap hanya di tombol aksi utama.
+- **R-09 PASS:** tidak ada badge baru; pill hadiah adalah label hadiah nyata.
+- **R-10 PASS:** tidak ada glassmorphism baru.
+- **R-12 PASS:** bayangan kartu menandai elevasi kartu yang terbang dan kartu terpilih; tidak ada bayangan baru di luar kartu.
+- **R-13 PASS:** glow terbatas pada cincin, percikan, sinar hasil, dan kilau kartu.
+- **R-14 PASS:** N/A; kartu adalah objek permainan, bukan kartu fitur.
+- **R-19 PASS:** tiap fase punya tujuan: menunjukkan 9 kartu, mengocok, menyebar, memilih, membuka; tidak ada gerak hias; tidak ada loop idle.
+- **R-22 PASS:** N/A; tidak ada ilustrasi baru.
+
+**Liveliness**
+
+- **PASS** dial ENERGY 3 / RHYTHM 3 / MOTION 3; urutan enam gerak terasa sebagai satu pertunjukan.
+- **PASS** satu fokus: kartu pilihan; kartu lain memudar ke tepi.
+- **PASS** whitespace terstruktur: tumpukan di tengah, melebar ke tepi, kartu terpilih kembali ke pusat.
+- **PASS** satu aksen emas: cincin, sinar, dan kilau pada momen terpilih.
+- **PASS** motif identitas: punggung kartu bermatahari, rosette, emas-hijau.
+- **PASS** alasan tiap fase tertulis di 13.1.
+
+**Craftsmanship & Quality Locks**
+
+- **C-1 PASS:** setiap fase punya alasan di 13.1.
+- **C-2 PASS:** semua kontrol berfungsi; hasil nyata mengikuti state.
+- **C-3 PASS:** tidak ada elemen baru yang hanya mengisi ruang; panggung tetap satu.
+- **C-4 PASS:** state, lebar, reduced, keyboard, dan modal diuji.
+- **C-5 PASS:** data nyata; tidak ada klaim karangan.
+- **R-05 PASS:** panggung tunggal, bukan template.
+- **R-11 PASS:** radius kartu 20 px, panel 28-32 px, tombol 18 px; bukan semua pill.
+- **R-15 PASS:** CTA "Tarik Kartu" spesifik.
+- **R-16 PASS:** tanpa buzzword.
+- **R-20 PASS:** identitas UNJANI dan kartu hijau-emas tidak dapat ditukar dengan produk lain.
+- **R-21 PASS:** tema terang; tidak ada dark mode yang dijanjikan.
+- **R-29 PASS:** hijau, emas, krem, netral.
+- **R-30 PASS:** tidak meniru produk populer.
+- **R-31 PASS:** alasan urutan, layout adaptif, durasi, fokus kartu, dan reduced motion tertulis.
+- **UI checklist PASS:** tanpa emoji; bukan template; satu panggung; aksi nyata; gerak sesuai dial; glow/radius/shadow terukur; state dan breakpoint diuji.
+- **Human checklist PASS:** kontras 4,54-15,17:1; fokus dan Escape tetap; reduced motion; kartu terbuka tampil utuh di mobile; tidak ada input baru.
+- **Layoutmobile checklist PASS:** 320, 360, 390, 768 diuji; tanpa overflow; kartu utuh; panggung digulir sebelum animasi; tanpa hover-only.
+- **Copywriting checklist PASS:** deskripsi dan status spesifik; tanpa em dash; tanpa buzzword; angka nyata.
+- **Code comment checklist PASS:** hanya komentar lama yang relevan; tidak ada komentar dekoratif baru.
+
+**Blok di luar edit (tidak berubah):** halaman utama dan auditnya (bagian 12), Roda, Amplop, Tipografi, delapan varian lain, panel admin, API, database. Semua tetap mengikuti laporan sebelumnya; guard 7 hanya memaksa reload saat tab lama memuat modul varian.
+
+### 13.5 Deployment
+
+- Yang berubah: `public/js/variants/kartu.js`, `public/js/variants/index.js`, `public/js/variants/_shared.js` (guard 7), `public/variants.css`, README, dokumen, dan gambar.
+- Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 2/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
+- Tab Kartu yang sudah terbuka masih memegang koreografi lama; **muat ulang sekali** untuk memuat urutan baru. Guard 7 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup; deskripsi kartu admin baru tampil setelah restart berikutnya.
+- Gate: **PASS** seluruh blok 13.4; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.
