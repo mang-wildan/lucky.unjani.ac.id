@@ -438,3 +438,13 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 3. **CSS:** hapus aturan `.variant-status*`; footer satu baris terpusat; guard 8.
 4. **Verifikasi:** footer satu anak di 8 lebar; Roda menyesuaikan (panggung 873 px, tanpa tabrakan); preview tetap jelas; mobile 390 tanpa overflow; ringkasan dan screenshot utama diperbarui; 35 test.
 5. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab lama refresh sekali.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
+
+1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
+2. **JS:** hapus `eventPill`, `eventPillText`, `statePillLabels`, `updateEventPill()`, dan pemanggilannya.
+3. **CSS:** hapus aturan `.event-pill*`, keyframes pulse, aturan mobile, dan selektor dot di reduced-motion/Roda; guard 9.
+4. **Verifikasi:** normal, draft, selesai, preview, Roda, mobile 390/360/320, guard 9; tanpa "Acara berlangsung" di body; 35 test; screenshot utama, 11 varian, modal, ringkasan diperbarui.
+5. **Deployment:** salin aset statis tanpa restart; event operator tetap berjalan; tab lama refresh sekali.

@@ -286,48 +286,6 @@
   letter-spacing: 0.12em;
 }
 
-.event-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  padding: 6px 0;
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.82vw, 0.8rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.event-pill-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gold);
-}
-
-.event-pill[data-status="running"] .event-pill-dot {
-  background: var(--green);
-}
-
-.event-pill[data-status="running"] {
-  color: var(--text);
-}
-
-.event-pill[data-status="finished"] .event-pill-dot {
-  background: var(--gold);
-}
-
-.event-pill[data-status="preview"] {
-  color: var(--gold);
-}
-
-.event-pill[data-status="preview"] .event-pill-dot {
-  background: var(--gold);
-}
-
 .front-v2 .front-main {
   padding-top: clamp(14px, 2vh, 24px);
   overflow-x: clip;
@@ -627,10 +585,6 @@
 
   .front-v2 .brand h1 {
     font-size: clamp(1.18rem, 5.8vw, 1.55rem);
-  }
-
-  .front-v2 .event-pill {
-    display: none;
   }
 
   .front-v2 .stage-mount::before {
@@ -3119,17 +3073,6 @@
   }
 }
 
-@keyframes event-pill-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 4px rgba(18, 115, 66, 0.12);
-  }
-
-  50% {
-    box-shadow: 0 0 0 7px rgba(18, 115, 66, 0.04);
-  }
-}
-
 @keyframes boot-logo-breathe {
   0%,
   100% {
@@ -3249,7 +3192,6 @@
   .boot-ring,
   .boot-spark,
   .boot-logo,
-  .event-pill-dot,
   .result-card-aura,
   .front-v2 .dot.is-current,
   .roda-pointer,
@@ -3311,7 +3253,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 8;
+  --choreo-version: 9;
 }
 
 .rosette-badge img {
@@ -4472,7 +4414,6 @@
 }
 
 .front-page.is-roda-stage .stage-mount::before,
-.front-page.is-roda-stage .event-pill-dot,
 .front-page.is-roda-stage .dot.is-current,
 .front-page.is-roda-stage .result-card-aura {
   animation: none !important;

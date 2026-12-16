@@ -456,6 +456,15 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-16: Header Tanpa Status "Acara berlangsung"
+
+1. **Penghapusan:** blok `.event-pill` di header dihapus seluruhnya: titik status dan teks "Acara berlangsung"/"Belum dimulai"/"Acara selesai"/"Mode pratinjau".
+2. **Sumber status:** status undian tetap di panel kontrol; mode pratinjau di status panel dan eyebrow modal; state selesai di ringkasan. Header kini hanya brand.
+3. **Kode:** referensi `eventPill`, `eventPillText`, `statePillLabels`, dan `updateEventPill()` dihapus; 60 baris CSS status dihapus; guard `--choreo-version: 9`.
+4. **Verifikasi:** 8 lebar, normal, draft, selesai, preview, Roda, guard 9, 35 test; Gate antislop scoped PASS di laporan verifikasi bagian 15.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

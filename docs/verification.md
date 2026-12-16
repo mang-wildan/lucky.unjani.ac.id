@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, lalu **penghapusan blok status tampilan di footer layar depan**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -99,7 +99,7 @@ Verifikasi tambahan:
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
 - Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 7`, `drawn = 6/9`, `display_variant = 'kartu'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 8` (lihat bagian 14).
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 9` (lihat bagian 15).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -630,4 +630,60 @@ Laporan **scoped** untuk edit satu komponen; blok di luar edit tidak berubah.
 - Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 6/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
 - Tab lama perlu **muat ulang sekali** untuk menghilangkan footer status; guard 8 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup.
 - Gate: **PASS** seluruh blok 14.3; tidak ada FAIL.
+
+## 15. Amendemen 2026-12-16: Penghapusan Status "Acara berlangsung" di Header
+
+Permintaan operator: hapus blok `.event-pill` di header (titik status dan tulisan "Acara berlangsung"). Mode antislop tetap **DURING**.
+
+### 15.1 Perubahan
+
+- `public/index.html`: blok `<div class="event-pill" id="eventPill" data-status="loading">` beserta dot dan teks dihapus. Header kini hanya berisi brand.
+- `public/js/front.js`: referensi `eventPill` dan `eventPillText`, objek `statePillLabels`, fungsi `updateEventPill()`, dan pemanggilannya dihapus. Status undian tetap di panel kontrol (`#statusText`), status pratinjau di panel dan modal, dan state selesai di ringkasan.
+- `public/variants.css`: seluruh aturan `.event-pill*`, keyframes `event-pill-pulse`, aturan mobile `.event-pill`, dan selektor `.event-pill-dot` di aturan reduced-motion/Roda dihapus. Guard dinaikkan ke 9.
+- `public/js/variants/_shared.js`: guard 9.
+- Dokumentasi: README, laporan ini, addendum spec/plan; gambar `halaman-utama-desktop.png`, `halaman-utama-mobile.png`, `11-varian.png`, `modal-hasil-desktop.png`, `modal-hasil-mobile.png`, `ringkasan-desktop.png`, dan `ringkasan-mobile.png` diperbarui. Storyboard dan hero panggung yang menampilkan header lama tetap menjadi bukti koreografi; chrome terbaru ada di gambar utama, 11 varian, modal, dan ringkasan.
+- Tidak ada perubahan backend, API, database, admin, atau varian lain.
+
+### 15.2 Verifikasi
+
+- **Normal 1920×1080:** header hanya 1 anak (brand), tinggi 109 px, tanpa overflow; `#eventPill`, `.event-pill`, `#eventPillText` tidak ada; teks "Acara berlangsung" tidak ada di body; status panel "Tekan Tarik Kartu untuk membuka dek."; Kartu tetap 9 kartu; footer satu baris; tanpa overflow; idle 0 animasi; 0 error.
+- **Preview desktop:** tanpa pill; status panel "Mode pratinjau: coba animasi tanpa mengubah acara."; tombol Tarik Kartu berfungsi; modal fokus `resultContinue`; Escape menutup modal dan fokus kembali ke `spinButton`; animasi setelah tutup 0; 0 error.
+- **Draft:** tanpa pill; status "Menunggu panitia memulai undian."; tombol nonaktif; 0 animasi; 0 error.
+- **Selesai:** tidak ada teks "Acara selesai" di header; ringkasan 9 kartu tampil; footer satu baris; tanpa overflow; 0 animasi; 0 error.
+- **Roda:** panggung 873 px, footer di bawahnya; header 109 px; tanpa pill; tanpa overflow; idle 0.
+- **Mobile 390/360/320:** header hanya brand; brand 350/320/280 px di dalam layar tanpa overflow; footer satu baris; tanpa pill; `scrollHeight` 1024/1016/1006; 0 error.
+- **1440, 1280, 1024, 768:** header hanya 1 anak, tinggi 106/101/91/82 px, tanpa overflow; tanpa pill; tanpa overflow horizontal; idle 0.
+- **Guard 9:** sentinel 8 disuntikkan di halaman preview; `ensureChoreographyStyles()` memuat ulang; versi 9, satu panggung, 0 animasi, tanpa pill.
+- **Test:** `npm test` 35/35 lulus di salinan kerja dan tree live; `npm audit --omit=dev` 0 vulnerability; `node --check` 31 file lulus.
+
+### 15.3 antislop Delivery Gate (lingkup: penghapusan status di header)
+
+Laporan **scoped** untuk edit satu komponen; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada copy baru; tidak ada em dash; teks "Acara berlangsung" hilang.
+- **R-03 PASS:** 320-1920 diuji; header hanya brand, tidak overflow; tanpa overflow horizontal; mobile 390/360/320 bersih.
+- **R-23 PASS:** tidak ada aset baru atau dihapus.
+- **R-24 PASS:** tidak ada tautan navigasi yang berubah.
+- **R-25 PASS:** tidak ada teks baru; brand tetap memakai kontras yang sudah lolos.
+- **R-26 PASS:** tombol, modal, Escape, skip link tetap berfungsi; tidak ada kontrol mati.
+- **R-27 PASS:** draft, running, selesai, preview, dan error tetap memiliki pesan di panel/modal/ringkasan; mode pratinjau tetap jelas tanpa pill.
+- **R-32 PASS:** fokus, Escape, skip link tidak berubah.
+- **R-33 PASS:** perubahan di sumber; tanpa skrip patch; salinan kerja dibersihkan.
+- **R-35 PASS:** dijalankan; normal, draft, selesai, preview, Roda, mobile, guard; 0 error.
+- **R-36, R-37, R-38 PASS:** tanpa klaim atau konten karangan; arah visual tetap.
+- **R-39 PASS:** tanpa animasi baru atau loop; elemen yang dihapus justru menghilangkan titik status; reduced motion tetap; target tersisa tetap ≥44 px.
+- **R-40 PASS:** tanpa media atau skrip baru.
+- **Purpose-Gate:** tidak ada teknik visual baru; menghapus status duplikat di header menyisakan satu sumber status di panel kontrol. **R-09 PASS:** badge/status dekoratif di header hilang; status yang tersisa di panel dan modal membawa informasi nyata. **R-13 PASS:** glow dot status ikut hilang; tidak ada pengganti.
+- **Liveliness PASS:** fokus tetap pada panggung dan panel; header menjadi identitas brand yang tenang. Satu status utama di panel, bukan dua.
+- **Craftsmanship PASS:** C-1 alasan jelas (permintaan operator; menghindari status ganda); C-2 tidak ada kontrol mati; C-3 tidak ada elemen pengisi; C-4 semua state/lebar diuji; C-5 tidak ada data karangan. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30, R-31 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tanpa emoji; header terbaca; target dan fokus tetap; mobile tanpa overflow; komentar tidak bertambah.
+
+**Blok di luar edit:** halaman utama selain header, audit bagian 12, footer bagian 14, Kartu bagian 13, Roda, varian lain, admin, API, database. Guard 9 hanya memaksa reload saat tab lama memuat modul varian.
+
+### 15.4 Deployment
+
+- Yang berubah: `public/index.html`, `public/js/front.js`, `public/variants.css`, `public/js/variants/_shared.js` (guard 9), README, dokumen, dan gambar.
+- Server live tidak di-restart. Saat pemeriksaan akhir, event operator berjalan dengan `runId = 7`, `drawn = 6/9`, tampilan aktif **Kartu Terpilih**. State tidak disentuh oleh verifikasi.
+- Tab lama perlu **muat ulang sekali** untuk menghilangkan status header; guard 9 memuat ulang otomatis saat tab lama beralih varian. Sesi admin tetap hidup.
+- Gate: **PASS** seluruh blok 15.3; tidak ada FAIL.
 - Database pengembangan tidak disentuh oleh verifikasi ini; semua undian uji dilakukan di `unjani_undian_test`.

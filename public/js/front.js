@@ -24,8 +24,6 @@ const totalRounds = byId('totalRounds');
 const progressDots = byId('progressDots');
 const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
-const eventPill = byId('eventPill');
-const eventPillText = byId('eventPillText');
 const resultDialog = byId('resultDialog');
 const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
@@ -42,13 +40,6 @@ const MOCK_WINNER = { unit: 'Fakultas Contoh', label: 'Mobil Contoh' };
 const params = new URLSearchParams(window.location.search);
 const previewVariant = findVariant(params.get('preview'));
 const previewMode = Boolean(previewVariant);
-
-const statePillLabels = {
-  loading: 'Menyiapkan acara',
-  draft: 'Belum dimulai',
-  running: 'Acara berlangsung',
-  finished: 'Acara selesai'
-};
 
 let state = {
   status: 'loading',
@@ -131,18 +122,6 @@ function showToast(message) {
   }, 5000);
 }
 
-function updateEventPill() {
-  if (!eventPill) return;
-  if (previewMode) {
-    eventPill.dataset.status = 'preview';
-    eventPillText.textContent = 'Mode pratinjau';
-    return;
-  }
-  const status = state.status;
-  eventPill.dataset.status = status;
-  eventPillText.textContent = statePillLabels[status] || statePillLabels.loading;
-}
-
 function updateVariantChrome(variant) {
   document.body.dataset.variant = variant.id;
   document.title = `Undian Fakultas UNJANI - ${variant.name}`;
@@ -201,8 +180,6 @@ function showStage() {
 }
 
 function renderState() {
-  updateEventPill();
-
   if (previewMode) {
     document.body.dataset.view = 'preview';
     showStage();
