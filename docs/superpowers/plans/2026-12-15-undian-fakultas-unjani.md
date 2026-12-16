@@ -377,3 +377,13 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 4. **Shared:** `setMaskedWords` dan `rosetteBadge` di `_shared.js`; motif `seal-rosette.svg` dan `kartu-back.svg`; deskripsi/timing di `index.js`.
 5. **Verifikasi:** 35 test lulus; alur nyata tiga varian di DB tes; teks panjang desktop/mobile; reduced motion; preview slow-motion; screenshot storyboard dan hero; 11-varian dan admin diperbarui.
 6. **Deployment:** salin aset statis ke server live tanpa restart; server live tidak dihentikan agar acara operator tetap berjalan.
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
+
+1. **Rancang ulang `kartu.js`:** pose sebar 8 kartu, pose istirahat, 22 percikan, 3 cincin, sinar, keyframe kocok → riffle → lempar → sebar → formasi; reveal flip 540° dua lapis dengan tumble dan konten bertahap; pose akhir di-inline dan state `is-shuffled`/`is-revealed`/`is-flipped`.
+2. **`variants.css`:** `.kartu-rays` dengan `conic-gradient` dan mask; opacity kartu belakang 0,84 saat sebar dan 0,66 saat hasil; blok reduced-motion `.front-v2 *` mematikan animasi/transisi agar state akhir instan; guard `--choreo-version: 3`.
+3. **`index.js`:** deskripsi, teks status, dan timing Kartu Terpilih (3,3 dtk + 1,9 dtk).
+4. **Verifikasi:** 35 test lulus; tiga undian nyata di DB tes (5,9–6,2 dtk) termasuk nama panjang; mobile 390×844; reduced motion (0 animasi, flip final, sinar 0,62); guard v3; screenshot storyboard Kartu 8 fase, storyboard tiga panggung, hero, dan admin.
+5. **Deployment:** salin aset statis ke live tanpa restart; event operator tetap berjalan.

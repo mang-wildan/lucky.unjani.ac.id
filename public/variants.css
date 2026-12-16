@@ -3461,7 +3461,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 2;
+  --choreo-version: 3;
 }
 
 .rosette-badge img {
@@ -3971,6 +3971,33 @@
   transform: translate(-50%, -50%);
 }
 
+.kartu-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  display: block;
+  width: min(148%, 1120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(245, 197, 24, 0) 0deg 7deg,
+    rgba(245, 197, 24, 0.22) 7deg 10deg,
+    rgba(245, 197, 24, 0) 10deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0 30%, rgba(0, 0, 0, 0.35) 54%, transparent 74%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0 30%, rgba(0, 0, 0, 0.35) 54%, transparent 74%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(0deg) scale(0.8);
+}
+
+  .vm-kartu.is-revealed .kartu-rays {
+  opacity: 0.62;
+  transform: translate(-50%, -50%) rotate(34deg) scale(1.08);
+}
+
 .kartu-back,
 .kartu-main {
   top: 50%;
@@ -4017,11 +4044,15 @@
 }
 
 .vm-kartu.is-chosen .kartu-back {
-  opacity: 0.68;
+  opacity: 0.78;
+}
+
+.vm-kartu.is-shuffled .kartu-back {
+  opacity: 0.84;
 }
 
 .vm-kartu.is-revealed .kartu-back {
-  opacity: 0.36;
+  opacity: 0.66;
 }
 
 .kartu-main {
@@ -4574,5 +4605,14 @@
     font-size: 0.52rem;
     letter-spacing: 0.18em;
     padding: 7px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .front-v2 *,
+  .front-v2 *::before,
+  .front-v2 *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

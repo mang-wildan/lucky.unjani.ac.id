@@ -9,7 +9,7 @@ Aplikasi web seremonial undian hadiah fakultas UNJANI. Admin mengisi **Nama** un
 - Pemilihan rahasia 2 penerima Mobil 2023 dari peserta aktif.
 - Urutan undian A–Z berdasarkan **Nama** dihitung server dan dibekukan saat acara dimulai.
 - Panggung proyektor dengan **11 varian animasi** (kocok bola, papan split-flap, amplop, kartu, papan marmer, brankas, tirai, nota cetak, tipografi kinetik, domino, dan roda undian), tombol aksi sesuai varian, modal hasil, konfeti, dan ringkasan akhir.
-- **Koreografi baru untuk tiga panggung:** Amplop Bersegel (saring, pilih, pecah segel, buka surat), Kartu Terpilih (riffle, kartu terangkat, balik 3D), dan Tipografi Kinetik (poster tiga kata, huruf menari, hasil tersusun). Semua dipicu tombol, tanpa loop baru di ketiga panggung.
+- **Koreografi baru untuk tiga panggung:** Amplop Bersegel (saring, pilih, pecah segel, buka surat), Kartu Terpilih (dek dikocok, kartu bertebaran ke formasi sayap, kartu pilihan berputar 3D dua lapis, lalu semuanya berhenti saat hadiah muncul), dan Tipografi Kinetik (poster tiga kata, huruf menari, hasil tersusun). Semua dipicu tombol, tanpa loop baru di ketiga panggung.
 - Panel **Tampilan Layar Depan** di admin untuk memilih satu dari 11 tampilan; layar depan mengikuti perubahan secara otomatis tanpa reload dan tanpa mereset acara. Tersedia juga **mode pratinjau aman** (`/?preview=<kunci>`) untuk mencoba animasi tanpa memanggil undian sungguhan.
 - Backend sebagai satu-satunya penentu pemenang; spin berjalan dalam transaksi dengan row lock dan constraint unik.
 - Monitor admin real-time sederhana, undo undian terakhir, reset acara, audit log, dan ekspor CSV.
@@ -28,7 +28,7 @@ Setiap kartu di admin memiliki tautan **Pratinjau** ke `/?preview=<kunci>` (misa
 | 01 | Kocok Bola | Drum kaca hijau, 9 bola gading menggelinding, satu bola emas jatuh ke nampan kuningan. |
 | 02 | Papan Putar | Papan split-flap hijau tua; huruf berputar lalu mengunci Unit Kerja dan hadiah. |
 | 03 | Amplop Bersegel | Sembilan amplop bersegel emas disaring dan dikipas; satu terpilih, segel lilinnya pecah, flap terbuka, lalu surat hasil terangkat dan terbuka. Font display Cormorant Garamond. |
-| 04 | Kartu Terpilih | Dek 9 kartu hijau di-riffle dalam dua paket, kartu terpilih terangkat dan berputar 3D, lalu wajah hasilnya tersusun. Punggung kartu memakai ornamen foil SVG. |
+| 04 | Kartu Terpilih | Dek 9 kartu hijau dikocok, lalu 8 kartu bertebaran ke formasi sayap mengelilingi kartu pilihan. Kartu pilihan berputar 3D dua lapis dengan cincin, sinar emas, dan percikan, lalu semua kartu berhenti saat wajah hadiah tersusun. Punggung kartu memakai ornamen foil SVG. |
 | 05 | Papan Marmer | Papan pegas dengan 9 nampan kuningan; marmer emas meluncur dan meninggalkan jejak. |
 | 06 | Brankas | Brankas bundar dengan tiga dial; dial berputar, pintu terbuka, plakat hasil muncul. |
 | 07 | Tirai Seremoni | Tirai beludru hijau dalam panggung; tirai membuka ke kartu hasil. |
@@ -44,10 +44,10 @@ Ikon 11 varian dan ornamen orbit adalah SVG vektor lokal tanpa font/gambar ekste
 ### Koreografi Tiga Panggung
 
 - **Amplop Bersegel:** kipas amplop rapat ke tengah, terbuka lebar bergelombang dengan sapuan cahaya, lalu amplop terpilih terangkat. Saat dibuka, segel lilin hijau-nya pecah menjadi dua, flap membuka 3D, cahaya dan percikan keluar, surat naik sambil membuka lipatan, lalu crest, nama Unit Kerja, dan hadiah muncul bertahap.
-- **Kartu Terpilih:** kipas menutup menjadi dek, terbelah menjadi dua paket, di-riffle saling menyilang, lalu membuka kembali. Kartu pilihan terangkat dan berputar 3D dengan overshoot; wajah kartu menampilkan crest, nama Unit Kerja, garis emas, hadiah, dan footer ornamen.
+- **Kartu Terpilih:** kipas menutup menjadi dek, terbelah menjadi dua paket, di-riffle saling menyilang, lalu diledakkan keluar. Delapan kartu terbang dalam satu gelombang, berputar 3D, dan berhenti dalam formasi sayap mengelilingi kartu pilihan. Saat reveal, kartu pilihan terangkat dan berputar 3D dua lapis (540°) dengan tumble multi-sumbu, tiga cincin emas, sinar matahari, dan 22 percikan; kartu-kartu belakang menyelesaikan putarannya dan diam tepat saat kartu hadiah mendarat. Wajah kartu menampilkan crest, nama Unit Kerja per kata, garis emas, hadiah, dan footer ornamen. Durasi 3,3 detik + 1,9 detik.
 - **Tipografi Kinetik:** poster tiga kata menjadi kanvas kinetik. Huruf-huruf menyebar dan menyilang dalam gelombang, ticker emas-hijau melintas, cincin teks berputar, lalu hasil tersusun kata demi kata dengan garis emas dan hadiah yang muncul terakhir.
 
-Motif baru `public/img/motifs/seal-rosette.svg` dan `public/img/motifs/kartu-back.svg` dibuat khusus untuk panggung ini. Storyboard fase idle, aksi, dan hasil: [koreografi-tiga-varian.png](docs/screenshots/koreografi-tiga-varian.png). Hasil akhir: [Amplop Bersegel](docs/screenshots/amplop-bersegel.png), [Kartu Terpilih](docs/screenshots/kartu-terpilih.png), [Tipografi Kinetik](docs/screenshots/tipografi-kinetik.png).
+Motif baru `public/img/motifs/seal-rosette.svg` dan `public/img/motifs/kartu-back.svg` dibuat khusus untuk panggung ini. Storyboard fase idle, aksi, dan hasil: [koreografi-tiga-varian.png](docs/screenshots/koreografi-tiga-varian.png); urutan lengkap Kartu Terpilih: [kartu-koreografi.png](docs/screenshots/kartu-koreografi.png). Hasil akhir: [Amplop Bersegel](docs/screenshots/amplop-bersegel.png), [Kartu Terpilih](docs/screenshots/kartu-terpilih.png), [Tipografi Kinetik](docs/screenshots/tipografi-kinetik.png).
 
 ## Teknologi
 
@@ -289,7 +289,7 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - **Urutan A–Z dibekukan saat mulai:** `assignments` menyimpan snapshot giliran dan hadiah; setelah itu konfigurasi dikunci.
 - **Spin setelah animasi:** panggung beranimasi dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
 - **11 varian di front, pilihan tampilan di server:** setiap varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`. Operator memilih tampilan di panel admin; pilihan disimpan di `events.display_variant`, dan `GET /api/state` hanya mengirim kunci `variant` ke publik. Layar depan mengganti modul secara dinamis lewat polling tanpa reload. Mode `?preview=` adalah jalur aman terpisah yang tidak pernah memanggil `POST /api/spin`. Hasil akhir tetap memakai modal dan ringkasan yang sama agar aksesibilitas dan alur operator konsisten.
-- **Koreografi sebagai pertunjukan:** tiga panggung utama dirancang dengan prinsip motion Jhey Tompkins (eksperimen CSS/WAAPI) dan Jakub Krehel (polish produksi), dengan frequency gate Emil Kowalski: tiap undian jarang dan disengaja, jadi koreografi boleh ekspresif (2,6–2,9 detik antisipasi, 1,5–1,6 detik reveal). Tidak ada animasi loop baru di ketiga panggung; semua gerak dipicu tombol dan berhenti di keadaan hasil. Hanya `transform`, `opacity`, `filter` ringan, dan `clip-path` yang dianimasikan; `prefers-reduced-motion` melewati seluruh koreografi panjang.
+- **Koreografi sebagai pertunjukan:** tiga panggung utama dirancang dengan prinsip motion Jhey Tompkins (eksperimen CSS/WAAPI) dan Jakub Krehel (polish produksi), dengan frequency gate Emil Kowalski: tiap undian jarang dan disengaja, jadi koreografi boleh ekspresif (2,6–3,3 detik antisipasi, 1,5–1,9 detik reveal). Tidak ada animasi loop baru di ketiga panggung; semua gerak dipicu tombol dan berhenti di keadaan hasil. Hanya `transform`, `opacity`, `filter` ringan, dan `clip-path` yang dianimasikan; `prefers-reduced-motion` melewati seluruh koreografi panjang dan mematikan transisi CSS di layar depan.
 - **Aman untuk halaman yang sudah terbuka:** modul koreografi baru memeriksa penanda `--choreo-version` di CSS. Bila halaman lama masih memegang CSS lama, halaman memuat ulang otomatis saat varian baru dipilih sehingga tidak ada campuran CSS lama dengan JS baru.
 - **Dua lapis anti-double-spin:** `runId` + `expectedDrawn` menolak layar basi; row lock event dan unique constraint melindungi integritas di DB.
 - **Latar putih, aksen hijau–emas, logo resmi:** logo yang diberikan pengguna dipakai di layar depan, login admin, topbar admin, dan favicon; tombol utama emas dengan teks hijau gelap agar kontras tinggi; font self-hosted dan tidak ada ketergantungan CDN saat acara.
@@ -315,6 +315,7 @@ Catatan: build dan deploy ke server CentOS/AApanel belum dijalankan di lingkunga
 - [Laporan verifikasi](docs/verification.md)
 - [Pratinjau 11 varian](docs/screenshots/11-varian.png)
 - [Storyboard koreografi tiga panggung](docs/screenshots/koreografi-tiga-varian.png)
+- [Koreografi Kartu Terpilih: kocok, sebar, berhenti](docs/screenshots/kartu-koreografi.png)
 - [Panel Tampilan Layar Depan di admin](docs/screenshots/admin-tampilan.png)
 - [Lembar aset ikon SVG dan ornamen orbit](docs/screenshots/ikon-varian.png)
 - [Amplop Bersegel](docs/screenshots/amplop-bersegel.png) · [Kartu Terpilih](docs/screenshots/kartu-terpilih.png) · [Tipografi Kinetik](docs/screenshots/tipografi-kinetik.png)

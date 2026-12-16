@@ -1,7 +1,7 @@
 # Design Doc — Undian Fakultas UNJANI
 
 - Tanggal: 2026-12-15
-- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16)
+- Status: **Disetujui 2026-12-15** (front tanpa PIN) — diimplementasikan dan diverifikasi; amendemen **Unit Kerja + Nama** dan logo resmi (2026-12-15), lalu **latar putih + hasil publik tanpa Nama** (2026-12-16), lalu **10 varian layar depan** (2026-12-16), lalu **11 varian + pilihan tampilan admin + mode pratinjau + lapisan motion** (2026-12-16), lalu **koreografi baru Amplop, Kartu, Tipografi + motif SVG** (2026-12-16), lalu **Kartu Terpilih versi mewah: kocok, sebar, berhenti saat hadiah** (2026-12-16)
 - Stack: Node.js + Express + MySQL
 - Target deploy: CentOS + AApanel
 
@@ -420,6 +420,19 @@ Keputusan implementasi:
 - **Status lama:** CSS `.wheel-*`, `public/js/wheel.js`, dan markup roda dihapus. Dokumen bagian awal yang menyebut roda merupakan catatan historis sebelum amendemen ini.
 
 Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
+
+---
+
+## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
+
+Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:
+
+1. **Kocok dan sebar.** Kipas menutup menjadi dek, terbelah dua paket, di-riffle, lalu 8 kartu belakang diledakkan keluar dalam satu gelombang. Setiap kartu berputar 3D penuh dan mendarat di formasi sayap mengelilingi kartu pilihan. Kartu utama terangkat dan hover di tengah; 22 percikan, cincin, sinar, dan sheen menyertai sebaran.
+2. **Berhenti saat hadiah muncul.** Saat reveal, kartu pilihan berputar 540° dua lapis dengan tumble `rotateZ`/`rotateX` dan overshoot; 3 cincin emas, sinar matahari, aura, dan 22 percikan mengiringi. Delapan kartu belakang menyelesaikan ayunan terakhir dan berhenti sekitar 0,84 durasi reveal, tepat saat kartu hadiah mendarat. Tidak ada loop; tableau akhir statis.
+3. **Durasi:** antisipasi 3,3 detik + reveal 1,9 detik. Properti animasi tetap `transform`/`opacity`; tidak ada animasi layout.
+4. **Reduced motion:** seluruh koreografi dilewati; kartu langsung berada pada tableau akhir (terbalik, formasi sayap, sinar 0,62). Blok reduced-motion mematikan semua transisi CSS di `.front-v2` agar perubahan kelas akhir berlaku seketika.
+5. **Guard CSS:** penanda dinaikkan ke `--choreo-version: 3`; halaman lama dengan CSS versi 1/2 memuat ulang otomatis saat modul baru dimuat.
+6. **Verifikasi:** 35 test lulus; tiga undian nyata di DB tes termasuk nama Unit Kerja panjang; mobile 390×844; reduced motion; 0 error. Detail di [laporan verifikasi](../../verification.md) bagian 9.
 
 ---
 
