@@ -1281,3 +1281,18 @@ Laporan **scoped** untuk perubahan merek, badge HADIAH, dan logo di pusat roda; 
 - **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol tetap berfungsi; C-3 tidak ada bagian pengisi; C-4 12 varian, Roda nyata/pratinjau, Kartu, mobile, reduced, login/admin, guard diuji; C-5 bukti nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
 
 **Blok di luar edit:** logika spin/backend, panel giliran, `nextUnit`, fanfare, durasi 35 detik/10 detik, pause, allowlist IP, ringkasan, database.
+
+### 24.4 Deployment
+
+- **Konteks acara:** saat deploy, acara produksi sedang **berjalan** (`runId 7`, `drawn 2/9`, tampilan `roda-lambat`, giliran berikutnya Fakultas Teknik); undian terakhir tercatat 14:14 WIB dan deploy dilakukan sekitar 14:22 WIB setelah tidak ada aktivitas undian beberapa menit. Restart tetap dilakukan karena template login/admin perlu dimuat ulang; tidak ada undian yang sedang berjalan saat restart.
+- **Deploy ke server 72:** commit kode `e1ebddd` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; `npm ci --omit=dev`; `systemctl restart undian-lucky`; service active; log start menampilkan "Undian Kendaraan Dinas UNJANI berjalan di http://127.0.0.1:3000".
+- **State produksi sebelum dan sesudah restart identik:** `status = running`, `drawn = 2/9`, `runId = 7`, `variant = 'roda-lambat'`, `nextUnit = 'Fakultas Teknik'`. Tidak ada hasil atau konfigurasi yang hilang; acara berlanjut dari undian ke-3. Sesi admin di memori berakhir karena restart; login admin berhasil kembali.
+- **Verifikasi produksi tanpa memanggil spin nyata:**
+  - Halaman nyata yang sedang berjalan: judul "Undian Kendaraan Dinas UNJANI - Roda Undian Lambat", eyebrow "SEREMONI UNDIAN", H1 "UNDIAN KENDARAAN DINAS UNJANI", tidak ada teks "Undian Hadiah"; hub memakai `/img/logo-unjani.png` termuat 512 px, tampil 116 px, 0 SVG bintang; rail "RODA UNDIAN LAMBAT"; "Undian ke-3 dari 9" + "Fakultas Teknik"; "Sisa 7 hadiah"; tanpa overflow; 0 error. **Tidak ada spin nyata yang dijalankan saat verifikasi.**
+  - Pratinjau Roda cepat: modal **HADIAH 01**; plakat `HASIL UNDIAN · HADIAH 01`; setelah modal ditutup, segmen di bawah jarum (puncak roda) adalah **HADIAH 01**, sama dengan badge; `aria-describedby` memuat `resultHadiah`.
+  - Pratinjau Kartu (reduced motion): badge **HADIAH 01**; tanpa overflow.
+  - Login: judul "Masuk Admin · Undian Kendaraan Dinas UNJANI", eyebrow "SEREMONI UNDIAN", H1 baru. Admin: 12 opsi, pilihan aktif "12 · Roda Undian Lambat", tanpa teks lama, tanpa overflow.
+  - State prod sesudah seluruh verifikasi tetap `running`, `drawn 2/9`, `runId 7`, `variant roda-lambat`, `nextUnit Fakultas Teknik`; tidak berubah.
+- **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
+- **Bukti gambar produksi:** [produksi-kendaraan-dinas.png](screenshots/produksi-kendaraan-dinas.png), [produksi-roda-hadiah.png](screenshots/produksi-roda-hadiah.png), [produksi-roda-after.png](screenshots/produksi-roda-after.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png), [produksi-login-kendaraan.png](screenshots/produksi-login-kendaraan.png), [produksi-admin-kendaraan.png](screenshots/produksi-admin-kendaraan.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 16 dan teks baru termuat; login ulang admin karena restart. Acara tetap berjalan dari undian ke-3 (Fakultas Teknik). Roda Lambat tetap menjadi tampilan aktif; label segmen dan HADIAH di plakat/modal mengikuti jarum. Tombol Jeda animasi tetap tersedia selama putaran 35 detik.
