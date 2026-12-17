@@ -1597,6 +1597,21 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 
 **Blok di luar edit:** front end, varian, suara, HADIAH, modal, panel tanpa nama fakultas, allowlist, database.
 
+### 29.4 Deployment
+
+- **Konteks:** saat deploy, acara produksi sedang berjalan pada `drawn 2/9`, `runId 9`, tampilan `roda-lambat`, `nextUnit = "Fakultas Teknik"`; undian terakhir sekitar 16:47 WIB dan tidak ada aktivitas undian selama proses deploy. Restart diperlukan untuk memuat query `startEvent` baru dan teks admin EJS.
+- **Deploy ke server 72:** commit kode `e89d54e` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; `npm ci --omit=dev` (85 paket); `systemctl restart undian-lucky`; service active. Pemeriksaan kode di server: `src/draw.js` baris 293 dan 760 memakai `ORDER BY unit, name`; `views/admin.ejs` memuat teks "nama fakultas/Unit Kerja" (3 kemunculan).
+- **State produksi sebelum dan sesudah restart identik:** `running`, `drawn 2/9`, `runId 9`, `variant roda-lambat`, `nextUnit Fakultas Teknik`. Tidak ada hasil yang hilang. Sesi admin di memori berakhir karena restart; login admin berhasil kembali.
+- **Verifikasi produksi (admin, tanpa spin nyata):**
+  - Subjudul peserta: "9 peserta aktif dari 9 ... Urutan undian memakai nama fakultas/Unit Kerja (A–Z)."
+  - Panel urutan: judul "Urutan Undian A–Z"; subjudul "Urutan ini dibekukan sejak acara dimulai dan tidak berubah sampai acara direset. Aturan A–Z berdasarkan nama fakultas/Unit Kerja berlaku untuk acara yang dimulai setelah pembaruan; acara yang sudah berjalan tetap memakai urutan saat dimulai."
+  - Daftar urutan yang tampil masih urutan **lama** yang sudah dibekukan untuk acara ini: 01 Agustina Setiawan (Ilmu Sosial dan Ilmu Politik), 02 Anceu Murniati (Sains dan Informatika), 03 Een Taryana (Teknik), 04 Eri Radityawara Hidayat (Psikologi), 05 Fikri Alatas (Farmasi), 06 Iis Inayati (Kedokteran), 07 Mochamad Vrans Romi (Ekonomi dan Bisnis), 08 Rinto Yusriski (Teknologi Manufaktur), 09 Wahyoedho Indrajit (Hukum). Ini sesuai aturan pembekuan; bukan urutan nama fakultas. Aturan baru sudah aktif di kode untuk acara yang dimulai berikutnya.
+  - State sesudah verifikasi tetap `running`, `drawn 2/9`, `runId 9`, `variant roda-lambat`, `nextUnit Fakultas Teknik`; 0 error.
+- **Aturan baru terverifikasi di data uji:** pratinjau admin draft menampilkan urutan A–Z nama fakultas (Kartika Sari/Ekonomi dan Bisnis sampai Joko Susilo/Teknologi Manufaktur); 35 test lulus termasuk snapshot `startEvent`, spin 9 putaran, ringkasan, monitor, dan CSV dengan urutan baru.
+- **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
+- **Bukti gambar:** [admin-urutan-fakultas.png](screenshots/admin-urutan-fakultas.png) (pratinjau data uji dengan urutan baru), [produksi-admin-urutan.png](screenshots/produksi-admin-urutan.png) (acara berjalan; urutan lama yang dibekukan dan penjelasannya).
+- **Tindakan operator:** login ulang admin karena restart. Untuk memakai urutan A–Z nama fakultas pada acara saat ini, klik **Reset Acara** lalu **Mulai Undian**; reset akan menghapus 2 hasil undian yang sudah ada. Saya tidak menjalankan reset otomatis. Jika acara dilanjutkan tanpa reset, urutan lama yang sudah dibekukan tetap dipakai sampai selesai; aturan baru baru berlaku pada acara yang dimulai dari draft.
+
 ### 28.4 Deployment
 
 - **Konteks:** saat deploy, acara produksi sedang berjalan dan sudah mencapai `drawn 2/9`, `runId 9`, tampilan `roda-lambat`, `nextUnit = "Fakultas Teknik"` (tepat nama yang dikeluhkan operator). Perubahan hanya aset statis (HTML, front JS, CSS, guard); deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, dan acara tetap berjalan.
