@@ -169,8 +169,8 @@ function updatePauseButton() {
     return;
   }
   pauseButton.setAttribute('aria-pressed', wheelPaused ? 'true' : 'false');
-  pauseButton.setAttribute('aria-label', wheelPaused ? 'Lanjutkan putaran roda' : 'Jeda putaran roda');
-  if (pauseLabel) pauseLabel.textContent = wheelPaused ? 'Lanjutkan putaran' : 'Jeda putaran';
+  pauseButton.setAttribute('aria-label', wheelPaused ? 'Lanjutkan animasi' : 'Jeda animasi');
+  if (pauseLabel) pauseLabel.textContent = wheelPaused ? 'Lanjutkan animasi' : 'Jeda animasi';
 }
 
 function updateControls() {
@@ -672,7 +672,7 @@ pauseButton?.addEventListener('click', () => {
     const paused = stage.pause?.();
     if (paused === false) return;
     wheelPaused = true;
-    setStatus('Putaran dijeda. Tekan Lanjutkan untuk meneruskan.');
+    setStatus('Animasi dijeda. Tekan Lanjutkan untuk meneruskan.');
   }
   updatePauseButton();
 });

@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -99,7 +99,7 @@ Verifikasi tambahan:
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
 - Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 9`, `drawn = 0/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Ilmu Sosial dan Ilmu Politik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang. Bagian 19 hanya mengubah aset statis tanpa restart.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 14` (lihat bagian 22).
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 15` (lihat bagian 23).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -1152,3 +1152,61 @@ Laporan **scoped** untuk varian baru, kontrol jeda, dan suara hasil; blok di lua
 - **Allowlist IP dan situs lain tidak berubah:** vhost `lucky.unjani.ac.id` tetap sama; `dev.screen.unjani.ac.id` tidak disentuh; database, `.env`, sertifikat, dan cron ACME tidak diubah.
 - **Bukti gambar produksi:** [produksi-roda-lambat-modal.png](screenshots/produksi-roda-lambat-modal.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
 - Operator perlu **memuat ulang tab layar depan** untuk memuat 12 varian dan tombol suara baru; guard 14 memuat ulang otomatis saat tab lama beralih varian. Pilihan "Roda Undian Lambat" dapat diaktifkan dari admin kapan saja lewat Simpan Tampilan; memilih varian tidak mereset acara.
+
+## 23. Amendemen 2026-12-17: Kartu Terpilih 10 Detik dengan Lima Lintasan Kocok dan Jeda Animasi
+
+Operator meminta Kartu Terpilih ditambah animasi lagi dan diperlambat saat mengocok agar totalnya menjadi 10 detik. Varian tetap 12 (Kartu Terpilih yang diubah, bukan varian baru). Mode antislop tetap **DURING**.
+
+### 23.1 Perubahan koreografi
+
+- **Metadata `public/js/variants/index.js`:** Kartu Terpilih `anticipateMs: 8700`, `revealMs: 1300`, `pauseControl: true`; total terkonfigurasi **10.000 ms**. Deskripsi dan `busyText` menyebut lima lintasan dan tombol Jeda animasi.
+- **Lima lintasan kocok:** dari 3 lintasan (6 persilangan) menjadi **5 lintasan (10 persilangan)**; setiap persilangan kini punya keyframe busur angkat (11 px) di antara posisi paket kiri dan kanan, sehingga kartu melengkung naik-turun saat menyilang.
+- **Tempo diperlambat:** seluruh fase memakai timeline 8,7 detik: wind-up 0,055; melebar 0,23; ayunan/hover baru di 0,275 dan 0,31; kumpul 0,37; kocok 0,40-0,76 (10 persilangan, busur di 0,385-0,74); kumpul akhir 0,82; sebar 0,86-0,92; pilih 0,955-1,0. Fase kocok kini sekitar 3,1 detik (sebelumnya sekitar 1 detik) dengan interval persilangan sekitar 0,35 detik (sebelumnya sekitar 0,14 detik).
+- **Keyframe:** setiap kartu belakang memakai 30 keyframe, kartu utama 31 keyframe, durasi animasi 8.700 ms. Ayunan dan busur adalah gerakan tambahan; tidak ada aset baru.
+- **Suara:** 10 tik riffle pada 0,40-0,76 (sebelumnya 6), whoosh saat mulai mengocok di 0,37; sebar 0,86; pilih 0,93. Cue reveal (flip, chime, prize) tetap; fanfare hasil tetap.
+- **Jeda animasi:** `pause()`/`resume()` di Kartu membekukan seluruh animasi WAAPI kartu, aura, cincin, kilau, percikan, dan sinar; `stopCues()` menghentikan bunyi yang terjadwal; `scheduleKartuCues(total, elapsed)` menjadwalkan sisa cue saat dilanjutkan; `runToken` mencegah pose akhir diterapkan bila stage di-reset saat animasi berjalan. Label tombol menjadi generik **"Jeda animasi / Lanjutkan animasi"** untuk Roda Lambat dan Kartu; status "Animasi dijeda. Tekan Lanjutkan untuk meneruskan."
+- **Front, HTML, CSS:** tombol Jeda sudah ada; label disesuaikan; guard **15** (`variants.css`, `_shared.js`). Roda Lambat kini memakai label "Jeda animasi / Lanjutkan animasi" yang sama.
+- **Dokumentasi:** README (tabel varian, koreografi, suara, desain, tangkapan layar), laporan ini, addendum spec/plan, dan gambar `kartu-10-detik.png`, `kartu-10-mobile-paused.png`, `kartu-10-modal.png`.
+
+### 23.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Durasi bersih (tanpa jeda, 1920):** animasi 8.700 ms; terukur klik ke akhir antisipasi **9.067 ms** (termasuk overhead polling), reveal + modal **1.371 ms**, total klik ke modal **10.438 ms**. Terkonfigurasi 8,7 + 1,3 = **10,0 detik**.
+- **Keyframe terverifikasi saat berputar:** kartu belakang 30 keyframe, kartu utama 31 keyframe; offset 0; 0,055; 0,23; 0,275; 0,31; 0,37; 0,385; 0,40; 0,42; 0,44; ...; 0,76; 0,82; 0,86; 0,92; 1.
+- **Status saat mengocok:** "Kartu melebar, dikocok lima lintasan, lalu berterbangan…"; tombol "Jeda animasi" 44 px; audio 19 oscillator + 28 buffer pada 1,7 detik.
+- **Jeda pada 2,3 detik:** label "Lanjutkan animasi", `aria-pressed=true`, status "Animasi dijeda..."; seluruh animasi kartu/aura/cincin/kilau/percikan/sinar berstatus `paused`; posisi 9 kartu identik selama 1,6 detik (snapshot sama); audio tetap 19/28 tanpa bunyi baru; layar dijeda terekam di `kartu-10-detik.png`.
+- **Lanjutkan:** label "Jeda animasi", `aria-pressed=false`, status kembali sibuk; kartu bergerak lagi (snapshot berubah); audio naik ke 37/55; total klik ke modal 13,591 ms termasuk jeda 2,851 ms; durasi putar terukur 9,246 ms (termasuk overhead pengukuran), reveal 1,494 ms.
+- **Setelah antisipasi:** tombol Jeda tersembunyi; status "Kartu pilihan kembali dan terbuka…"; modal "SELAMAT!" + logo UNJANI + "Fakultas Contoh"; audio 118 oscillator + 67 buffer (riffle, reveal, fanfare); 0 error.
+- **Reduced motion:** koreografi panjang dilewati; modal muncul **1.278 ms** setelah klik; tombol Jeda tersembunyi; fanfare tetap berbunyi (74 oscillator, 10 buffer).
+- **Mobile 390 (dijeda):** tombol "Lanjutkan animasi" lebar 316 px, tinggi 44 px; panel 358×399; tanpa overflow horizontal; `scrollHeight = 1074`; kartu membentuk kisi 3×3; screenshot `kartu-10-mobile-paused.png`.
+- **Guard 15:** sentinel 14 disuntikkan; reload otomatis; versi 15; satu panggung; 0 animasi setelah reload.
+- **Error:** 0 page error dan 0 console error.
+- **Test:** 35/35 lulus; audit 0 vulnerability; seluruh file JS lulus `node --check`.
+
+### 23.3 antislop Delivery Gate (lingkup: Kartu Terpilih 10 detik dan Jeda animasi)
+
+Laporan **scoped** untuk perubahan Kartu, kontrol jeda, dan labelnya; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada em dash di copy baru; "Jeda animasi", "Lanjutkan animasi", "lima lintasan" jelas.
+- **R-03 PASS:** 390 dan 1920 diuji; kartu tetap dalam ruang aman (busur/3×3); tombol Jeda 44 px; panel dan panggung muat; tanpa overflow.
+- **R-17 PASS:** tidak ada data atau angka karangan; durasi dan keyframe diukur dari animasi nyata.
+- **R-23 PASS:** tidak ada aset baru; hanya keyframe dan kontrol yang ditambah.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada warna teks baru; tombol Jeda memakai border tipis dan teks gelap di permukaan terang; fokus emas.
+- **R-26 PASS:** Jeda/Lanjutkan benar-benar membekukan dan meneruskan animasi serta suara; tombol Tarik Kartu, suara, dan modal tetap berfungsi.
+- **R-27 PASS:** state idle, berputar, dijeda, hasil, pratinjau, draft, selesai, error; tombol Jeda hanya tampil selama fase kocok; varian lain tidak berubah.
+- **R-32 PASS:** tombol native, `aria-pressed`, label dinamis, 44 px, fokus terlihat; fokus pindah ke tombol suara saat Jeda disembunyikan; keyboard Tab/Enter; modal/Escape tetap.
+- **R-33 PASS:** perubahan di sumber; tidak ada patch script; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test, preview Kartu penuh, jeda/lanjut, reduced motion, mobile, guard 15; 0 error.
+- **R-36, R-38 PASS:** durasi, keyframe, dan status audio diukur; tidak ada klaim tanpa bukti.
+- **R-37 PASS:** arah visual Kartu dipertahankan; hanya tempo, jumlah lintasan, dan ayunan yang ditambah.
+- **R-39 PASS:** total 10 detik memiliki tombol **Jeda/Lanjutkan animasi**; reduced motion melewati koreografi panjang; tidak ada autoplay; tombol suara tetap; tidak ada loop.
+- **R-40 PASS:** tanpa media/skrip baru; animasi tetap WAAPI + suara sintetis lokal.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: mengocok kartu adalah momen ketegangan utama, jadi lima lintasan dengan busur dan tempo lebih lambat memberi seremoni yang lebih panjang, sementara Jeda menjaga kendali operator untuk gerak di atas 5 detik.
+  - **R-19 PASS:** gerak 10 detik kini punya Jeda; Roda Lambat 35 detik juga; Roda cepat dan varian lain tetap di bawah 5 detik.
+  - **R-12/R-13 PASS:** tidak ada bayangan, glow, atau gradien baru.
+  - **R-06 PASS:** tipografi tetap. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** kartu tetap fokus; busur dan ayunan membuat kocok lebih hidup tanpa menambah elemen pengisi; satu tombol Jeda yang jelas.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 Jeda/Lanjutkan, suara, Tarik Kartu, modal berfungsi; C-3 tidak ada bagian pengisi; C-4 state/lebar/reduced/mute diuji; C-5 durasi dan keyframe nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tombol 44 px, fokus terlihat, status live; tanpa emoji; copy Indonesia; mobile tanpa overflow; token mencegah pose basi; tidak ada duplikasi modul.
+
+**Blok di luar edit:** Roda Lambat (kecuali label Jeda yang disamakan), 10 varian lain, panel giliran, `nextUnit`, logo hasil, allowlist IP, ringkasan, API, database.

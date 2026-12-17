@@ -517,6 +517,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Kartu Terpilih 10 Detik dengan Lima Lintasan Kocok
+
+1. **Durasi:** Kartu Terpilih (varian 4) memakai `anticipateMs: 8700` + `revealMs: 1300` = 10.000 ms; total klik ke modal terukur sekitar 10,4 detik.
+2. **Koreografi:** 5 lintasan kocok (10 persilangan), busur angkat 11 px di setiap persilangan, ayunan/hover saat kartu melebar, gather dan sebar yang diperlambat; 30 keyframe kartu belakang dan 31 kartu utama.
+3. **Jeda animasi:** `pauseControl: true`; tombol 44 px "Jeda animasi / Lanjutkan animasi" (label generik untuk Roda Lambat dan Kartu) membekukan animasi WAAPI kartu dan suara; resume menjadwalkan sisa cue dan meneruskan animasi; `runToken` mencegah pose basi saat reset.
+4. **Suara:** 10 tik riffle, whoosh kocok, sebar, pilih; reveal dan fanfare tetap.
+5. **Guard:** `--choreo-version: 15`.
+6. **Verifikasi:** 35 test, durasi 8,7 + 1,3 detik, jeda membekukan pose dan audio, reduced motion, mobile 390, guard 15; Gate antislop scoped PASS di laporan verifikasi bagian 23.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

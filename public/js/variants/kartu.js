@@ -54,7 +54,19 @@ function backArt() {
 
 export function createStage(root) {
   if (!ensureChoreographyStyles()) {
-    return { setState() {}, anticipate: async () => {}, reveal: async () => {}, reset() {}, refresh() {} };
+    return {
+      setState() {},
+      anticipate: async () => {},
+      reveal: async () => {},
+      reset() {},
+      refresh() {},
+      pause() {
+        return false;
+      },
+      resume() {
+        return false;
+      }
+    };
   }
 
   const wrapper = el('div', 'vm vm-kartu');
@@ -138,6 +150,8 @@ export function createStage(root) {
   let scatterFinalPoses = [];
   let spreadScale = 0.4;
   let shuffleScale = 0.6;
+  let anticipateState = null;
+  let runToken = 0;
 
   function clearFace() {
     unit.replaceChildren();
@@ -381,6 +395,8 @@ export function createStage(root) {
   }
 
   function reset() {
+    runToken += 1;
+    anticipateState = null;
     stopCues();
     cancelAnimations(wrapper);
     cancelAnimations(screenRays);
@@ -392,7 +408,70 @@ export function createStage(root) {
     clearFace();
   }
 
-  async function anticipate({ durationMs = 3000 } = {}) {
+  function pauseStageAnimations() {
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!target) continue;
+      if (target === screenRays || screenRays.contains(target) || wrapper.contains(target)) {
+        if (animation.playState === 'running') animation.pause();
+      }
+    }
+  }
+
+  function resumeStageAnimations() {
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!target) continue;
+      if (target === screenRays || screenRays.contains(target) || wrapper.contains(target)) {
+        if (animation.playState === 'paused') animation.play();
+      }
+    }
+  }
+
+  function scheduleKartuCues(total, fromMs = 0) {
+    const cues = [
+      [0, 'stack', {}],
+      [0.06, 'whoosh', { durationMs: 640, gain: 0.07 }],
+      [0.37, 'whoosh', { durationMs: 420, gain: 0.045 }],
+      ...[0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76].map((offset, index) => [
+        offset,
+        'riffle',
+        { variant: index % 6 }
+      ]),
+      [0.86, 'scatter', {}],
+      [0.93, 'select', {}]
+    ];
+    for (const [offset, cue, options] of cues) {
+      const at = total * offset;
+      if (at < fromMs - 25) continue;
+      playCue(cue, { ...options, delayMs: Math.max(0, at - fromMs) });
+    }
+    if (fromMs > 0) playCue('whoosh', { durationMs: 460, gain: 0.055 });
+  }
+
+  function pause() {
+    if (!anticipateState || anticipateState.paused) return false;
+    anticipateState.elapsed = performance.now() - anticipateState.start;
+    anticipateState.paused = true;
+    stopCues();
+    pauseStageAnimations();
+    return true;
+  }
+
+  function resume() {
+    if (!anticipateState || !anticipateState.paused) return false;
+    const elapsed = anticipateState.elapsed;
+    anticipateState.paused = false;
+    anticipateState.start = performance.now() - elapsed;
+    scheduleKartuCues(anticipateState.total, elapsed);
+    resumeStageAnimations();
+    return true;
+  }
+
+  async function anticipate({ durationMs = 8700 } = {}) {
+    runToken += 1;
+    const token = runToken;
+    anticipateState = null;
     focusStage();
     cancelAnimations(wrapper);
     cancelAnimations(screenRays);
@@ -404,25 +483,14 @@ export function createStage(root) {
     setStackPoses();
     buildPoses();
 
-    const total = Math.max(2200, Number(durationMs) || 3000);
+    const total = Math.max(2200, Number(durationMs) || 8700);
     const size = Math.max(300, wrapper.clientWidth || 760);
     const gatherScale = shuffleScale * 1.03;
     const runs = [];
+    const shuffleOffsets = [0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76];
 
-    playCue('stack');
-    playCue('whoosh', { delayMs: total * 0.08, durationMs: 560 });
-    for (const [offset, variant] of [
-      [0.47, 0],
-      [0.52, 1],
-      [0.56, 2],
-      [0.61, 3],
-      [0.65, 4],
-      [0.7, 5]
-    ]) {
-      playCue('riffle', { delayMs: total * offset, variant });
-    }
-    playCue('scatter', { delayMs: total * 0.75 });
-    playCue('select', { delayMs: total * 0.88 });
+    anticipateState = { total, start: performance.now(), elapsed: 0, paused: false };
+    scheduleKartuCues(total, 0);
 
     for (let index = 0; index < CARD_COUNT; index += 1) {
       const isMain = index === BACK_COUNT;
@@ -435,8 +503,19 @@ export function createStage(root) {
       const scatterEnd = scatterEndPoses[index];
       const keyframes = [
         { transform: stackTransform(index, isMain), offset: 0, easing: EASE.inOut },
-        { transform: windupTransform(index, isMain), offset: 0.07, easing: EASE.inOut },
-        { transform: poseTransform(spread), offset: 0.27, easing: EASE.out },
+        { transform: windupTransform(index, isMain), offset: 0.055, easing: EASE.inOut },
+        { transform: poseTransform(spread), offset: 0.23, easing: EASE.out },
+        {
+          transform: poseTransform({
+            ...spread,
+            dy: spread.dy - 4,
+            rot: spread.rot * 0.94,
+            yaw: spread.yaw * 0.9,
+            scale: spread.scale * 0.978
+          }),
+          offset: 0.275,
+          easing: EASE.inOut
+        },
         {
           transform: poseTransform({
             ...spread,
@@ -444,17 +523,35 @@ export function createStage(root) {
             rot: spread.rot * 0.96,
             scale: spread.scale * 0.985
           }),
-          offset: 0.37,
+          offset: 0.31,
           easing: EASE.inOut
         },
-        { transform: poseTransform(gatherPose(index, gatherScale)), offset: 0.43, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, packetSide)), offset: 0.47, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, crossSide)), offset: 0.52, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, packetSide)), offset: 0.56, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, crossSide)), offset: 0.61, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, packetSide)), offset: 0.65, easing: EASE.inOut },
-        { transform: poseTransform(packetPose(index, crossSide)), offset: 0.7, easing: EASE.inOut },
-        { transform: poseTransform(gatherPose(index, gatherScale * 0.97)), offset: 0.75, easing: EASE.inOut },
+        { transform: poseTransform(gatherPose(index, gatherScale)), offset: 0.37, easing: EASE.inOut }
+      ];
+
+      let previous = gatherPose(index, gatherScale);
+      shuffleOffsets.forEach((offset, step) => {
+        const targetSide = step % 2 === 0 ? packetSide : crossSide;
+        const target = packetPose(index, targetSide);
+        const arcOffset = offset - (step === 0 ? 0.015 : 0.02);
+        const arc = {
+          dx: (previous.dx + target.dx) / 2,
+          dy: (previous.dy + target.dy) / 2 - 11,
+          rot: (previous.rot + target.rot) / 2 + (step % 2 === 0 ? 2.4 : -2.4),
+          yaw: (previous.yaw + target.yaw) / 2 + (step % 2 === 0 ? -3 : 3),
+          scale: Math.max(previous.scale, target.scale) * 1.035
+        };
+        keyframes.push({ transform: poseTransform(arc), offset: arcOffset, easing: EASE.out });
+        keyframes.push({ transform: poseTransform(target), offset, easing: EASE.inOut });
+        previous = target;
+      });
+
+      keyframes.push(
+        {
+          transform: poseTransform(gatherPose(index, gatherScale * 0.97)),
+          offset: 0.82,
+          easing: EASE.inOut
+        },
         {
           transform: poseTransform({
             dx: scatter.dx * 0.55,
@@ -463,16 +560,17 @@ export function createStage(root) {
             yaw: scatter.yaw * 0.6,
             scale: scatter.scale * 1.08
           }),
-          offset: 0.81,
+          offset: 0.86,
           easing: EASE.out
         },
-        { transform: poseTransform(scatter), offset: 0.88, easing: EASE.inOut }
-      ];
+        { transform: poseTransform(scatter), offset: 0.92, easing: EASE.inOut }
+      );
+
       if (isMain) {
         keyframes.push(
           {
             transform: 'translate(-50%, -50%) translateY(-1.4%) rotateZ(2deg) scale(1.05)',
-            offset: 0.945,
+            offset: 0.955,
             easing: EASE.inOut
           },
           { transform: 'translate(-50%, -50%)', offset: 1 }
@@ -488,9 +586,9 @@ export function createStage(root) {
         screenRays,
         [
           { opacity: 0, transform: 'rotate(-10deg) scale(0.76)', offset: 0, easing: EASE.inOut },
-          { opacity: 0.16, transform: 'rotate(-4deg) scale(0.84)', offset: 0.27, easing: EASE.inOut },
-          { opacity: 0.1, transform: 'rotate(0deg) scale(0.9)', offset: 0.5, easing: EASE.inOut },
-          { opacity: 0.55, transform: 'rotate(20deg) scale(1.04)', offset: 0.9, easing: EASE.out },
+          { opacity: 0.16, transform: 'rotate(-4deg) scale(0.84)', offset: 0.23, easing: EASE.inOut },
+          { opacity: 0.1, transform: 'rotate(0deg) scale(0.9)', offset: 0.52, easing: EASE.inOut },
+          { opacity: 0.55, transform: 'rotate(20deg) scale(1.04)', offset: 0.92, easing: EASE.out },
           { opacity: 0.48, transform: 'rotate(26deg) scale(1.02)', offset: 1 }
         ],
         { duration: total }
@@ -504,7 +602,7 @@ export function createStage(root) {
           { opacity: 0.55, transform: 'translate(-50%, -50%) scale(0.92)', offset: 0, easing: EASE.inOut },
           { opacity: 0.85, transform: 'translate(-50%, -50%) scale(1.06)', offset: 0.3, easing: EASE.out },
           { opacity: 0.7, transform: 'translate(-50%, -50%) scale(1)', offset: 0.52, easing: EASE.inOut },
-          { opacity: 0.95, transform: 'translate(-50%, -50%) scale(1.12)', offset: 0.9, easing: EASE.out },
+          { opacity: 0.95, transform: 'translate(-50%, -50%) scale(1.12)', offset: 0.92, easing: EASE.out },
           { opacity: 0.9, transform: 'translate(-50%, -50%) scale(1.05)', offset: 1 }
         ],
         { duration: total }
@@ -512,8 +610,8 @@ export function createStage(root) {
     );
 
     for (const [node, delay, spread, portion] of [
-      [ringOne, 0.82, 2.2, 0.17],
-      [ringTwo, 0.86, 1.8, 0.14]
+      [ringOne, 0.85, 2.2, 0.14],
+      [ringTwo, 0.88, 1.8, 0.11]
     ]) {
       runs.push(
         animate(
@@ -536,7 +634,7 @@ export function createStage(root) {
           { opacity: 0.85, transform: 'translateX(10%) skewX(-18deg)', offset: 0.42 },
           { opacity: 0, transform: 'translateX(210%) skewX(-18deg)' }
         ],
-        { duration: total * 0.16, delay: total * 0.84, easing: EASE.inOut }
+        { duration: total * 0.12, delay: total * 0.87, easing: EASE.inOut }
       )
     );
 
@@ -559,8 +657,8 @@ export function createStage(root) {
             }
           ],
           {
-            duration: total * (0.16 + (index % 3) * 0.025),
-            delay: total * (0.72 + (index % 6) * 0.01),
+            duration: total * (0.13 + (index % 3) * 0.02),
+            delay: total * (0.79 + (index % 6) * 0.006),
             easing: EASE.out
           }
         )
@@ -568,6 +666,8 @@ export function createStage(root) {
     });
 
     await Promise.all(runs);
+    if (token !== runToken) return;
+    anticipateState = null;
     setEndPoses();
     wrapper.classList.add('is-chosen');
     cancelAnimations(wrapper);
@@ -868,6 +968,8 @@ export function createStage(root) {
     anticipate,
     reveal,
     reset,
+    pause,
+    resume,
     refresh() {
       handleResize();
     },

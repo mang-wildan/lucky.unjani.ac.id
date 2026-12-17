@@ -42,15 +42,16 @@ export const VARIANTS = [
     id: '4',
     key: 'kartu',
     name: 'Kartu Terpilih',
-    description: 'Sembilan kartu hijau menumpuk, melebar, dikocok saling timpa beberapa kali, berterbangan ke segala arah, lalu satu kartu terpilih kembali ke tengah dan terbuka dengan hadiah.',
+    description: 'Sembilan kartu hijau menumpuk, melebar, lalu dikocok lima lintasan dengan ayunan dan busur lebih lambat, berterbangan ke segala arah, dan satu kartu terpilih kembali ke tengah. Total sekitar 10 detik dengan tombol Jeda animasi.',
     cta: 'Tarik Kartu',
     readyText: 'Tekan Tarik Kartu untuk membuka dek.',
-    busyText: 'Kartu melebar, dikocok, lalu berterbangan…',
+    busyText: 'Kartu melebar, dikocok lima lintasan, lalu berterbangan…',
     revealText: 'Kartu pilihan kembali dan terbuka…',
     stageTitle: 'Dek kartu undian',
-    anticipateMs: 3000,
+    anticipateMs: 8700,
     revealMs: 1300,
-    sound: true
+    sound: true,
+    pauseControl: true
   },
   {
     id: '5',

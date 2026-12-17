@@ -494,6 +494,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Kartu Terpilih 10 Detik dengan Lima Lintasan Kocok
+
+1. **Metadata:** Kartu `anticipateMs 8700`, `revealMs 1300`, `pauseControl: true`; deskripsi dan `busyText` baru.
+2. **Koreografi:** timeline 8,7 detik; 5 lintasan/10 persilangan dengan busur angkat; ayunan; gather/sebar/pilih diperlambat; 30/31 keyframe.
+3. **Jeda:** `pause`/`resume` di Kartu (WAAPI, cue sisa, runToken); label generik "Jeda animasi / Lanjutkan animasi" untuk Roda Lambat dan Kartu di front/HTML.
+4. **Suara:** 10 riffle, whoosh kocok; reveal/fanfare tetap; guard 15.
+5. **Verifikasi:** durasi bersih 10,44 detik klik ke modal; jeda membekukan pose dan audio; reduced 1,28 detik; mobile 390; guard 15; 35 test.
+6. **Deployment:** push GitHub; pull server 72; restart `undian-lucky` saat event draft; verifikasi Kartu 10 detik, Jeda, fanfare, allowlist, state.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
