@@ -600,6 +600,15 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Hapus Judul Rail "Roda Undian Lambat"
+
+1. **Rail Roda Lambat:** `railTitle` tidak dibuat untuk varian lambat; rail memakai `.roda-rail--meta-only` dengan `justify-content: flex-end`; hanya "Sisa n hadiah" di kanan. Tidak ada teks "Roda Undian Lambat" di panggung.
+2. **Roda cepat:** tetap menampilkan "RODA UNDIAN". Nama varian tetap di admin dan judul tab untuk operasional.
+3. **Guard 22:** test asersi `roda.js` tidak memuat string `'Roda Undian Lambat'`.
+4. **Verifikasi:** 35 test; Roda Lambat 1920/390; Roda cepat; 0 judul di rail; meta rata kanan; 0 error; Gate scoped PASS di laporan bagian 31.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

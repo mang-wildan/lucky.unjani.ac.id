@@ -91,12 +91,12 @@ export function createStage(root, options = {}) {
 
   const wrapper = el('div', 'vm vm-roda');
   const frameEl = el('div', 'roda-frame');
-  const rail = el('div', 'roda-rail');
-  const railTitle = el('p', 'roda-rail-title', slow ? 'Roda Undian Lambat' : 'Roda Undian');
+  const rail = el('div', `roda-rail${slow ? ' roda-rail--meta-only' : ''}`);
+  const railTitle = slow ? null : el('p', 'roda-rail-title', 'Roda Undian');
   const railMeta = el('p', 'roda-rail-meta');
   const railCount = el('strong', 'roda-rail-count', '9');
   railMeta.append('Sisa ', railCount, ' hadiah');
-  rail.append(railTitle, railMeta);
+  rail.append(...(railTitle ? [railTitle, railMeta] : [railMeta]));
 
   const stage = el('div', 'roda-stage');
   const canvas = el('canvas', 'roda-canvas');

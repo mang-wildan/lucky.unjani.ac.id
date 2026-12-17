@@ -891,6 +891,7 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
   }
   const rodaSource = await resource('js/variants/roda.js');
   assert.equal(rodaSource.includes('roda-plaque'), false, 'Plakat Roda sudah dihapus.');
+  assert.equal(rodaSource.includes('Roda Undian Lambat'), false, 'Judul rail Roda Lambat sudah dihapus.');
   assert.match(html, /href="\/variants\.css"/);
   assert.match(html, /src="\/js\/front\.js"/);
   assert.equal(/https?:\/\//.test(html), false, 'Front tidak boleh memuat aset dari CDN eksternal.');

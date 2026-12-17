@@ -580,6 +580,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Hapus Judul Rail "Roda Undian Lambat"
+
+1. **Roda.js:** `railTitle` hanya untuk Roda cepat; Roda Lambat memakai rail `roda-rail--meta-only` dan hanya `railMeta`.
+2. **CSS:** `.roda-rail--meta-only { justify-content: flex-end; }`; guard 22; test larangan string di `roda.js`.
+3. **Dokumentasi:** README, laporan bagian 31, addendum; gambar rail baru dan galeri diperbarui.
+4. **Verifikasi:** Roda Lambat 1920/390, Roda cepat, guard; 35 test; 0 error.
+5. **Deployment:** commit, push, pull server 72 aset statis tanpa restart; verifikasi produksi; state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

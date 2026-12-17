@@ -3246,7 +3246,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 21;
+--choreo-version: 22;
 }
 
 .rosette-badge img {
@@ -4438,6 +4438,10 @@
   width: 100%;
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(112, 82, 0, 0.34);
+}
+
+.roda-rail--meta-only {
+  justify-content: flex-end;
 }
 
 .roda-rail-title,
