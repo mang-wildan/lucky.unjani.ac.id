@@ -1349,3 +1349,18 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** ruang status tetap mencegah layout shift; tanpa emoji; copy Indonesia; mobile tanpa overflow; markup tombol dihapus, bukan sekadar disembunyikan.
 
 **Blok di luar edit:** logika spin/backend, durasi, HADIAH, logo hub, fanfare, allowlist IP, ringkasan, database.
+
+### 25.4 Deployment
+
+- **Konteks acara:** saat deploy, acara produksi sedang berjalan (`runId 7`, `drawn 2/9`, tampilan `roda-lambat`, giliran berikutnya Fakultas Teknik). Tidak ada undian baru sejak 14:14 WIB; restart dilakukan setelah acara tidak aktif beberapa puluh menit. Tidak ada undian yang sedang berjalan saat restart.
+- **Deploy ke server 72:** commit kode `c87aa5d` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; `npm ci --omit=dev`; `systemctl restart undian-lucky`; service active. Aset: `/index.html` 200 (6.258 byte, tanpa tombol pause), `/js/variants/index.js` 200, `/variants.css` 200.
+- **State produksi sebelum dan sesudah restart identik:** `status = running`, `drawn = 2/9`, `runId = 7`, `variant = 'roda-lambat'`, `nextUnit = 'Fakultas Teknik'`. Acara tetap berlanjut dari undian ke-3. Sesi admin di memori berakhir karena restart; login admin tetap berhasil.
+- **Verifikasi produksi tanpa spin nyata:**
+  - Halaman nyata: judul "Undian Kendaraan Dinas UNJANI - Roda Undian Lambat", H1 dan eyebrow baru, hub logo termuat, "Undian ke-3 dari 9" + "Fakultas Teknik"; status idle "Tekan Putar untuk memutar roda lambat."; **0 elemen `#pauseButton`/`.pause-button`**, tidak ada teks "Jeda animasi" atau "Lanjutkan animasi"; tidak ada teks "Roda berputar lambat"; tinggi panel 455 px; tanpa overflow; 0 error.
+  - Pratinjau Roda Lambat penuh 35 detik: saat berputar 1,7 detik dan 4,3 detik, `#statusText` kosong (`""`), 0 tombol jeda, tidak ada teks sibuk lama, tinggi panel tetap **455 px**, tanpa overflow. Modal **SELAMAT!** dengan **HADIAH 06**; status akhir "Mode pratinjau: animasi selesai."; 0 error.
+  - Mobile 390 saat berputar: status kosong, 0 tombol jeda, tinggi panel **338 px**, tanpa overflow; screenshot `produksi-roda-mobile-bersih.png`.
+  - Admin: 12 opsi; pilihan aktif tetap "12 · Roda Undian Lambat"; deskripsi Roda Lambat "berhenti sendiri di penunjuk" dan "berjalan sampai selesai tanpa tombol jeda"; deskripsi Kartu tidak lagi menyebut Jeda; tidak ada teks "Undian Hadiah"; tanpa overflow.
+  - State prod sesudah seluruh verifikasi tetap `running`, `drawn 2/9`, `runId 7`, `variant roda-lambat`, `nextUnit Fakultas Teknik`; tidak berubah.
+- **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
+- **Bukti gambar produksi:** [produksi-kendaraan-bersih.png](screenshots/produksi-kendaraan-bersih.png), [produksi-roda-bersih.png](screenshots/produksi-roda-bersih.png), [produksi-roda-bersih-modal.png](screenshots/produksi-roda-bersih-modal.png), [produksi-roda-mobile-bersih.png](screenshots/produksi-roda-mobile-bersih.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali dan login ulang admin karena restart. Acara berlanjut dari undian ke-3 (Fakultas Teknik). Selama Roda Lambat berputar, panel bersih tanpa teks proses dan tanpa tombol Jeda; roda berhenti sendiri di penunjuk, plakat dan modal menampilkan HADIAH yang sama dengan jarum. Tombol suara tetap ada.
