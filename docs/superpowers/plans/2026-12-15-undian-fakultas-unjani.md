@@ -590,6 +590,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Kembalikan Nama Unit Kerja Giliran Berikutnya di Panel
+
+1. **HTML/front/CSS:** pulihkan `#roundFaculty`, `roundFaculty`, `setRoundLine(round, unit)`, `nextUnit` di `renderProgress`, dan `.round-faculty`.
+2. **Guard 23:** `variants.css`, `_shared.js`; test kembali memeriksa keberadaan `id="roundFaculty"`.
+3. **Dokumentasi:** README, laporan bagian 32, addendum; gambar panel dengan fakultas.
+4. **Verifikasi:** Roda Lambat 1920/390, 12 varian, guard, 35 test; 0 error.
+5. **Deployment:** commit, push, pull server 72 aset statis tanpa restart; verifikasi produksi menampilkan nextUnit; state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

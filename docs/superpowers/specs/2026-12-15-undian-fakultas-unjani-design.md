@@ -609,6 +609,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Kembalikan Nama Unit Kerja Giliran Berikutnya di Panel
+
+1. **HTML:** `<p class="round-faculty" id="roundFaculty" hidden></p>` dikembalikan di panel setelah baris nomor + suara.
+2. **Front:** `roundFaculty` dan `setRoundLine(round, unit)` serta `nextUnit` di `renderProgress` dipulihkan; nama tampil saat running dan hidden saat tidak ada.
+3. **CSS:** `.round-faculty` dipulihkan; guard 23.
+4. **Test:** asersi HTML kembali `assert.match(html, /id="roundFaculty"/)`; 35 test lulus.
+5. **Verifikasi:** Roda Lambat 1920/390 menampilkan nextUnit nyata (data uji: Fakultas Ekonomi dan Bisnis); 12 varian; guard 23; 0 error; Gate scoped PASS di laporan bagian 32.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:
