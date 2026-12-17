@@ -590,6 +590,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Hapus Plakat Panggung Roda
+
+1. **Markup/animasi:** `plaque`, `crest`, `kicker`, `unit`, `rule`, `prize` beserta seluruh animasi reveal-nya dihapus dari `roda.js`; `stage.append` hanya canvas, cincin, percikan, pointer, hub. `clearPlaque()` dan impor `setMaskedWords`/`rosetteBadge` dihapus.
+2. **Hasil:** reveal berakhir pada roda yang berhenti + sinar/cincin/percikan, lalu modal kartu hadiah (HADIAH, fakultas kecil, MOBIL + tahun). `resultHadiahLabel`/`resultLabel()` tetap.
+3. **CSS:** aturan `.roda-plaque*` menjadi netral/tak terpakai; guard 21.
+4. **Test:** asersi `roda.js` tanpa `roda-plaque`; 35 test lulus.
+5. **Verifikasi:** 0 plakat di idle/berputar/reveal/modal/setelah tutup, Roda Lambat 1920/390, guard 21; 0 error; Gate scoped PASS di laporan bagian 30.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

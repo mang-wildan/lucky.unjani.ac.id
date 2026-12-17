@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**, lalu **penghapusan nama Unit Kerja giliran berikutnya dari panel (roundFaculty)**, lalu **urutan A-Z berdasarkan nama fakultas/Unit Kerja**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**, lalu **penghapusan nama Unit Kerja giliran berikutnya dari panel (roundFaculty)**, lalu **urutan A-Z berdasarkan nama fakultas/Unit Kerja**, lalu **penghapusan plakat panggung Roda (roda-plaque)**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1611,6 +1611,60 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
 - **Bukti gambar:** [admin-urutan-fakultas.png](screenshots/admin-urutan-fakultas.png) (pratinjau data uji dengan urutan baru), [produksi-admin-urutan.png](screenshots/produksi-admin-urutan.png) (acara berjalan; urutan lama yang dibekukan dan penjelasannya).
 - **Tindakan operator:** login ulang admin karena restart. Untuk memakai urutan A–Z nama fakultas pada acara saat ini, klik **Reset Acara** lalu **Mulai Undian**; reset akan menghapus 2 hasil undian yang sudah ada. Saya tidak menjalankan reset otomatis. Jika acara dilanjutkan tanpa reset, urutan lama yang sudah dibekukan tetap dipakai sampai selesai; aturan baru baru berlaku pada acara yang dimulai dari draft.
+
+## 30. Amendemen 2026-12-17: Hapus Plakat Panggung Roda (`roda-plaque`)
+
+Operator meminta `<div class="roda-plaque">…</div>` dihapus dari panggung Roda. Mode antislop tetap **DURING**.
+
+### 30.1 Perubahan
+
+- **Markup dinamis dihapus:** di `public/js/variants/roda.js`, pembuatan `plaque`, `crest` (rosette), `kicker`, `unit`, `rule`, dan `prize` dihapus; `stage.append(...)` kini hanya `canvas, ringOne, ringTwo, ringThree, sparkField, pointer, hub`. Tidak ada lagi `.roda-plaque`, `.roda-plaque-crest`, `.roda-plaque-kicker`, `.roda-plaque-unit`, `.roda-plaque-rule`, atau `.roda-plaque-prize` di DOM, untuk Roda maupun Roda Lambat.
+- **Animasi reveal plakat dihapus:** blok `animate(plaque, ...)`, `animate(crest, ...)`, `animate(kicker, ...)`, animasi per kata `unit`, `animate(rule, ...)`, dan `animate(prize, ...)` dihapus. Reveal kini hanya: sinar, pointer pop, hub pop, tiga cincin, dan 26 percikan; setelah itu modal kartu hadiah muncul.
+- **Kode pendukung:** `clearPlaque()` dan dua pemanggilnya dihapus; impor `setMaskedWords` dan `rosetteBadge` dihapus. `resultHadiahLabel` tetap dihitung saat antisipasi dan diekspos lewat `resultLabel()` untuk badge HADIAH di modal; parameter `winner` pada `reveal()` dipertahankan untuk kontrak panggung meski tidak lagi dipakai.
+- **CSS:** aturan `.roda-plaque*` di `public/variants.css` tidak lagi memiliki elemen dan tidak memengaruhi tampilan; dibiarkan netral agar perubahan fokus pada markup/animasi. Guard **21** (`variants.css`, `_shared.js`).
+- **Test:** ditambah asersi `roda.js` tidak memuat `roda-plaque`; 35 test lulus.
+- **Dokumentasi:** README (deskripsi Roda, tabel varian, koreografi, motif) dan laporan ini diperbarui; gambar `roda-reveal-tanpa-plakat.png`, `modal-tanpa-plakat.png`, `roda-lambat-tanpa-plakat.png`, `roda-lambat-mobile-tanpa-plakat.png` ditambahkan. Gambar `roda-koreografi.png` lama tetap sebagai arsip.
+
+### 30.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Roda cepat (pratinjau 1920, data uji):**
+  - Idle: `plaqueCount = 0`, tidak ada teks "Hasil Undian" di panggung, roda terlihat, tanpa overflow.
+  - Saat berputar 1,6 dtk: `plaqueCount = 0`, `plaqueText = false`.
+  - Saat reveal (±4 dtk, modal belum terbuka): `plaqueCount = 0`; tangkapan layar `roda-reveal-tanpa-plakat.png` menunjukkan roda berhenti dengan pointer, hub logo, cincin, percikan, dan sinar; status "Penunjuk mengunci hasil…"; tidak ada plakat.
+  - Modal terbuka: `plaqueCount = 0`; modal menampilkan HADIAH 02, Mobil Contoh, Fakultas Contoh; roda tetap terlihat di belakang; 0 error.
+  - Setelah modal ditutup: `plaqueCount = 0`, roda tetap di posisi akhir, tanpa overflow.
+- **Roda Lambat 1920 (pratinjau, 1,7 dtk):** `plaqueCount = 0`, `plaqueText = false`, roda terlihat, tanpa overflow.
+- **Mobile 390 (Roda Lambat, 1,6 dtk):** `plaqueCount = 0`, tanpa overflow.
+- **Guard 21:** sentinel 20 disuntikkan; reload otomatis; versi 21; satu panggung; 0 plakat.
+- **Test:** 35/35 lulus (termasuk larangan `roda-plaque` di `roda.js`); audit 0 vulnerability; seluruh file JS lulus `node --check`.
+- **Bukti visual:** `roda-reveal-tanpa-plakat.png`, `modal-tanpa-plakat.png`, `roda-lambat-tanpa-plakat.png`, `roda-lambat-mobile-tanpa-plakat.png`.
+
+### 30.3 antislop Delivery Gate (lingkup: penghapusan plakat Roda)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada copy baru; satu blok teks panggung dihapus; HADIAH tetap di modal.
+- **R-03 PASS:** 1920 dan 390 diuji; panggung Roda tetap dalam ruang aman; tanpa overflow; panel tidak berubah.
+- **R-17 PASS:** tidak ada data baru; HADIAH/modal tetap dari data nyata; pengukuran DOM 0 plakat.
+- **R-23 PASS:** tidak ada aset baru; rosette/plakat tidak lagi dirender di Roda; logo hub dan jarum tetap.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada warna baru; modal tetap kontras; panggung tidak kehilangan informasi karena hasil ada di modal.
+- **R-26 PASS:** tombol Putar, Suara, Lanjut/Tutup, Escape tetap; modal tetap muncul setelah reveal; tidak ada kontrol hilang.
+- **R-27 PASS:** idle, berputar, reveal, modal, setelah tutup, Roda Lambat, mobile, reduced motion; 0 plakat di semua state; `resultLabel` tetap.
+- **R-32 PASS:** plakat bukan elemen fokus; modal tetap `aria-labelledby`/`aria-describedby`; urutan baca tidak berubah; tidak ada trap fokus.
+- **R-33 PASS:** perubahan di sumber; kode plakat dan impor yang tidak terpakai dihapus; test dan addendum diperbarui; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test; Roda cepat roda penuh reveal → modal, Roda Lambat, mobile, guard 21; 0 error.
+- **R-36, R-38 PASS:** jumlah `.roda-plaque` diukur 0 di setiap fase; tangkapan layar diperiksa.
+- **R-37 PASS:** arah visual tetap; panggung Roda kini berakhir di roda yang berhenti, lalu modal hadiah menjadi satu-satunya kartu hasil.
+- **R-39 PASS:** tidak ada gerak baru; Jeda tetap dihapus sesuai permintaan bagian 25; reduced motion tetap.
+- **R-40 PASS:** tanpa aset/skrip eksternal; animasi lebih sedikit (enam blok animasi plakat dihapus).
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: operator tidak ingin plakat tambahan di panggung Roda, jadi plakat dan animasinya dihapus; hasil tetap jelas di modal kartu hadiah.
+  - **R-19 PASS:** tidak ada gerak tambahan; justru animasi berkurang. **R-04 PASS:** rosette plakat hilang; logo UNJANI di hub dan jarum tetap. **R-12/R-13 PASS:** tidak ada gaya baru. **R-06/R-08 PASS:** tipografi dan panah tidak berubah.
+- **Liveliness PASS:** panggung lebih bersih; fokus pada roda, jarum, sinar, lalu modal; tidak ada elemen pengisi pengganti plakat.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 kontrol berfungsi; C-3 tidak ada markup/animasi plakat tersisa; C-4 state/lebar/reduced diuji; C-5 bukti terukur. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tidak ada teks proses baru; mobile tanpa overflow; `reveal(winner)` tetap kompatibel; HADIAH dan modal tidak berubah.
+
+**Blok di luar edit:** modal hasil, HADIAH, pusat roda dan kepala jarum, panel, urutan, fanfare, suara, backend, data, allowlist.
 
 ### 28.4 Deployment
 

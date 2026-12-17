@@ -4,8 +4,6 @@ import {
   resizeObserver,
   animate,
   cancelAnimations,
-  setMaskedWords,
-  rosetteBadge,
   ensureChoreographyStyles
 } from './_shared.js';
 import { playCue, stopCues } from '../sound.js';
@@ -143,15 +141,7 @@ export function createStage(root, options = {}) {
     return { node: spark, index };
   });
 
-  const plaque = el('div', 'roda-plaque');
-  const crest = rosetteBadge('roda-plaque-crest');
-  const kicker = el('p', 'roda-plaque-kicker', 'Hasil Undian');
-  const unit = el('h3', 'roda-plaque-unit');
-  const rule = el('span', 'roda-plaque-rule');
-  const prize = el('p', 'roda-plaque-prize');
-  plaque.append(crest, kicker, unit, rule, prize);
-
-  stage.append(canvas, ringOne, ringTwo, ringThree, sparkField, pointer, hub, plaque);
+  stage.append(canvas, ringOne, ringTwo, ringThree, sparkField, pointer, hub);
   frameEl.append(rail, stage);
   wrapper.append(frameEl);
   root.replaceChildren(wrapper);
@@ -631,12 +621,6 @@ export function createStage(root, options = {}) {
     pointer.style.transform = `translateX(calc(-50% + ${sway.toFixed(2)}%)) translateY(${(-lift).toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`;
   }
 
-  function clearPlaque() {
-    unit.replaceChildren();
-    prize.textContent = '';
-    kicker.textContent = 'Hasil Undian';
-  }
-
   function pauseStageAnimations() {
     for (const animation of document.getAnimations()) {
       const target = animation.effect?.target;
@@ -709,7 +693,6 @@ export function createStage(root, options = {}) {
     revealState = null;
     wasAnticipated = false;
     wrapper.classList.remove('is-spinning', 'is-revealed');
-    clearPlaque();
     speedBoost = 0;
     stopLoop();
     if (pendingSegments !== null) {
@@ -749,7 +732,6 @@ export function createStage(root, options = {}) {
     cancelAnimations(screenRays);
     screenRays.classList.remove('is-revealed');
     wrapper.classList.remove('is-revealed');
-    clearPlaque();
     revealState = null;
     wasAnticipated = false;
     startLoop();
@@ -817,11 +799,6 @@ export function createStage(root, options = {}) {
       wrapper.classList.remove('is-spinning');
       if (typeof resolve === 'function') resolve();
     }
-    const words = setMaskedWords(unit, winner.unit);
-    prize.textContent = winner.label;
-    kicker.textContent = resultHadiahLabel
-      ? `Hasil Undian \u00b7 ${resultHadiahLabel}`
-      : 'Hasil Undian';
     const safeDuration = Math.max(0, Number(durationMs) || 0);
     layoutStage();
 
@@ -890,80 +867,6 @@ export function createStage(root, options = {}) {
           { transform: 'translate(-50%, -50%) scale(1)', offset: 1 }
         ],
         { duration: total * 0.6 }
-      )
-    );
-
-    runs.push(
-      animate(
-        plaque,
-        [
-          { opacity: 0, transform: 'translate(-50%, 32px) scale(0.95)', offset: 0, easing: EASE.soft },
-          { opacity: 1, transform: 'translate(-50%, -5px) scale(1.015)', offset: 0.62, easing: EASE.inOut },
-          { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 1 }
-        ],
-        { duration: total * 0.56, delay: total * 0.12 }
-      )
-    );
-
-    runs.push(
-      animate(
-        crest,
-        [
-          { opacity: 0, transform: 'translateY(10px) scale(0.45) rotate(-35deg)' },
-          { opacity: 1, transform: 'translateY(0) scale(1.1) rotate(4deg)', offset: 0.72 },
-          { opacity: 1, transform: 'translateY(0) scale(1) rotate(0deg)' }
-        ],
-        { duration: total * 0.28, delay: total * 0.3, easing: EASE.spring }
-      )
-    );
-
-    runs.push(
-      animate(
-        kicker,
-        [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ],
-        { duration: total * 0.24, delay: total * 0.34, easing: EASE.out }
-      )
-    );
-
-    const wordStep = words.length > 1 ? Math.min(total * 0.04, (total * 0.2) / (words.length - 1)) : 0;
-    words.forEach((word, index) => {
-      runs.push(
-        animate(
-          word,
-          [
-            { transform: 'translateY(120%) rotate(2deg)', offset: 0, easing: EASE.soft },
-            { transform: 'translateY(-8%) rotate(-1deg)', offset: 0.78, easing: EASE.inOut },
-            { transform: 'translateY(0) rotate(0deg)', offset: 1 }
-          ],
-          { duration: total * 0.34, delay: total * 0.36 + index * wordStep }
-        )
-      );
-    });
-
-    runs.push(
-      animate(
-        rule,
-        [
-          { opacity: 0, transform: 'scaleX(0.1)' },
-          { opacity: 1, transform: 'scaleX(1.04)', offset: 0.76 },
-          { opacity: 1, transform: 'scaleX(1)' }
-        ],
-        { duration: total * 0.28, delay: total * 0.52, easing: EASE.out }
-      )
-    );
-
-    runs.push(
-      animate(
-        prize,
-        [
-          { opacity: 0, transform: 'translateY(10px) scale(0.86)' },
-          { opacity: 1, transform: 'translateY(-2px) scale(1.06)', offset: 0.72 },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ],
-        { duration: total * 0.28, delay: total * 0.64, easing: EASE.spring }
       )
     );
 

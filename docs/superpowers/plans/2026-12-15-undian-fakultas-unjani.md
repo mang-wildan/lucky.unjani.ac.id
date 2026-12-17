@@ -570,6 +570,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Hapus Plakat Panggung Roda
+
+1. **Roda.js:** hapus elemen plakat/crest/kicker/unit/rule/prize, animasi reveal terkait, `clearPlaque()`, impor `setMaskedWords` dan `rosetteBadge`; `stage.append` tanpa plakat.
+2. **Guard 21:** `variants.css`, `_shared.js`; test larangan `roda-plaque` di `roda.js`.
+3. **Dokumentasi:** README dan bagian 30; gambar reveal/modal tanpa plakat; gambar koreografi lama sebagai arsip.
+4. **Verifikasi:** Roda cepat full reveal → modal, Roda Lambat 1920/390, guard; 0 plakat; 35 test.
+5. **Deployment:** commit, push, pull server 72 sebagai aset statis tanpa restart; verifikasi produksi lewat pratinjau; state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
