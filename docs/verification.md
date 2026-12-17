@@ -1716,6 +1716,20 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 
 **Blok di luar edit:** Roda cepat, panel, modal, HADIAH, jarum, plakat yang sudah dihapus tetap tidak ada, fanfare, suara, backend, data, allowlist.
 
+### 31.4 Deployment
+
+- **Konteks:** saat deploy, acara produksi sedang berjalan pada `drawn 1/9`, `runId 11`, tampilan `roda-lambat`, `nextUnit = "Fakultas Farmasi"`. Perubahan hanya aset statis (JS Roda, CSS guard, test, dokumen); deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, acara tetap berjalan.
+- **Deploy ke server 72:** commit kode `19e2c24` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`. Pemeriksaan: `public/js/variants/roda.js` tidak memuat string `Roda Undian Lambat` (0); memuat `roda-rail--meta-only` (1); `public/variants.css` memuat kelas yang sama dan guard 22.
+- **Verifikasi produksi tanpa spin nyata:**
+  - Halaman nyata yang berjalan (Roda Lambat): judul `.roda-rail-title` = **0**; rail hanya "SISA 8 HADIAH" rata kanan; tidak ada teks "Roda Undian Lambat" di panggung; "Undian ke-2 dari 9"; tanpa overflow; 0 error.
+  - Pratinjau Roda Lambat berputar 1920: 0 judul; rail "SISA 9 HADIAH" rata kanan; tanpa overflow.
+  - Mobile 390: 0 judul; "SISA 9 HADIAH" rata kanan; tanpa overflow.
+  - Roda cepat: `.roda-rail-title` = 1 dengan teks "Roda Undian"; rail "RODA UNDIAN SISA 9 HADIAH"; tidak berubah.
+- **State produksi sebelum dan sesudah verifikasi identik:** `running`, `drawn 1/9`, `runId 11`, `variant roda-lambat`, `nextUnit Fakultas Farmasi`. Tidak ada spin nyata yang dijalankan.
+- **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
+- **Bukti gambar produksi:** [produksi-roda-rail-bersih.png](screenshots/produksi-roda-rail-bersih.png), [produksi-roda-rail-berputar.png](screenshots/produksi-roda-rail-berputar.png). Bukti data uji: [roda-rail-tanpa-judul.png](screenshots/roda-rail-tanpa-judul.png), [roda-lambat-mobile-spinning.png](screenshots/roda-lambat-mobile-spinning.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 22 dan rail Roda Lambat tanpa judul termuat. Acara tetap berjalan dari undian ke-2 (Fakultas Farmasi); tidak perlu login ulang admin.
+
 ### 30.4 Deployment
 
 - **Konteks:** saat deploy, acara produksi sedang berjalan pada `drawn 1/9`, `runId 11`, tampilan `roda-lambat`, `nextUnit = "Fakultas Farmasi"`. Perubahan hanya aset statis (JS Roda, CSS guard, test, dokumen); deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, acara tetap berjalan.
