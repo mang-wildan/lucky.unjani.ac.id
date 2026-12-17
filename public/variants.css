@@ -2194,20 +2194,25 @@
   aspect-ratio: 1;
   border: 2px solid #F5C518;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #1A6A41 0%, #0C4127 52%, #052416 100%);
+  background: #fffdf8;
   box-shadow:
     0 0 0 4px #07301C,
     0 0 0 5px rgba(253, 230, 138, 0.55),
     0 12px 24px rgba(6, 46, 27, 0.35),
-    inset 0 2px 4px rgba(255, 255, 255, 0.14);
+    inset 0 0 0 2px rgba(245, 197, 24, 0.28);
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: roda-hub-breathe 5.2s ease-in-out infinite;
 }
 
-.roda-hub svg {
-  width: 66%;
-  height: auto;
+.roda-hub-logo {
+  display: block;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  border-radius: 50%;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .roda-plaque {
@@ -3252,7 +3257,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 15;
+  --choreo-version: 16;
 }
 
 .rosette-badge img {

@@ -505,6 +505,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Rebrand Kendaraan Dinas, HADIAH 0X, Logo UNJANI di Pusat Roda
+
+1. **Rebrand:** ganti "Undian Hadiah UNJANI" menjadi "Undian Kendaraan Dinas UNJANI" di index, front, login, admin, server log, package description, dan teks varian; eyebrow "SEREMONI UNDIAN HADIAH" menjadi "SEREMONI UNDIAN"; perbarui test.
+2. **HADIAH 0X:** tambah `#resultHadiah` dan CSS badge; `showResult` memakai `stage.resultLabel()` atau nomor undian; Roda menyimpan label dari `chosen`, menampilkannya di plakat `Hasil Undian · HADIAH 0X`, dan mengosongkannya saat reset; ekspos `resultLabel`.
+3. **Pusat Roda:** ganti SVG bintang hub dengan `<img src="/img/logo-unjani.png">`; CSS medali putih berbingkai emas.
+4. **Guard 16:** `variants.css`, `_shared.js`.
+5. **Verifikasi:** 12 varian, Roda cepat/nyata, Kartu, modal, mobile 390/320, login/admin, guard; 35 test; tangkapan layar baru.
+6. **Deployment:** commit, push, pull server 72, restart saat draft; verifikasi produksi Roda/Logo/HADIAH, state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

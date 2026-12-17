@@ -901,7 +901,10 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
     assert.match(page.headers.get('content-type'), /text\/html/);
     assert.ok(page.headers.get('content-security-policy'));
     const html = await page.text();
-  assert.match(html, /Undian Hadiah/);
+    assert.match(html, /Undian Kendaraan Dinas/);
+    assert.match(html, /Seremoni Undian/);
+    assert.doesNotMatch(html, /Undian Hadiah|Seremoni Undian Hadiah/);
+    assert.match(html, /id="resultHadiah"/);
     for (const value of [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)]) {
       assert.equal(html.includes(value), false);
     }

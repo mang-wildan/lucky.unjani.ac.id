@@ -140,7 +140,7 @@ export const VARIANTS = [
     readyText: 'Tekan Putar untuk memutar roda.',
     busyText: 'Roda sedang berputar dan melambat…',
     revealText: 'Penunjuk mengunci hasil…',
-    stageTitle: 'Roda undian hadiah',
+    stageTitle: 'Roda undian kendaraan dinas',
     anticipateMs: 3600,
     revealMs: 1400,
     sound: true
@@ -154,7 +154,7 @@ export const VARIANTS = [
     readyText: 'Tekan Putar untuk memutar roda lambat.',
     busyText: 'Roda berputar lambat dan makin melambat…',
     revealText: 'Penunjuk mengunci hasil…',
-    stageTitle: 'Roda undian hadiah lambat',
+    stageTitle: 'Roda undian kendaraan dinas lambat',
     anticipateMs: 35000,
     revealMs: 1400,
     sound: true,

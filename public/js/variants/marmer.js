@@ -240,7 +240,7 @@ export function createStage(root) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(138, 101, 0, 0.78)';
     ctx.font = `600 ${Math.max(8, S * 0.019)}px "IBM Plex Mono", monospace`;
-  ctx.fillText('UNDIAN HADIAH UNJANI', offsetX + S * 0.5, offsetY + S * 0.885);
+  ctx.fillText('UNDIAN KENDARAAN DINAS UNJANI', offsetX + S * 0.5, offsetY + S * 0.885);
     ctx.restore();
 
     for (let row = 0; row < ROW_COUNT; row += 1) {

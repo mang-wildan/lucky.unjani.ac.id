@@ -40,6 +40,7 @@ const pauseLabel = byId('pauseLabel');
 const resultDialog = byId('resultDialog');
 const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
+const resultHadiah = byId('resultHadiah');
 const resultPrize = byId('resultPrize');
 const resultContinue = byId('resultContinue');
 const confettiCanvas = byId('confettiCanvas');
@@ -140,7 +141,7 @@ function showToast(message) {
 
 function updateVariantChrome(variant) {
   document.body.dataset.variant = variant.id;
-  document.title = `Undian Hadiah UNJANI - ${variant.name}`;
+  document.title = `Undian Kendaraan Dinas UNJANI - ${variant.name}`;
   stageTitle.textContent = variant.stageTitle;
   spinLabel.textContent = variant.cta;
   updateSoundToggle();
@@ -446,6 +447,8 @@ function showResult(payload) {
   resultEyebrow.textContent = isPreview
     ? 'Pratinjau tampilan'
     : `Undian ke-${payload.drawn} selesai`;
+  resultHadiah.textContent =
+    stage?.resultLabel?.() || `HADIAH ${String(payload.drawn || 1).padStart(2, '0')}`;
   resultFaculty.textContent = payload.winner.unit;
   resultPrize.textContent = payload.winner.label;
   resultContinue.textContent = isPreview

@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -99,7 +99,7 @@ Verifikasi tambahan:
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
 - Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 9`, `drawn = 0/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Ilmu Sosial dan Ilmu Politik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang. Bagian 19 hanya mengubah aset statis tanpa restart.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 15` (lihat bagian 23).
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 16` (lihat bagian 24).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -1224,3 +1224,60 @@ Laporan **scoped** untuk perubahan Kartu, kontrol jeda, dan labelnya; blok di lu
 - **Allowlist IP, TLS, database, `.env`, dan situs lain tidak berubah;** `dev.screen.unjani.ac.id` tetap menyajikan UNJANI CMS Display.
 - **Bukti gambar produksi:** [produksi-kartu-10-paused.png](screenshots/produksi-kartu-10-paused.png), [produksi-kartu-10-modal.png](screenshots/produksi-kartu-10-modal.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
 - Operator perlu **memuat ulang tab layar depan** agar modul Kartu baru dan guard 15 termuat; guard 15 memuat ulang otomatis saat tab lama beralih varian. Karena tampilan aktif saat ini Roda Undian Lambat, Kartu 10 detik akan langsung dipakai setelah operator memilih **Kartu Terpilih** di admin lalu **Simpan Tampilan**.
+
+## 24. Amendemen 2026-12-17: Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di Kartu Hasil, dan Logo UNJANI di Pusat Roda
+
+Operator meminta tiga perubahan: (1) "UNDIAN HADIAH UNJANI" menjadi **"UNDIAN KENDARAAN DINAS UNJANI"** dan "SEREMONI UNDIAN HADIAH" menjadi **"SEREMONI UNDIAN"** (kata "Hadiah" dihapus); (2) saat kartu hadiah muncul ada tulisan seperti **HADIAH 01**, mengikuti segmen yang ditunjuk jarum roda; (3) bintang di tengah roda diganti **logo UNJANI**. Mode antislop tetap **DURING**.
+
+### 24.1 Perubahan
+
+- **Identitas:** judul halaman, boot eyebrow, H1 header, eyebrow "SEREMONI UNDIAN", judul tab, judul login/admin, H1 admin/login, log server, deskripsi paket, serta teks merek di dalam varian diperbarui: footer Kartu `UNDIAN KENDARAAN DINAS UNJANI`; kanvas Marmer; Nota (merek + footnote "Seremoni Undian"); cincin Tipografi (2 pengulangan baru, muat di lintasan); plakat Domino; stage title Roda. Test front memeriksa merek baru, "Seremoni Undian", tidak ada "Undian Hadiah", dan keberadaan `#resultHadiah`.
+- **HADIAH 0X di modal:** elemen `<p class="result-hadiah" id="resultHadiah">` ditambahkan sebelum nama hadiah dan masuk `aria-describedby` ("resultFaculty resultHadiah resultPrize"). `showResult()` mengisi badge dari `stage.resultLabel()` bila ada; jika tidak, dari nomor undian: `HADIAH ${String(payload.drawn || 1).padStart(2, '0')}`. Gaya: pil hijau tua `#0B3A23` dengan teks krem-emas `#FDE68A`, font mono, huruf kapital, kontras sekitar **10,3:1**.
+- **Roda dan Roda Lambat:** saat antisipasi, `chosen = randomInt(segmentCount)` disimpan sebagai `resultHadiahLabel = "HADIAH 0X"` (nomor segmen yang sama dengan label `HADIAH 0X` yang digambar di roda). Stage mengekspos `resultLabel()`, dan plakat menampilkan `Hasil Undian · HADIAH 0X` yang sama. `reset()` membersihkan label; fallback reduced motion memakai nomor undian.
+- **Varian selain Roda:** badge mengikuti nomor undian. Undian ke-1 = HADIAH 01, ke-2 = HADIAH 02, dan seterusnya; pratinjau memakai HADIAH 01. Ini menjaga badge tetap terisi di semua 12 varian meski tidak ada jarum.
+- **Pusat Roda:** isi `.roda-hub` diganti dari SVG bintang menjadi `<img class="roda-hub-logo" src="/img/logo-unjani.png">`; medali hub kini putih (`#fffdf8`) dengan bingkai emas dan ring hijau, logo 88% dari medali (116 px pada 1920, 48 px pada 390). Bintang pada penunjuk tetap; hanya bintang di pusat roda yang diganti. `hubSvg = 0`, logo termuat (`naturalWidth 512`).
+- **Guard:** `--choreo-version: 16`; `_shared.js` 16. Tidak ada aset baru; logo yang sudah ada dipakai ulang.
+- **Dokumentasi dan gambar:** README, laporan ini, addendum spec/plan; gambar baru `12-varian.png`, `halaman-utama-desktop.png`, `halaman-utama-mobile.png`, `roda-undian.png`, `roda-lambat.png`, `roda-lambat-modal.png`, `modal-hasil-desktop.png`, `kartu-10-detik.png`, `kartu-10-mobile-paused.png`, `kartu-10-modal.png`, `admin-12-varian.png`, `login-kendaraan-dinas.png`, `admin-kendaraan-dinas.png`.
+
+### 24.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Dua belas varian (1920, reduced motion):** semua judul `Undian Kendaraan Dinas UNJANI - <nama varian>`, eyebrow `SEREMONI UNDIAN`, H1 `UNDIAN KENDARAAN DINAS UNJANI`; tidak ada teks "Undian Hadiah" atau "Seremoni Undian Hadiah" di body; tidak ada overflow horizontal. Roda dan Roda Lambat: logo hub `/img/logo-unjani.png` termuat 512 px, tampil 116 px, 0 SVG bintang di hub.
+- **Teks merek di varian:** footer Kartu `UNDIAN KENDARAAN DINAS UNJANI` muat tanpa overflow (166 px dari 318 px di 1280; 144 px dari 227 px di 390); Marmer, Nota (merek + footnote "SEREMONI UNDIAN"), cincin Tipografi, dan plakat Domino tampil benar di tangkapan layar.
+- **Roda cepat (pratinjau 1920):** modal menampilkan **HADIAH 06**; plakat `Hasil Undian · HADIAH 06`; setelah modal ditutup, segmen di bawah jarum (puncak roda) adalah **HADIAH 06**, sama dengan badge. `aria-describedby = "resultFaculty resultHadiah resultPrize"`.
+- **Roda Lambat nyata (putaran 35 detik, data uji):** modal menampilkan **HADIAH 04**, plakat `Hasil Undian · HADIAH 04`, hadiah Mobil 2023, "Undian ke-1 selesai". Setelah modal ditutup, roda tersisa 8 segmen dan segmen di puncak yang ditunjuk jarum tetap **HADIAH 04**; badge dan jarum sama.
+- **Kartu (reduced motion, pratinjau):** badge **HADIAH 01** (nomor undian), di samping "Mobil Contoh"; modal 1280 tanpa overflow.
+- **Mobile:** 390: H1 dua baris 290×45 px, hub 58 px, logo 48 px, tanpa overflow; modal Kartu 390: dialog 396 px, tombol terlihat; 320×568: H1 220×38 px, hub 58 px, logo 48 px, tanpa overflow; modal 428 px, tombol bawah 473 px (terlihat); badge HADIAH 01 tampil. Plakat Roda 390: 348-486 px di dalam panggung 144-494 px; kicker 163 px tanpa overflow.
+- **Roda 1280:** plakat 653-838 px di dalam panggung 143-849 px; kicker `Hasil Undian · HADIAH 08` 163 px tanpa overflow; badge modal HADIAH 08.
+- **Login dan admin:** judul "Masuk Admin · Undian Kendaraan Dinas UNJANI" dan "Dashboard Admin · Undian Kendaraan Dinas UNJANI"; eyebrow login "SEREMONI UNDIAN"; H1 "UNDIAN KENDARAAN DINAS UNJANI"; tanpa teks lama; tanpa overflow; tangkapan layar `login-kendaraan-dinas.png` dan `admin-kendaraan-dinas.png`.
+- **Guard 16:** sentinel 15 disuntikkan; reload otomatis; versi 16; satu panggung; 0 error.
+- **Error:** 0 page error dan 0 console error pada seluruh skenario.
+- **Test:** 35/35 lulus (termasuk asersi merek baru, larangan merek lama, dan `#resultHadiah`); audit 0 vulnerability; seluruh file JS lulus `node --check`.
+
+### 24.3 antislop Delivery Gate (lingkup: identitas, HADIAH 0X, logo hub)
+
+Laporan **scoped** untuk perubahan merek, badge HADIAH, dan logo di pusat roda; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada em dash di copy baru; copy Indonesia: "Undian Kendaraan Dinas UNJANI", "Seremoni Undian", "HADIAH 04".
+- **R-03 PASS:** 320, 390, 1280, 1920 diuji; H1 mobile dua baris tanpa overflow; badge, plakat, modal, dan hub muat.
+- **R-17 PASS:** merek mengikuti nama kegiatan nyata; HADIAH 0X di Roda diambil dari segmen yang benar-benar ditunjuk jarum, bukan angka karangan.
+- **R-23 PASS:** tidak ada aset baru; logo resmi UNJANI yang sudah ada dipakai ulang di hub.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** badge HADIAH `#FDE68A` di atas `#0B3A23` kontras sekitar 10,3:1; logo pada medali putih; teks header tetap gelap di latar terang.
+- **R-26 PASS:** kontrol, spin, pause, suara, modal tetap berfungsi; label hanya ditambah.
+- **R-27 PASS:** idle, berputar, dijeda, hasil, pratinjau, reduced motion, selesai, error; badge diisi di semua state hasil.
+- **R-32 PASS:** badge masuk `aria-describedby`; urutan baca fakultas, HADIAH, hadiah; tombol dan fokus modal tidak berubah.
+- **R-33 PASS:** perubahan di sumber; test dan addendum diperbarui; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test, 12 varian, Roda nyata dan pratinjau, Kartu, mobile, login/admin, guard 16; 0 error.
+- **R-36, R-38 PASS:** durasi dan label diverifikasi dengan pengukuran/DOM serta tangkapan layar; klaim kontras dihitung.
+- **R-37 PASS:** arah visual tetap putih-hijau-emas; logo resmi menjadi pusat roda; badge memakai hijau-emas yang sama dengan segmen roda.
+- **R-39 PASS:** tidak ada gerak baru; Jeda animasi Roda Lambat/Kartu dan reduced motion tidak berubah.
+- **R-40 PASS:** tanpa aset atau skrip eksternal; logo lokal; tidak ada media baru.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: nama "kendaraan dinas" menjelaskan objek undian yang sebenarnya, HADIAH 0X menghubungkan hasil dengan segmen yang ditunjuk jarum, dan logo UNJANI di pusat roda memperkuat identitas institusi pada titik fokus.
+  - **R-19 PASS:** tidak ada gerak tambahan; gerak panjang tetap punya Jeda.
+  - **R-04 PASS:** logo resmi UNJANI adalah identitas institusi di titik fokus; bintang penunjuk tetap sebagai ornamen fungsional.
+  - **R-12/R-13 PASS:** tidak ada bayangan, glow, atau gradien baru; hub justru memakai latar solid; badge solid.
+  - **R-06 PASS:** tipografi tetap; penggantian teks di dalam varian muat. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** pusat roda menjadi medali logo yang tenang; halaman tidak mendapat dekorasi pengisi; badge HADIAH menjadi penanda hasil yang jelas.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol tetap berfungsi; C-3 tidak ada bagian pengisi; C-4 12 varian, Roda nyata/pratinjau, Kartu, mobile, reduced, login/admin, guard diuji; C-5 bukti nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+
+**Blok di luar edit:** logika spin/backend, panel giliran, `nextUnit`, fanfare, durasi 35 detik/10 detik, pause, allowlist IP, ringkasan, database.

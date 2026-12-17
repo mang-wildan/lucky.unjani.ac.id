@@ -25,7 +25,7 @@ export function createStage(root) {
   watermark.setAttribute('aria-hidden', 'true');
 
   const paperHead = el('div', 'nota-paper-head');
-  const paperBrand = el('p', 'nota-paper-brand', 'Undian Hadiah UNJANI');
+  const paperBrand = el('p', 'nota-paper-brand', 'Undian Kendaraan Dinas UNJANI');
   const turn = el('p', 'nota-turn', 'Undian ke-1');
   paperHead.append(paperBrand, turn);
 
@@ -37,7 +37,7 @@ export function createStage(root) {
   result.append(unitLabel, unit, prizeLabel, prize);
 
   const foot = el('div', 'nota-paper-foot');
-  const footnote = el('p', 'nota-footnote', 'Seremoni Undian Hadiah');
+  const footnote = el('p', 'nota-footnote', 'Seremoni Undian');
   const seal = el('div', 'nota-seal');
   const sealTitle = el('span', '', 'UNJANI');
   const sealSub = el('small', '', 'Undian');

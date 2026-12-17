@@ -12,7 +12,7 @@ try {
 }
 
 const server = app.listen(config.port, config.host, () => {
-console.log(`Undian Hadiah UNJANI berjalan di http://${config.host}:${config.port}`);
+console.log(`Undian Kendaraan Dinas UNJANI berjalan di http://${config.host}:${config.port}`);
 });
 
 server.on('error', (error) => {

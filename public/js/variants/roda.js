@@ -75,12 +75,13 @@ export function createStage(root, options = {}) {
   const slow = Boolean(options?.slow);
   if (!ensureChoreographyStyles()) {
     return {
-      setState() {},
-      anticipate: async () => {},
-      reveal: async () => {},
-      reset() {},
-      refresh() {},
-      destroy() {},
+  setState() {},
+  anticipate: async () => {},
+  reveal: async () => {},
+  reset() {},
+  refresh() {},
+  resultLabel: () => '',
+  destroy() {},
       pause() {
         return false;
       },
@@ -124,13 +125,14 @@ export function createStage(root, options = {}) {
     </svg>`;
 
   const hub = el('div', 'roda-hub');
-  hub.innerHTML = `
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
-      <circle cx="32" cy="32" r="27" stroke="rgba(253,230,138,.5)" stroke-width="1.2"/>
-      <path d="M32 11 37.3 23.4 51 24.8 40.8 34.4 43.6 48 32 40.8 20.4 48 23.2 34.4 13 24.8 26.7 23.4 32 11Z" fill="#F5C518" stroke="#FDE68A" stroke-width="1"/>
-      <circle cx="32" cy="32" r="6.5" fill="#0B3A23" stroke="#FDE68A" stroke-width="1.2"/>
-      <circle cx="32" cy="32" r="2.1" fill="#FDE68A"/>
-    </svg>`;
+  const hubLogo = el('img', 'roda-hub-logo');
+  hubLogo.src = '/img/logo-unjani.png';
+  hubLogo.alt = '';
+  hubLogo.width = 512;
+  hubLogo.height = 512;
+  hubLogo.setAttribute('aria-hidden', 'true');
+  hubLogo.draggable = false;
+  hub.append(hubLogo);
 
   const ringOne = el('span', 'roda-ring');
   const ringTwo = el('span', 'roda-ring roda-ring--late');
@@ -186,6 +188,7 @@ export function createStage(root, options = {}) {
   let speedBoost = 0;
   let destroyed = false;
   let wasAnticipated = false;
+  let resultHadiahLabel = '';
   const resizeDisconnects = [];
   let settleTimer = 0;
   let intersectionObserver = null;
@@ -616,6 +619,7 @@ export function createStage(root, options = {}) {
   function clearPlaque() {
     unit.replaceChildren();
     prize.textContent = '';
+    kicker.textContent = 'Hasil Undian';
   }
 
   function pauseStageAnimations() {
@@ -677,6 +681,7 @@ export function createStage(root, options = {}) {
 
   function reset() {
     stopCues();
+    resultHadiahLabel = '';
     if (spinState) {
       const resolve = spinState.resolve;
       spinState = null;
@@ -736,6 +741,7 @@ export function createStage(root, options = {}) {
     const safeDuration = Math.max(1, Number(durationMs) || 4300);
     const step = TAU / segmentCount;
     const chosen = randomInt(segmentCount);
+    resultHadiahLabel = `HADIAH ${String(chosen + 1).padStart(2, '0')}`;
     const landing = normalizeAngle(-(chosen + 0.5) * step);
     const current = normalizeAngle(rotation);
     const landingDelta = normalizeAngle(landing - current);
@@ -808,6 +814,9 @@ export function createStage(root, options = {}) {
     }
     const words = setMaskedWords(unit, winner.unit);
     prize.textContent = winner.label;
+    kicker.textContent = resultHadiahLabel
+      ? `Hasil Undian \u00b7 ${resultHadiahLabel}`
+      : 'Hasil Undian';
     const safeDuration = Math.max(0, Number(durationMs) || 0);
     layoutStage();
 
@@ -1075,6 +1084,7 @@ export function createStage(root, options = {}) {
     reset,
     pause,
     resume,
+    resultLabel: () => resultHadiahLabel,
     refresh() {
       layoutStage();
     },

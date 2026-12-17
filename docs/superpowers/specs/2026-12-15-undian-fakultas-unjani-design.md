@@ -528,6 +528,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Rebrand Kendaraan Dinas, HADIAH 0X, dan Logo UNJANI di Pusat Roda
+
+1. **Identitas:** "Undian Hadiah UNJANI" menjadi **"Undian Kendaraan Dinas UNJANI"** di judul, boot, header, varian, admin, login, dan log server; "SEREMONI UNDIAN HADIAH" menjadi **"SEREMONI UNDIAN"**. Teks merek di dalam varian (Kartu, Marmer, Nota, Tipografi, Domino) ikut diperbarui.
+2. **HADIAH 0X:** modal hasil menampilkan badge `HADIAH 0X` di samping nama hadiah, masuk `aria-describedby`. Pada Roda/Roda Lambat nilainya diambil dari segmen yang ditunjuk jarum (`resultLabel()`), dan plakat menampilkan `Hasil Undian · HADIAH 0X` yang sama. Pada varian lain nilainya mengikuti nomor undian; pratinjau = HADIAH 01.
+3. **Pusat Roda:** bintang SVG di `.roda-hub` diganti logo resmi `/img/logo-unjani.png` (88% medali) dalam medali putih berbingkai emas; bintang penunjuk tetap.
+4. **Guard:** `--choreo-version: 16`; tanpa aset baru.
+5. **Verifikasi:** 35 test; 12 varian memakai merek baru; Roda nyata menampilkan HADIAH 04 yang sama dengan segmen di bawah jarum; reduced/Kartu HADIAH 01; mobile 390/320; login/admin; hub logo termuat; Gate antislop scoped PASS di laporan verifikasi bagian 24.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

@@ -36,7 +36,7 @@ function buildRing() {
       <circle cx="200" cy="200" r="187" stroke="rgba(138,101,0,0.2)" stroke-width="1"/>
       <circle cx="200" cy="200" r="119" stroke="rgba(18,115,66,0.1)" stroke-width="1" stroke-dasharray="2 8"/>
       <text class="type-ring-text">
-        <textPath href="#typeRingPath" startOffset="0%">UNDIAN HADIAH UNJANI • MOBIL • UNDIAN HADIAH UNJANI • MOBIL • UNDIAN HADIAH UNJANI • MOBIL •</textPath>
+        <textPath href="#typeRingPath" startOffset="0%">UNDIAN KENDARAAN DINAS UNJANI • MOBIL • UNDIAN KENDARAAN DINAS UNJANI • MOBIL •</textPath>
       </text>
     </svg>`;
   return ring;

@@ -764,6 +764,24 @@ body.front-page.dialog-open {
   text-wrap: balance;
 }
 
+.result-hadiah {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 9px;
+  padding: 6px 16px;
+  border: 1px solid rgba(245, 197, 24, 0.62);
+  border-radius: 999px;
+  background: #0b3a23;
+  color: #fde68a;
+  font-family: var(--mono);
+  font-size: clamp(0.7rem, 0.95vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
 .result-prize {
   display: inline-flex;
   margin: 0 auto;
