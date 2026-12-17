@@ -1488,3 +1488,17 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tanpa emoji; copy tidak berubah; mobile tanpa overflow; animasi transform-only di loop yang sudah ada; pembersihan inline transform di semua akhir state; tidak ada animasi ganda pada jarum.
 
 **Blok di luar edit:** pusat roda (logo sudah ada), HADIAH, modal, fanfare, suara, durasi, backend, data, allowlist.
+
+### 27.4 Deployment
+
+- **Konteks:** saat deploy, operator sudah memulai acara baru: `running`, `drawn 0/9`, `runId 9`, tampilan `roda-lambat`, giliran berikutnya Fakultas Ilmu Sosial dan Ilmu Politik. Karena perubahan hanya aset statis (JS varian Roda, CSS, guard), deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, dan acara tetap berjalan.
+- **Deploy ke server 72:** commit kode `289950f` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`. Pemeriksaan statis: `public/js/variants/roda.js` memuat `rodaPointerLogoClip` dan `drivePointer`; `public/variants.css` memuat guard 19; `/js/variants/roda.js` 200 (36.432 byte), `/variants.css` 200 (96.335 byte).
+- **State produksi sebelum dan sesudah verifikasi identik:** `running`, `drawn 0/9`, `runId 9`, `variant roda-lambat`, `nextUnit Fakultas Ilmu Sosial dan Ilmu Politik`. **Tidak ada spin nyata yang dijalankan.**
+- **Verifikasi produksi (halaman nyata idle + pratinjau):**
+  - Halaman nyata: Roda Lambat, "Undian ke-1 dari 9", "Fakultas Ilmu Sosial dan Ilmu Politik"; jarum 83 px dengan `<image href="/img/logo-unjani.png">`, 0 path bintang lama; tidak ada error.
+  - Pratinjau Roda cepat: 10/10 sampel transform berbeda dalam 0,9 detik; tilt -3,67°..9,27°; setelah reveal inline transform kosong.
+  - Pratinjau mobile 390: jarum 37 px berlogo; 8/8 sampel berbeda; tilt 3,25°..10,88°; tanpa overflow.
+  - 0 page/console error.
+- **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
+- **Bukti gambar produksi:** [produksi-jarum-idle.png](screenshots/produksi-jarum-idle.png), [produksi-jarum-berputar.png](screenshots/produksi-jarum-berputar.png), [produksi-jarum-mobile.png](screenshots/produksi-jarum-mobile.png). Close-up dan strip gerak dari data uji: [jarum-roda-logo.png](screenshots/jarum-roda-logo.png), [jarum-roda-gerak.png](screenshots/jarum-roda-gerak.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 19, logo pada kepala jarum, dan gerakan jarum baru termuat. Acara tetap berjalan dari undian ke-1 (Fakultas Ilmu Sosial dan Ilmu Politik); tidak perlu login ulang admin.
