@@ -1,13 +1,13 @@
 # Undian Kendaraan Dinas UNJANI
 
-Aplikasi web seremonial undian kendaraan dinas Fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A-Z dihitung server dari **Nama** (Unit Kerja sebagai pembeda bila Nama sama). Layar depan berlatar putih menampilkan salah satu dari **12 varian panggung undian** (dipilih operator dari panel admin), panel giliran berisi nomor undian dan progres, modal hasil berisi **hadiah sebagai informasi utama (MOBIL + tahun)** dengan nama Unit Kerja kecil di bawahnya, dan ringkasan 9 pemenang berdasarkan Unit Kerja. Nama peserta tidak pernah tampil di layar depan.
+Aplikasi web seremonial undian kendaraan dinas Fakultas UNJANI. Admin mengisi **Nama** untuk peserta dari **11 Unit Kerja** yang terdaftar, menyiapkan **9 peserta aktif**, menetapkan diam-diam **2 penerima Mobil 2023**, dan 7 peserta aktif lainnya menerima Mobil 2026. Urutan A-Z dihitung server dari **nama fakultas/Unit Kerja** (Nama sebagai pembeda bila Unit Kerja sama). Layar depan berlatar putih menampilkan salah satu dari **12 varian panggung undian** (dipilih operator dari panel admin), panel giliran berisi nomor undian dan progres, modal hasil berisi **hadiah sebagai informasi utama (MOBIL + tahun)** dengan nama Unit Kerja kecil di bawahnya, dan ringkasan 9 pemenang berdasarkan Unit Kerja. Nama peserta tidak pernah tampil di layar depan.
 
 ## Fitur
 
 - Login admin satu akun (password scrypt, sesi, CSRF, batas percobaan login).
 - CRUD peserta dengan kolom **Unit Kerja** dan **Nama**, aktif/nonaktif, serta validasi tepat 9 peserta aktif yang semuanya bernama saat mulai.
 - Pemilihan rahasia 2 penerima Mobil 2023 dari peserta aktif.
-- Urutan undian A–Z berdasarkan **Nama** dihitung server dan dibekukan saat acara dimulai.
+- Urutan undian A–Z berdasarkan **nama fakultas/Unit Kerja** dihitung server dan dibekukan saat acara dimulai.
 - Panggung proyektor dengan **12 varian animasi** (kocok bola, papan split-flap, amplop, kartu, papan marmer, brankas, tirai, nota cetak, tipografi kinetik, domino, roda undian, dan roda undian lambat), tombol aksi sesuai varian, modal hasil, konfeti, dan ringkasan akhir.
 - **Koreografi baru untuk tiga panggung:** Amplop Bersegel (saring, pilih, pecah segel, buka surat), Kartu Terpilih (9 kartu menumpuk, melebar, berayun, dikocok saling timpa lima lintasan dengan busur lambat, berterbangan ke segala arah, lalu satu kartu terpilih kembali ke tengah dan terbuka), dan Tipografi Kinetik (poster tiga kata, huruf menari, hasil tersusun). Semua dipicu tombol, tanpa loop baru di ketiga panggung.
 - **Roda Undian satu layar penuh:** roda emas-hijau besar di tengah layar, rail status nyata, lampu marquee yang menyala saat berputar, wind-up lalu putaran yang melambat, penunjuk mengunci, sinar emas satu layar, dan plakat hasil yang naik. Pusat roda dan kepala jarum memakai **logo UNJANI** dalam medali putih berbingkai emas, menggantikan bintang; jarum berayun dan memantul mengikuti kecepatan roda. Plakat dan modal hasil menampilkan label **HADIAH 0X** sesuai segmen yang ditunjuk jarum. Idle tenang tanpa loop; panggung dihitung dari ruang aman layar dan diuji di 1920 sampai 390 px.
@@ -185,7 +185,7 @@ Test memakai database tes dari `TEST_DB_NAME` (default `unjani_undian_test`) dan
 
 Yang diperiksa antara lain:
 
-- urutan A–Z berdasarkan Nama (Unit Kerja sebagai pembeda) dan pemetaan prewinner ke Mobil 2023;
+- urutan A–Z berdasarkan nama fakultas/Unit Kerja (Nama sebagai pembeda bila Unit Kerja sama) dan pemetaan prewinner ke Mobil 2023;
 - spin berurutan, ringkasan, undo, reset;
 - dua spin bersamaan dari state yang sama hanya menghasilkan satu draw;
 - start ditolak secara atomik bila konfigurasi tidak lengkap, termasuk peserta aktif yang belum memiliki Nama;
@@ -333,8 +333,9 @@ Catatan operasional:
 ## Keputusan Desain Singkat
 
 - **9 dari 11 Unit Kerja:** seed tetap 11 Unit Kerja semua aktif dengan Nama kosong; admin mengisi Nama lalu menonaktifkan 2. Acara berjalan dengan 9 peserta aktif, 9 hadiah (7 Mobil 2026 + 2 Mobil 2023), 9 undian, dan ringkasan 9 pemenang.
-- **Nama untuk urutan, Unit Kerja untuk hasil:** urutan A–Z dihitung dari Nama. Modal hasil dan ringkasan publik menampilkan Unit Kerja + hadiah tanpa Nama; panel admin tetap menampilkan Nama untuk pengelolaan, dan CSV memuat Unit Kerja + Nama.
+- **Fakultas untuk urutan, Unit Kerja untuk hasil:** urutan A–Z dihitung dari **nama fakultas/Unit Kerja**; bila ada dua peserta dalam Unit Kerja yang sama, dipakai Nama A–Z sebagai pembeda. Modal hasil dan ringkasan publik menampilkan Unit Kerja + hadiah tanpa Nama; panel admin tetap menampilkan Nama untuk pengelolaan, dan CSV memuat Unit Kerja + Nama.
 - **Rahasia di server:** prewinner hanya disimpan di DB dan hanya tampil di admin. Front tidak menerima Nama, peta tahun, prewinner, urutan penuh, atau hadiah sebelum hasilnya keluar; hanya `nextUnit` di API (tidak ditampilkan di panel sejak amendemen 28). Ini disengaja untuk acara satu perangkat dan `nextUnit` masih memperlihatkan Unit Kerja pemenang ronde berikutnya lebih awal.
+- **Urutan A–Z berdasarkan nama fakultas:** `startEvent()` dan pratinjau urutan admin memakai `ORDER BY unit, name` (sebelumnya `ORDER BY name, unit`), sehingga giliran mengikuti nama Unit Kerja/fakultas A–Z; Nama hanya pembeda bila Unit Kerja sama. Contoh urutan baru dengan 9 peserta aktif: Ekonomi dan Bisnis (Kartika Sari), Farmasi (Hana Pertiwi), Ilmu dan Teknologi Kesehatan (Fitri Handayani), Ilmu Sosial dan Ilmu Politik (Eko Prasetyo), Kedokteran (Budi Santoso), Kedokteran Gigi (Dewi Anggraini), Sains dan Informatika (Gilang Ramadhan), Teknik (Indra Wijaya), Teknologi Manufaktur (Joko Susilo). Prewinner Mobil 2023 mengikuti posisi barunya (Ekonomi dan Bisnis serta Kedokteran). Urutan tetap dibekukan di `assignments` saat acara dimulai; acara yang sudah berjalan tidak diurutkan ulang dan aturan baru berlaku saat acara dimulai dari status draft. Detail di laporan verifikasi bagian 29.
 - **Urutan A–Z dibekukan saat mulai:** `assignments` menyimpan snapshot giliran dan hadiah; setelah itu konfigurasi dikunci.
 - **Spin setelah animasi:** panggung beranimasi dulu tanpa mengetahui pemenang, lalu front memanggil backend. Ini menghindari pemenang yang sudah tersimpan tetapi belum ditampilkan dan membuat refresh di tengah animasi aman.
 - **12 varian di front, pilihan tampilan di server:** setiap varian adalah modul mandiri di `public/js/variants/` dengan kontrak `setState`, `anticipate`, `reveal`, `reset`, dan `refresh`. Operator memilih tampilan di panel admin; pilihan disimpan di `events.display_variant`, dan `GET /api/state` hanya mengirim kunci `variant` ke publik. Layar depan mengganti modul secara dinamis lewat polling tanpa reload. Mode `?preview=` adalah jalur aman terpisah yang tidak pernah memanggil `POST /api/spin`. Hasil akhir tetap memakai modal dan ringkasan yang sama agar aksesibilitas dan alur operator konsisten.

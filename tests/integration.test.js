@@ -100,15 +100,15 @@ async function startConfiguredEvent() {
 }
 
 const EXPECTED_WINNERS = [
+  { name: 'Kartika Sari', unit: 'Fakultas Ekonomi dan Bisnis' },
+  { name: 'Hana Pertiwi', unit: 'Fakultas Farmasi' },
+  { name: 'Fitri Handayani', unit: 'Fakultas Ilmu dan Teknologi Kesehatan' },
+  { name: 'Eko Prasetyo', unit: 'Fakultas Ilmu Sosial dan Ilmu Politik' },
   { name: 'Budi Santoso', unit: 'Fakultas Kedokteran' },
   { name: 'Dewi Anggraini', unit: 'Fakultas Kedokteran Gigi' },
-  { name: 'Eko Prasetyo', unit: 'Fakultas Ilmu Sosial dan Ilmu Politik' },
-  { name: 'Fitri Handayani', unit: 'Fakultas Ilmu dan Teknologi Kesehatan' },
   { name: 'Gilang Ramadhan', unit: 'Fakultas Sains dan Informatika' },
-  { name: 'Hana Pertiwi', unit: 'Fakultas Farmasi' },
   { name: 'Indra Wijaya', unit: 'Fakultas Teknik' },
-  { name: 'Joko Susilo', unit: 'Fakultas Teknologi Manufaktur' },
-  { name: 'Kartika Sari', unit: 'Fakultas Ekonomi dan Bisnis' }
+  { name: 'Joko Susilo', unit: 'Fakultas Teknologi Manufaktur' }
 ];
 const EXPECTED_NAMES = EXPECTED_WINNERS.map((winner) => winner.name);
 const EXPECTED_UNITS = EXPECTED_WINNERS.map((winner) => winner.unit);
@@ -436,7 +436,7 @@ test('startEvent menolak peserta aktif yang bukan 9 atau prewinner yang belum 2 
   assert.equal(Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'event_start'"))[0].n), 0);
 });
 
-test('startEvent membekukan urutan A-Z dan memetakan prewinner ke Mobil 2023', async () => {
+test('startEvent membekukan urutan A-Z nama fakultas dan memetakan prewinner ke Mobil 2023', async () => {
   const prewinnerIds = await configureNine();
   const started = await startEvent('admin', '127.0.0.1');
   assert.equal(started.runId, 1);
@@ -1279,7 +1279,8 @@ test('export CSV admin berisi hasil terbaru dan mencatat audit', async () => {
     assert.match(exportResponse.headers.get('content-disposition'), /attachment; filename="hasil-undian-/);
     const csv = await exportResponse.text();
     assert.match(csv, /No,Unit Kerja,Nama,Hadiah,Tahun,Waktu/);
-    assert.match(csv, /1,Fakultas Kedokteran,Budi Santoso,Mobil 2023,2023/);
+    assert.match(csv, /1,Fakultas Ekonomi dan Bisnis,Kartika Sari,Mobil 2023,2023/);
+    assert.match(csv, /5,Fakultas Kedokteran,Budi Santoso,Mobil 2023,2023/);
     assert.equal(
       Number((await query("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'export_csv'"))[0].n),
       1

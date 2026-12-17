@@ -290,7 +290,7 @@ export async function startEvent(actor, ip) {
     }
 
     const [activeParticipants] = await connection.execute(
-      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY name, unit'
+      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY unit, name'
     );
     if (activeParticipants.length !== REQUIRED_ACTIVE_COUNT) {
       throw new DomainError(
@@ -757,7 +757,7 @@ export async function getAdminPageData() {
   if (event.status === 'draft') {
     const prewinnerIds = new Set(prewinners.map((prewinner) => prewinner.id));
     const activeParticipants = await query(
-      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY name, unit'
+      'SELECT id, unit, name FROM participants WHERE active = 1 ORDER BY unit, name'
     );
     order = activeParticipants.map((participant, index) => ({
       turnNo: index + 1,

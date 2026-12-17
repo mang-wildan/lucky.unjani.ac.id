@@ -579,6 +579,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Urutan Undian A-Z Berdasarkan Nama Fakultas/Unit Kerja
+
+1. **Urutan mulai:** `startEvent()` dan pratinjau admin memakai `ORDER BY unit, name` (sebelumnya `name, unit`). A-Z mengikuti nama Unit Kerja/fakultas; Nama hanya pembeda bila Unit Kerja sama.
+2. **Prewinner dan hadiah:** tetap ditentukan pilihan panitia; posisi giliran mengikuti urutan baru. Data uji: Kartika Sari (Ekonomi dan Bisnis) giliran 1 Mobil 2023; Budi Santoso (Kedokteran) giliran 5 Mobil 2023; lainnya Mobil 2026.
+3. **Admin:** teks peserta, pratinjau draft, dan penjelasan running diperbarui; running menjelaskan urutan dibekukan dan acara lama tetap memakai urutannya.
+4. **Test:** EXPECTED_WINNERS/NAMES/UNITS/YEARS, CSV baris 1 dan 5, nama test diperbarui; 35 test lulus.
+5. **Acara berjalan:** tidak diurutkan ulang otomatis; aturan baru berlaku saat mulai dari draft (reset dulu untuk acara lama). Guard tetap 20.
+6. **Verifikasi:** snapshot start, spin, ringkasan, CSV, pratinjau admin; Gate scoped PASS di laporan bagian 29.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

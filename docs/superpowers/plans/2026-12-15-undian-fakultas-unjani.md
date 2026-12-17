@@ -559,6 +559,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Urutan Undian A-Z Berdasarkan Nama Fakultas/Unit Kerja
+
+1. **Backend:** ganti dua query `ORDER BY name, unit` menjadi `ORDER BY unit, name` di `src/draw.js` (`startEvent` dan `getAdminPageData`).
+2. **Admin:** perbarui teks peserta, pratinjau draft, dan penjelasan running di `views/admin.ejs`.
+3. **Test:** urutkan EXPECTED_WINNERS; perbarui CSV baris 1/5; nama test; 35 test.
+4. **Dokumentasi:** README, laporan bagian 29, addendum; gambar admin-urutan-fakultas.png.
+5. **Verifikasi:** test start/spin/CSV/monitor; pratinjau admin draft; 0 error.
+6. **Deployment:** commit, push, pull server 72; restart untuk memuat backend/EJS; verifikasi state running tetap; jelaskan bahwa acara berjalan perlu reset untuk memakai urutan baru; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

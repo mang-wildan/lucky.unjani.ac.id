@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**, lalu **penghapusan nama Unit Kerja giliran berikutnya dari panel (roundFaculty)**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**, lalu **penghapusan nama Unit Kerja giliran berikutnya dari panel (roundFaculty)**, lalu **urutan A-Z berdasarkan nama fakultas/Unit Kerja**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1553,6 +1553,49 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** panel tidak melompat; mobile tanpa overflow; tidak ada teks pengisi; tidak ada referensi null; `nextUnit` tetap kompatibel di API.
 
 **Blok di luar edit:** API `nextUnit`, modal hasil (termasuk `#resultFaculty`), ringkasan, backend, data, allowlist.
+
+## 29. Amendemen 2026-12-17: Urutan Undian A-Z Berdasarkan Nama Fakultas/Unit Kerja
+
+Operator meminta urutan undian diubah menjadi **A-Z berdasarkan nama fakultas** (Unit Kerja), bukan berdasarkan nama peserta. Mode antislop tetap **DURING**.
+
+### 29.1 Perubahan
+
+- **`startEvent()` di `src/draw.js`:** query peserta aktif diubah dari `ORDER BY name, unit` menjadi **`ORDER BY unit, name`**. Urutan giliran kini mengikuti nama Unit Kerja/fakultas A-Z; Nama hanya pembeda bila dua peserta berasal dari Unit Kerja yang sama.
+- **Pratinjau admin di `getAdminPageData()`:** query urutan draft ikut diubah menjadi `ORDER BY unit, name` agar pratinjau sama dengan urutan yang akan dibekukan saat mulai.
+- **Pemetaan hadiah:** prewinner Mobil 2023 tetap ditentukan oleh pilihan panitia, tetapi posisi gilirannya mengikuti urutan baru. Dengan data uji: Kartika Sari (Ekonomi dan Bisnis) menjadi giliran 1 dan menerima Mobil 2023; Budi Santoso (Kedokteran) menjadi giliran 5 dan menerima Mobil 2023; tujuh lainnya Mobil 2026 sesuai urutan.
+- **Teks admin (`views/admin.ejs`):** subjudul peserta "Urutan undian memakai nama fakultas/Unit Kerja (A–Z)"; pratinjau draft "berdasarkan nama fakultas/Unit Kerja (A–Z); bila Unit Kerja sama, berdasarkan Nama"; saat acara sudah berjalan dijelaskan bahwa urutan dibekukan sejak dimulai dan acara yang sudah berjalan tetap memakai urutan saat dimulai.
+- **Test:** `EXPECTED_WINNERS` (turunan `EXPECTED_NAMES`, `EXPECTED_UNITS`, `EXPECTED_YEARS`) diurutkan ulang sesuai nama fakultas; asersi CSV memeriksa baris 1 Kartika Sari (Ekonomi dan Bisnis, Mobil 2023) dan baris 5 Budi Santoso (Kedokteran, Mobil 2023); nama test diperjelas.
+- **README/dokumen:** aturan urutan, alur mulai, keamanan, dan desain diperbarui; gambar `admin-urutan-fakultas.png` ditambahkan. Guard tidak berubah (tetap 20) karena tidak ada perubahan aset koreografi/front.
+- **Perilaku acara berjalan:** urutan yang sudah dibekukan di `assignments` **tidak diubah otomatis**. Aturan baru berlaku untuk acara yang dimulai dari status draft (setelah Reset Acara bila acara lama sudah berjalan/selesai).
+
+### 29.2 Verifikasi
+
+- **Test otomatis:** 35/35 lulus setelah ekspektasi diperbarui. Test `startEvent` memverifikasi snapshot `assignments` berurutan: Kartika Sari (Ekonomi dan Bisnis), Hana Pertiwi (Farmasi), Fitri Handayani (Ilmu dan Teknologi Kesehatan), Eko Prasetyo (Ilmu Sosial dan Ilmu Politik), Budi Santoso (Kedokteran), Dewi Anggraini (Kedokteran Gigi), Gilang Ramadhan (Sains dan Informatika), Indra Wijaya (Teknik), Joko Susilo (Teknologi Manufaktur). Test spin 9 putaran, ringkasan, monitor, dan CSV memakai urutan baru; baris 1 = Kartika Sari/Mobil 2023, baris 5 = Budi Santoso/Mobil 2023. `nextUnit` pertama = "Fakultas Ekonomi dan Bisnis".
+- **Pratinjau admin (data uji draft):** `#urutanTitle` "Urutan Undian A–Z"; subjudul "Pratinjau urutan peserta aktif berdasarkan nama fakultas/Unit Kerja (A–Z); bila Unit Kerja sama, berdasarkan Nama..."; baris 01 Kartika Sari / Fakultas Ekonomi dan Bisnis sampai 09 Joko Susilo / Fakultas Teknologi Manufaktur; subjudul peserta "9 peserta aktif dari 9 ... Urutan undian memakai nama fakultas/Unit Kerja (A–Z)."; 0 error.
+- **Test privasi/front:** tidak ada perubahan pada aset front; test yang ada tetap lulus.
+- **Audit:** 0 vulnerability; `node --check src/draw.js` lulus.
+- **Bukti gambar:** [admin-urutan-fakultas.png](screenshots/admin-urutan-fakultas.png).
+
+### 29.3 antislop Delivery Gate (lingkup: aturan urutan dan teks admin)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** copy admin menggunakan "nama fakultas/Unit Kerja (A–Z)"; tanpa em dash baru di JS; teks EJS memakai en dash yang sudah menjadi gaya dokumen.
+- **R-03 PASS:** perubahan data/teks admin; tidak ada layout utama baru; panel urutan admin tetap muat (tangkapan layar).
+- **R-17 PASS:** urutan, prewinner, hadiah, dan CSV memakai data nyata dari DB; tidak ada data karangan.
+- **R-23 PASS:** tanpa aset baru; **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada warna/kontras baru; **R-26 PASS:** kontrol admin dan undian tetap; **R-27 PASS:** draft, running, finished, reset; urutan dibekukan dan tidak diubah diam-diam.
+- **R-32 PASS:** teks admin menjelaskan aturan dan status pembekuan; tidak ada kontrol baru.
+- **R-33 PASS:** perubahan di sumber; test/ekspektasi diperbarui; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test, termasuk urutan snapshot, spin 9, CSV, monitor, preview admin; 0 error.
+- **R-36, R-38 PASS:** urutan aktual diperiksa di test dan DOM admin; daftar 9 baris dicatat.
+- **R-37 PASS:** arah visual admin tidak berubah; hanya urutan data dan penjelasannya.
+- **R-39 PASS:** tidak ada gerak baru. **R-40 PASS:** tanpa aset/skrip eksternal; perubahan hanya dua query, teks admin, dan test.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: operator meminta giliran disusun A-Z dari nama fakultas agar urutan panggilan mengikuti Unit Kerja, bukan abjad nama peserta; prewinner dan hadiah tetap dari data.
+  - **R-19 PASS:** tidak ada animasi tambahan. **R-04/R-12/R-13 PASS:** tanpa perubahan visual/logo/gaya. **R-06/R-08 PASS:** tipografi dan panah tidak berubah.
+- **Liveliness PASS:** tidak relevan untuk perubahan data; **Craftsmanship PASS:** C-1 alasan jelas; C-2 kontrol tetap; C-3 tanpa pengisi; C-4 draft/running/finished diuji; C-5 bukti nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+
+**Blok di luar edit:** front end, varian, suara, HADIAH, modal, panel tanpa nama fakultas, allowlist, database.
 
 ### 28.4 Deployment
 
