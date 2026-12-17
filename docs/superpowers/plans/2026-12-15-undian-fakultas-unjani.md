@@ -538,6 +538,16 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Jarum Roda Berlogo UNJANI dan Bergerak Realistis
+
+1. **Markup jarum:** ganti path bintang di `roda.js` dengan `<image href="/img/logo-unjani.png">` + `clipPath` lingkaran + lingkaran putih-emas; hapus gradien bintang.
+2. **Gerak:** tambah `drivePointer(now, instantSpeed, direction)` di `roda.js`; panggil dari `frame()`; hapus `animate(pointer, ...)` satu kali; bersihkan inline transform saat resolve/reset.
+3. **CSS:** `.is-spinning .roda-pointer { animation: none; }`; hapus keyframes buzz; guard 19.
+4. **Verifikasi:** sampling transform Roda cepat, Roda Lambat 1,5-30 dtk, mobile 390, reduced; logo image dan 0 path bintang; screenshot close-up dan strip gerak; 35 test.
+5. **Deployment:** commit, push, pull server 72 tanpa restart; verifikasi produksi lewat pratinjau; state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

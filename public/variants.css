@@ -2275,7 +2275,7 @@
 }
 
 .vm-roda.is-spinning .roda-pointer {
-  animation: roda-pointer-buzz 0.17s linear infinite;
+  animation: none;
 }
 
 .vm-roda.is-spinning .roda-hub {
@@ -2302,17 +2302,6 @@
 
   50% {
     transform: translateX(-50%) rotate(1.3deg);
-  }
-}
-
-@keyframes roda-pointer-buzz {
-  0%,
-  100% {
-    transform: translateX(-50%) rotate(-2deg);
-  }
-
-  50% {
-    transform: translateX(-50%) rotate(2deg);
   }
 }
 
@@ -3257,7 +3246,7 @@
 }
 
 .front-page.front-v2 {
-  --choreo-version: 18;
+  --choreo-version: 19;
 }
 
 .rosette-badge img {

@@ -560,6 +560,16 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Jarum Roda Berlogo UNJANI dan Bergerak Realistis
+
+1. **Logo pada kepala jarum:** bintang di SVG penunjuk diganti `<image href="/img/logo-unjani.png">` 32×32 dalam medali putih berbingkai emas (clip lingkaran); gradien bintang dihapus. Bintang di pusat roda sudah diganti sebelumnya.
+2. **Gerak fisik:** animasi WAAPI satu kali yang menahan jarum dihapus; `drivePointer()` dipanggil setiap frame dalam `frame()` menggunakan `instantSpeed` dan arah rotasi untuk tilt, lift, dan sway; amplitudo/frekuensi mengikuti kecepatan lalu mereda. Transform inline hanya saat `.is-spinning`; dibersihkan saat selesai/reset; reveal pop tetap.
+3. **CSS:** `.vm-roda.is-spinning .roda-pointer { animation: none; }`; keyframes buzz dihapus; reduced motion tetap membekukan jarum.
+4. **Guard 19:** tanpa aset baru; tanpa timer/listener baru; transform-only.
+5. **Verifikasi:** Roda cepat 10/10 transform berbeda, tilt -1,14°..11,02°; Roda Lambat bergerak di 1,5/6/12/20/30 detik dengan amplitudo mengecil; mobile 390 8/8 berbeda; guard 19; 35 test; Gate scoped PASS di laporan bagian 27.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

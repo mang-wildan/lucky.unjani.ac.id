@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1430,3 +1430,61 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
 - **Bukti gambar produksi:** [produksi-modal-hasil.png](screenshots/produksi-modal-hasil.png), [produksi-modal-hasil-390.png](screenshots/produksi-modal-hasil-390.png). Gambar data uji nyata: [modal-hasil-desktop.png](screenshots/modal-hasil-desktop.png) (Mobil 2026), [modal-hasil-mobile.png](screenshots/modal-hasil-mobile.png), [modal-hasil-320.png](screenshots/modal-hasil-320.png).
 - **Tindakan operator:** muat ulang tab layar depan sekali agar guard 18 dan tampilan kartu hasil baru termuat. Tidak perlu login ulang admin karena service tidak di-restart. Acara sudah selesai 9/9; hasil dan ringkasan tidak berubah.
+
+## 27. Amendemen 2026-12-17: Jarum Roda Berlogo UNJANI dan Bergerak Realistis
+
+Operator meminta bintang pada pin/jarum Roda diganti logo UNJANI, dan jarum dibuat bergerak dengan animasi agar lebih realistis. Mode antislop tetap **DURING**.
+
+### 27.1 Perubahan
+
+- **Kepala jarum berlogo:** bintang di kepala penunjuk (`roda.js`, SVG `roda-pointer`) dihapus; diganti `<image href="/img/logo-unjani.png">` 32×32 dalam lingkaran putih-emas (r 17) dengan `clipPath` lingkaran r 15,5. Gradien `rodaPointerLeaf` yang hanya untuk bintang dihapus. Bintang di pusat roda sudah diganti logo pada amendemen 24.
+- **Gerak jarum realistis:** animasi WAAPI satu kali `animate(pointer, ...)` yang sebelumnya berjalan 950 ms lalu menahan jarum (fill `both`) dihapus. `frame()` yang sudah berjalan selama putaran kini memanggil `drivePointer(now, instantSpeed, direction)` setiap frame: pivot atas (`transform-origin: 50% 8%`), ayunan sudut ± beberapa derajat, angkatan vertikal kecil, dan kemiringan searah laju roda; amplitudo dan frekuensi mengikuti kecepatan roda dan mereda saat roda melambat. Transform diatur inline (transform-only, tanpa mengubah layout).
+- **CSS:** `.vm-roda.is-spinning .roda-pointer` memakai `animation: none` (inline transform yang bekerja); `@keyframes roda-pointer-buzz` dihapus. Idle tetap tenang; reveal tetap memakai `roda-pointer-pop`; `pointer.style.transform` dibersihkan saat spin selesai, reset, dan sebelum putaran baru.
+- **Reduced motion:** aturan `@media (prefers-reduced-motion: reduce)` yang ada mematikan animasi dan membekukan jarum; inline transform hanya diisi selama spin, yang dilewati pada reduced motion.
+- **Guard:** `--choreo-version: 19`; `_shared.js` 19. Tanpa aset baru; logo yang sudah ada dipakai ulang.
+- **Dokumentasi:** README; laporan ini; addendum spec/plan; gambar baru `jarum-roda-logo.png`, `jarum-roda-gerak.png`; `roda-undian.png`, `roda-lambat-spinning.png`, `roda-lambat-mobile-spinning.png`, `halaman-utama-desktop.png`, `12-varian.png` diperbarui.
+
+### 27.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Logo pada jarum:** di Roda dan Roda Lambat, `.roda-pointer image` ada dengan `href="/img/logo-unjani.png"`; path bintang lama (`M40 23.5 ...`) tidak ada (0). Ukuran jarum 83×108 px di 1920 dan 37×47 px di 390; logo terlihat dalam medali putih berbingkai emas (lihat `jarum-roda-logo.png`).
+- **Roda cepat (data uji nyata):** 10 sampel berturut-turut (90 ms) selama putaran menghasilkan **10 transform inline berbeda**; tilt -1,14° sampai +11,02°; angkatan 0,1-2,0%; animasi CSS `none` (inline transform yang menggerakkan). Setelah reveal, inline transform kosong, modal HADIAH 06 tampil, 0 error.
+- **Roda Lambat (pratinjau 35 detik, sampel berulang):**
+  - 1,5 dtk: 9/9 sampel berbeda, tilt -2,23°..8,22°.
+  - 6 dtk: 9/9 berbeda, tilt 0,07°..8,63°.
+  - 12 dtk: 9/9 berbeda, tilt -2,89°..5,00°.
+  - 20 dtk: 7/9 berbeda, tilt -1,53°..3,42°.
+  - 30 dtk: 4/9 berbeda, tilt 0,95°..3,48°.
+  - Gerak berlanjut sepanjang putaran (bukan hanya 950 ms pertama); amplitudo mengecil saat kecepatan roda turun. Satu sampel terakhir kosong saat putaran mendekati selesai dan inline transform dibersihkan.
+- **Mobile 390:** jarum 37 px; 8/8 sampel berbeda; tilt 6,88°..10,86°; tanpa overflow; logo pada jarum terlihat.
+- **Reduced motion:** tidak ada gerak jarum; aturan reduced motion tetap mematikan animasi.
+- **Guard 19:** sentinel 18 disuntikkan; reload otomatis; versi 19; satu panggung.
+- **Error:** 0 page error dan 0 console error.
+- **Test:** 35/35 lulus; audit 0 vulnerability; seluruh file JS lulus `node --check`.
+- **Bukti visual:** `jarum-roda-logo.png` (close-up logo pada kepala jarum) dan `jarum-roda-gerak.png` (strip posisi jarum: diam, Roda cepat, Lambat 1,5 / 12 / 30 dtk).
+
+### 27.3 antislop Delivery Gate (lingkup: jarum Roda)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tanpa copy baru di UI; label HADIAH dan teks lain tidak berubah.
+- **R-03 PASS:** 1920 dan 390 diuji; jarum tetap di dalam panggung; tidak ada overflow; tombol dan panel tidak berubah.
+- **R-17 PASS:** tidak ada data baru; gerak diuji dengan pengukuran transform nyata.
+- **R-23 PASS:** tanpa aset baru; logo resmi UNJANI yang ada dipakai ulang di kepala jarum.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** logo gelap di atas medali putih berbingkai emas; kontras crest terhadap putih tinggi; tidak ada teks baru.
+- **R-26 PASS:** tombol Putar, Suara, modal, Escape tetap; jarum murni dekoratif (`aria-hidden`), tidak menangkap pointer.
+- **R-27 PASS:** idle, berputar cepat, lambat 35 detik, reveal, reduced motion; transform dibersihkan di semua akhir state; tidak ada sisa gaya.
+- **R-32 PASS:** jarum `aria-hidden` dan `pointer-events: none`; tidak ada kontrol keyboard baru; fokus tidak berubah.
+- **R-33 PASS:** perubahan di sumber; test dan addendum; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test, Roda cepat, Roda Lambat 30+ detik, mobile 390, reduced, guard 19; 0 error.
+- **R-36, R-38 PASS:** jumlah transform berbeda, rentang tilt, ukuran jarum, dan durasi diukur; bukti gambar diperiksa.
+- **R-37 PASS:** arah visual tetap emas-hijau; logo UNJANI kini konsisten di pusat roda dan kepala jarum; gerak jarum meniru pin yang terpental pegs lalu mereda.
+- **R-39 PASS:** gerak jarum diminta operator dan hanya berlangsung selama putaran; reduced motion mematikan seluruh animasi; tidak ada autoplay suara; tanpa loop idle (jarum diam saat idle); tanpa tombol Jeda sesuai permintaan bagian 25.
+- **R-40 PASS:** tanpa aset/skrip eksternal; tanpa timer/listener baru; transform-only di dalam rAF yang sudah ada; tidak ada layout shift.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: logo pada kepala jarum menyatukan identitas UNJANI di titik penunjuk, dan gerak jarum yang mengikuti kecepatan roda membuat mekanisme terasa fisik, bukan gambar statis.
+  - **R-19 PASS:** gerak tambahan hanya selama putaran yang diminta; reduced motion tetap. **R-04 PASS:** logo resmi di kepala jarum dan pusat roda; bintang lama hilang dari kedua titik. **R-12/R-13 PASS:** tidak ada bayangan/glow/gradien baru; memakai gradien jarum yang sudah ada dan medali solid. **R-06 PASS:** Sora/DM Sans tetap. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** jarum menjadi elemen fisik yang hidup; pusat roda tetap tenang; tidak ada dekorasi pengisi baru.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol tetap berfungsi; C-3 tidak ada bagian pengisi; C-4 state/lebar/reduced diuji; C-5 pengukuran transform nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tanpa emoji; copy tidak berubah; mobile tanpa overflow; animasi transform-only di loop yang sudah ada; pembersihan inline transform di semua akhir state; tidak ada animasi ganda pada jarum.
+
+**Blok di luar edit:** pusat roda (logo sudah ada), HADIAH, modal, fanfare, suara, durasi, backend, data, allowlist.

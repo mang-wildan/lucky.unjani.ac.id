@@ -112,16 +112,14 @@ export function createStage(root, options = {}) {
           <stop offset="0.72" stop-color="#C8960F"/>
           <stop offset="1" stop-color="#8A6500"/>
         </linearGradient>
-        <linearGradient id="rodaPointerLeaf" x1="27" y1="15" x2="55" y2="56" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#FDF3C8"/>
-          <stop offset="0.55" stop-color="#E2B22B"/>
-          <stop offset="1" stop-color="#9F7606"/>
-        </linearGradient>
-      </defs>
-      <path d="M40 102 14 42C9.7 33.8 12 24 19 17.2 25.3 11 32.2 8 40 8s14.7 3 21 9.2c7 6.8 9.3 16.6 5 24.8L40 102Z" fill="url(#rodaPointerGold)" stroke="#6D4F06" stroke-width="2"/>
-      <circle cx="40" cy="35" r="17" fill="#0B3A23" stroke="#FDE68A" stroke-width="2"/>
-      <path d="M40 23.5 44.8 32.8 55 34.4 47.5 41.5 49.4 51.5 40 46.6 30.6 51.5 32.5 41.5 25 34.4 35.2 32.8 40 23.5Z" fill="url(#rodaPointerLeaf)"/>
-      <path d="M24 14C30 9.8 35.2 8.4 40 8.4V18C35 18 30.2 20.6 26.2 25.2 22.6 29.4 20.4 35 20.2 41.2 22.6 31.4 28.8 23.2 38.6 19.2Z" fill="rgba(255,255,255,.35)"/>
+  <clipPath id="rodaPointerLogoClip">
+  <circle cx="40" cy="35" r="15.5"/>
+  </clipPath>
+  </defs>
+  <path d="M40 102 14 42C9.7 33.8 12 24 19 17.2 25.3 11 32.2 8 40 8s14.7 3 21 9.2c7 6.8 9.3 16.6 5 24.8L40 102Z" fill="url(#rodaPointerGold)" stroke="#6D4F06" stroke-width="2"/>
+  <circle cx="40" cy="35" r="17" fill="#FFFDF8" stroke="#FDE68A" stroke-width="2.4"/>
+  <image href="/img/logo-unjani.png" x="24" y="19" width="32" height="32" preserveAspectRatio="xMidYMid meet" clip-path="url(#rodaPointerLogoClip)"/>
+  <path d="M24 14C30 9.8 35.2 8.4 40 8.4V18C35 18 30.2 20.6 26.2 25.2 22.6 29.4 20.4 35 20.2 41.2 22.6 31.4 28.8 23.2 38.6 19.2Z" fill="rgba(255,255,255,.35)"/>
     </svg>`;
 
   const hub = el('div', 'roda-hub');
@@ -589,11 +587,14 @@ export function createStage(root, options = {}) {
           (spinState.targetRotation - spinState.afterChargeRotation) * spinEase(spinProgress);
       }
       const instantSpeed = Math.abs(rotation - lastRotation) / dt;
+      const direction = Math.sign(rotation - lastRotation) || 1;
+      drivePointer(now, instantSpeed, direction);
       speedBoost += (Math.min(1, instantSpeed / 18) - speedBoost) * Math.min(1, dt * 8);
       if (progress >= 1 && !spinState.resolved) {
         spinState.resolved = true;
         rotation = spinState.targetRotation;
         wrapper.classList.remove('is-spinning');
+        pointer.style.transform = '';
         playCue('lock');
         const resolve = spinState.resolve;
         spinState = null;
@@ -614,6 +615,20 @@ export function createStage(root, options = {}) {
     if (shouldRun() && (spinState || revealActive || speedBoost > 0.01)) {
       raf = window.requestAnimationFrame(frame);
     }
+  }
+
+  function drivePointer(now, instantSpeed, direction) {
+    if (!pointer) return;
+    const seconds = now / 1000;
+    const speed = clamp(instantSpeed / 9, 0, 1);
+    const phase = seconds * 19 + rotation * 1.6;
+    const tilt =
+      direction * (1.1 + 2.6 * speed) +
+      Math.sin(phase) * (2.2 + 3.6 * speed) +
+      Math.sin(seconds * 7.4 - rotation * 0.9) * (1.1 + 1.2 * speed);
+    const lift = (0.5 + 0.5 * Math.sin(phase + 0.8)) * (0.5 + 1.6 * speed);
+    const sway = Math.sin(seconds * 4.3 + rotation * 0.35) * (0.35 + 0.5 * speed);
+    pointer.style.transform = `translateX(calc(-50% + ${sway.toFixed(2)}%)) translateY(${(-lift).toFixed(2)}%) rotate(${tilt.toFixed(2)}deg)`;
   }
 
   function clearPlaque() {
@@ -681,6 +696,7 @@ export function createStage(root, options = {}) {
 
   function reset() {
     stopCues();
+    pointer.style.transform = '';
     resultHadiahLabel = '';
     if (spinState) {
       const resolve = spinState.resolve;
@@ -751,18 +767,7 @@ export function createStage(root, options = {}) {
 
     wrapper.classList.add('is-spinning');
     playCue('rodaSpin', { durationMs: safeDuration, chargeMs: charge, slow });
-
-    const pointerBase = 'translateX(-50%) translateY(0) rotate(0deg)';
-    animate(
-      pointer,
-      [
-        { transform: pointerBase, offset: 0, easing: EASE.inOut },
-        { transform: 'translateX(-50%) translateY(-3.5%) rotate(-5.5deg)', offset: 0.28, easing: EASE.out },
-        { transform: 'translateX(-50%) translateY(0.8%) rotate(1.6deg)', offset: 0.62, easing: EASE.inOut },
-        { transform: pointerBase, offset: 1 }
-      ],
-      { duration: Math.min(950, safeDuration) }
-    );
+    pointer.style.transform = '';
     animate(
       hub,
       [

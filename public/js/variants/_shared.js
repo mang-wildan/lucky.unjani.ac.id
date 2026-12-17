@@ -143,7 +143,7 @@ export function ensureChoreographyStyles() {
   const version = root
     ? getComputedStyle(root).getPropertyValue('--choreo-version').trim()
     : '';
-  if (version === '18') return true;
+  if (version === '19') return true;
   window.location.reload();
   return false;
 }
