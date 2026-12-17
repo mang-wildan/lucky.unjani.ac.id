@@ -1140,5 +1140,15 @@ Laporan **scoped** untuk varian baru, kontrol jeda, dan suara hasil; blok di lua
 ### 22.5 Deployment
 
 - Perubahan: `public/js/variants/index.js`, `public/js/variants/roda.js`, `public/js/variants/roda-lambat.js` (baru), `public/img/variants/roda-lambat.svg` (baru), `public/js/sound.js`, `public/js/front.js`, `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/variants/_shared.js`, `views/admin.ejs`, `tests/integration.test.js`, README, dokumen, dan gambar.
-- **Server live perlu restart** karena template admin dan daftar varian dibaca server saat start. Sebelum deploy, event produksi `draft` (`runId 4`, tampilan `kartu`); restart aman dan tidak menghapus data. Sesi admin di memori berakhir; operator login ulang. State sebelum/sesudah restart diperiksa sama.
-- Setelah deploy: admin menampilkan 12 varian; `roda-lambat` dapat dipilih; pratinjau Roda Lambat berjalan di produksi; fanfare berbunyi; allowlist IP tetap aktif; `dev.screen.unjani.ac.id` tidak berubah.
+- **Deploy ke server 72:** commit kode `2e1afec` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; `npm ci --omit=dev` (85 paket); `systemctl restart undian-lucky`; service active. Aset baru tersaji: `/js/variants/roda-lambat.js` 200, `/img/variants/roda-lambat.svg` 200, `/js/sound.js` 200.
+- **State produksi sebelum dan sesudah restart sama:** `status = draft`, `drawn = 0/9`, `runId = 4`, `variant = 'kartu'`, `nextUnit = null`. Tidak ada data yang berubah. Sesi admin di memori berakhir karena restart; login admin berhasil kembali.
+- **Verifikasi produksi (Chromium, 1920):**
+  - Admin menampilkan **12 kartu varian**; kartu ke-12 "Roda Undian Lambat" bernomor 12, ikon `/img/variants/roda-lambat.svg` termuat; subjudul "Pilih satu dari 12 mekanisme undian"; pilihan aktif tetap "04 · Kartu Terpilih" (tidak ada konfigurasi yang diubah).
+  - Pratinjau `/?preview=roda-lambat`: judul "Undian Hadiah UNJANI - Roda Undian Lambat", rail "RODA UNDIAN LAMBAT", "Undian ke-1 dari 9" + "Fakultas Contoh", "Suara aktif", tombol Jeda tersembunyi saat idle, audio 0.
+  - Saat berputar: tombol "Jeda putaran" 44 px; audio 134 oscillator + 30 buffer; status "Roda berputar lambat dan makin melambat…".
+  - Jeda: label "Lanjutkan putaran", `aria-pressed=true`, status jeda, kanvas identik selama 1,5 detik, audio tetap 134/30. Lanjutkan: label "Jeda putaran", audio naik ke 251/55, kanvas bergerak lagi.
+  - Putaran selesai sekitar 35,9 detik (pengukuran kasar termasuk waktu tunggu uji), reveal + modal 1,9 detik; modal "SELAMAT!" + logo UNJANI + "Fakultas Contoh"; audio 329/70 (kunci, lonceng reveal, fanfare); tombol Jeda tersembunyi; tanpa overflow; 0 error.
+  - Pratinjau Bola: tombol "Suara aktif" tampil di varian yang sebelumnya bisu; audio 0 selama antisipasi (AudioContext sudah dibuat saat klik); fanfare 68 oscillator + 10 buffer saat modal "SELAMAT!" muncul; tanpa overflow; 0 error.
+- **Allowlist IP dan situs lain tidak berubah:** vhost `lucky.unjani.ac.id` tetap sama; `dev.screen.unjani.ac.id` tidak disentuh; database, `.env`, sertifikat, dan cron ACME tidak diubah.
+- **Bukti gambar produksi:** [produksi-roda-lambat-modal.png](screenshots/produksi-roda-lambat-modal.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
+- Operator perlu **memuat ulang tab layar depan** untuk memuat 12 varian dan tombol suara baru; guard 14 memuat ulang otomatis saat tab lama beralih varian. Pilihan "Roda Undian Lambat" dapat diaktifkan dari admin kapan saja lewat Simpan Tampilan; memilih varian tidak mereset acara.
