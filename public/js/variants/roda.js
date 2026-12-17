@@ -71,15 +71,29 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-export function createStage(root) {
+export function createStage(root, options = {}) {
+  const slow = Boolean(options?.slow);
   if (!ensureChoreographyStyles()) {
-    return { setState() {}, anticipate: async () => {}, reveal: async () => {}, reset() {}, refresh() {}, destroy() {} };
+    return {
+      setState() {},
+      anticipate: async () => {},
+      reveal: async () => {},
+      reset() {},
+      refresh() {},
+      destroy() {},
+      pause() {
+        return false;
+      },
+      resume() {
+        return false;
+      }
+    };
   }
 
   const wrapper = el('div', 'vm vm-roda');
   const frameEl = el('div', 'roda-frame');
   const rail = el('div', 'roda-rail');
-  const railTitle = el('p', 'roda-rail-title', 'Roda Undian');
+  const railTitle = el('p', 'roda-rail-title', slow ? 'Roda Undian Lambat' : 'Roda Undian');
   const railMeta = el('p', 'roda-rail-meta');
   const railCount = el('strong', 'roda-rail-count', '9');
   railMeta.append('Sisa ', railCount, ' hadiah');
@@ -550,6 +564,12 @@ export function createStage(root) {
     lastFrame = now;
 
     if (spinState) {
+      if (spinState.paused) {
+        lastFrame = now;
+        lastRotation = rotation;
+        draw(now);
+        return;
+      }
       const elapsed = now - spinState.start;
       const progress = clamp(elapsed / Math.max(1, spinState.duration), 0, 1);
       if (elapsed < spinState.charge) {
@@ -596,6 +616,59 @@ export function createStage(root) {
   function clearPlaque() {
     unit.replaceChildren();
     prize.textContent = '';
+  }
+
+  function pauseStageAnimations() {
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!target) continue;
+      if (target === screenRays || screenRays.contains(target) || wrapper.contains(target)) {
+        if (animation.playState === 'running') animation.pause();
+      }
+    }
+  }
+
+  function resumeStageAnimations() {
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!target) continue;
+      if (target === screenRays || screenRays.contains(target) || wrapper.contains(target)) {
+        if (animation.playState === 'paused') animation.play();
+      }
+    }
+  }
+
+  function pause() {
+    if (!spinState || spinState.paused || spinState.resolved) return false;
+    spinState.paused = true;
+    spinState.pausedAt = performance.now();
+    stopCues();
+    stopLoop();
+    pauseStageAnimations();
+    return true;
+  }
+
+  function resume() {
+    if (!spinState || !spinState.paused || spinState.resolved) return false;
+    const now = performance.now();
+    spinState.start += now - spinState.pausedAt;
+    spinState.paused = false;
+    spinState.pausedAt = 0;
+    const elapsed = now - spinState.start;
+    const progress = clamp(elapsed / Math.max(1, spinState.duration), 0, 1);
+    const remaining = Math.max(120, spinState.duration - elapsed);
+    playCue('rodaSpin', {
+      durationMs: remaining,
+      chargeMs: 0,
+      slow: spinState.slow,
+      resume: true,
+      startProgress: progress
+    });
+    lastFrame = now;
+    lastRotation = rotation;
+    resumeStageAnimations();
+    startLoop();
+    return true;
   }
 
   function updateRail() {
@@ -666,12 +739,12 @@ export function createStage(root) {
     const landing = normalizeAngle(-(chosen + 0.5) * step);
     const current = normalizeAngle(rotation);
     const landingDelta = normalizeAngle(landing - current);
-    const turns = 7 + randomInt(2);
+    const turns = slow ? 14 + randomInt(3) : 7 + randomInt(2);
     const targetRotation = rotation + turns * TAU + landingDelta;
-    const charge = Math.min(520, safeDuration * 0.14);
+    const charge = slow ? 620 : Math.min(520, safeDuration * 0.14);
 
     wrapper.classList.add('is-spinning');
-    playCue('rodaSpin', { durationMs: safeDuration, chargeMs: charge });
+    playCue('rodaSpin', { durationMs: safeDuration, chargeMs: charge, slow });
 
     const pointerBase = 'translateX(-50%) translateY(0) rotate(0deg)';
     animate(
@@ -714,6 +787,9 @@ export function createStage(root) {
         startRotation: rotation,
         afterChargeRotation: rotation - 0.16,
         targetRotation,
+        paused: false,
+        pausedAt: 0,
+        slow,
         resolve: () => {
           wasAnticipated = true;
           resolve();
@@ -997,6 +1073,8 @@ export function createStage(root) {
     anticipate,
     reveal,
     reset,
+    pause,
+    resume,
     refresh() {
       layoutStage();
     },

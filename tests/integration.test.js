@@ -341,10 +341,10 @@ test('menghapus prewinner menghapus pilihan rahasianya lewat cascade', async () 
   assert.deepEqual(remaining.map((row) => row.participant_id), [hukum.id]);
 });
 
-test('setDisplayVariant menyimpan 11 pilihan tampilan, memvalidasi, dan bertahan lintas acara', async () => {
+test('setDisplayVariant menyimpan 12 pilihan tampilan, memvalidasi, dan bertahan lintas acara', async () => {
   const initial = await getAdminPageData();
   assert.equal(initial.displayVariant, 'bola');
-  assert.equal(initial.variantOptions.length, 11);
+  assert.equal(initial.variantOptions.length, 12);
   assert.deepEqual(
     initial.variantOptions.map((variant) => variant.key),
     [
@@ -358,12 +358,13 @@ test('setDisplayVariant menyimpan 11 pilihan tampilan, memvalidasi, dan bertahan
       'nota',
       'tipografi',
       'domino',
-      'roda'
+      'roda',
+      'roda-lambat'
     ]
   );
   assert.deepEqual(
     initial.variantOptions.map((variant) => variant.id),
-    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
   );
   assert.ok(initial.variantOptions.every((variant) => variant.description.length > 10));
   assert.equal(initial.activeVariant.name, 'Kocok Bola');
@@ -400,6 +401,17 @@ test('setDisplayVariant menyimpan 11 pilihan tampilan, memvalidasi, dan bertahan
   assert.deepEqual(logs.map((row) => row.action), ['variant_set', 'variant_set']);
   assert.match(logs[0].detail, /02 Papan Putar/);
   assert.match(logs[1].detail, /11 Roda Undian/);
+
+  const slow = await setDisplayVariant('12', 'admin', '127.0.0.1');
+  assert.equal(slow.key, 'roda-lambat');
+  assert.equal(slow.name, 'Roda Undian Lambat');
+  assert.equal((await getPublicState()).variant, 'roda-lambat');
+  const slowData = await getAdminPageData();
+  assert.equal(slowData.activeVariant.name, 'Roda Undian Lambat');
+  const slowLogs = await query(
+    "SELECT detail FROM audit_logs WHERE action = 'variant_set' ORDER BY id"
+  );
+  assert.match(slowLogs[2].detail, /12 Roda Undian Lambat/);
 });
 
 test('startEvent menolak peserta aktif yang bukan 9 atau prewinner yang belum 2 tanpa assignment parsial', async () => {
@@ -849,6 +861,7 @@ test('aset front tidak memuat nama peserta, urutan, atau tahun hadiah', async ()
     'marmer.js',
     'nota.js',
     'papan.js',
+    'roda-lambat.js',
     'roda.js',
     'tipografi.js',
     'tirai.js'
@@ -910,6 +923,7 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
       '/js/variants/nota.js',
       '/js/variants/tipografi.js',
       '/js/variants/domino.js',
+      '/js/variants/roda-lambat.js',
       '/js/variants/roda.js',
       '/fonts/sora-latin-400-700.woff2',
       '/fonts/dm-sans-latin-400-700.woff2',
@@ -926,6 +940,7 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
       '/img/variants/nota.svg',
       '/img/variants/tipografi.svg',
       '/img/variants/domino.svg',
+      '/img/variants/roda-lambat.svg',
       '/img/variants/roda.svg',
       '/img/stage-orbit.svg',
       '/img/motifs/seal-rosette.svg',
@@ -1132,7 +1147,7 @@ test('getAdminPageData memuat data draft dan menghitung kesiapan mulai', async (
   assert.deepEqual(initial.monitor, []);
   assert.equal(initial.prizesByYear.reduce((sum, prize) => sum + prize.total, 0), 9);
   assert.equal(initial.displayVariant, 'bola');
-  assert.equal(initial.variantOptions.length, 11);
+  assert.equal(initial.variantOptions.length, 12);
 
   await configureNine();
   const configured = await getAdminPageData();

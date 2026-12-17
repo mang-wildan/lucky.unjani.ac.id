@@ -35,6 +35,8 @@ const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
 const soundToggle = byId('soundToggle');
 const soundToggleLabel = byId('soundToggleLabel');
+const pauseButton = byId('pauseButton');
+const pauseLabel = byId('pauseLabel');
 const resultDialog = byId('resultDialog');
 const resultEyebrow = byId('resultEyebrow');
 const resultFaculty = byId('resultFaculty');
@@ -73,6 +75,8 @@ let summaryLoadingKey = '';
 let stopConfetti = null;
 let toastTimer = 0;
 let lastStatusMessage = '';
+let canPause = false;
+let wheelPaused = false;
 
 if (previewMode) {
   document.body.classList.add('is-preview');
@@ -144,13 +148,29 @@ function updateVariantChrome(variant) {
 
 function updateSoundToggle() {
   if (!soundToggle) return;
-  const available = soundSupported && Boolean(activeVariant?.sound);
+  const available = soundSupported;
   soundToggle.hidden = !available;
   if (!available) return;
   const on = isSoundEnabled();
   soundToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
   soundToggle.setAttribute('aria-label', on ? 'Matikan efek suara' : 'Nyalakan efek suara');
   if (soundToggleLabel) soundToggleLabel.textContent = on ? 'Suara aktif' : 'Suara mati';
+}
+
+function updatePauseButton() {
+  if (!pauseButton) return;
+  const show = Boolean(canPause && activeVariant?.pauseControl && stage?.pause && !reduced());
+  if (!show && document.activeElement === pauseButton) {
+    soundToggle?.focus({ preventScroll: true });
+  }
+  pauseButton.hidden = !show;
+  if (!show) {
+    wheelPaused = false;
+    return;
+  }
+  pauseButton.setAttribute('aria-pressed', wheelPaused ? 'true' : 'false');
+  pauseButton.setAttribute('aria-label', wheelPaused ? 'Lanjutkan putaran roda' : 'Jeda putaran roda');
+  if (pauseLabel) pauseLabel.textContent = wheelPaused ? 'Lanjutkan putaran' : 'Jeda putaran';
 }
 
 function updateControls() {
@@ -170,6 +190,7 @@ function updateControls() {
   } else {
     spinButton.removeAttribute('aria-label');
   }
+  updatePauseButton();
 }
 
 function setRoundLine(round, unit) {
@@ -371,6 +392,9 @@ async function switchVariant(nextVariant) {
   if (switchingVariant) return;
   if (activeVariant?.key === nextVariant.key && stage && !stageFailed) return;
   switchingVariant = true;
+  canPause = false;
+  wheelPaused = false;
+  updatePauseButton();
   try {
     if (stage && !reduced()) {
       stageMount.classList.add('is-switching-out');
@@ -437,6 +461,7 @@ function showResult(payload) {
 
   document.body.classList.add('dialog-open');
   resultDialog.showModal();
+  playCue('fanfare');
   resultContinue.focus({ preventScroll: true });
 
   if (stopConfetti) stopConfetti();
@@ -454,7 +479,10 @@ function isCompleteWinner(payload) {
 async function runPreviewDemo() {
   const variant = activeVariant;
   const isReduced = reduced();
-  if (variant?.sound) primeSound();
+  primeSound();
+  canPause = Boolean(variant?.pauseControl && !isReduced && stage?.pause);
+  wheelPaused = false;
+  updatePauseButton();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -463,6 +491,8 @@ async function runPreviewDemo() {
   try {
     if (isReduced) await sleep(120);
     else await stage.anticipate({ durationMs: variant.anticipateMs });
+    canPause = false;
+    updatePauseButton();
 
     setStatus(variant.revealText);
     await stage.reveal(MOCK_WINNER, {
@@ -477,6 +507,9 @@ async function runPreviewDemo() {
       winner: MOCK_WINNER
     });
   } catch (error) {
+    canPause = false;
+    wheelPaused = false;
+    updatePauseButton();
     document.body.classList.remove('is-spinning');
     await stage?.reset?.();
     busy = false;
@@ -497,7 +530,10 @@ async function handleSpin() {
   const variant = activeVariant;
   const snapshot = { runId: state.runId, expectedDrawn: state.drawn };
   const isReduced = reduced();
-  if (variant.sound) primeSound();
+  primeSound();
+  canPause = Boolean(variant.pauseControl && !isReduced && stage?.pause);
+  wheelPaused = false;
+  updatePauseButton();
   busy = true;
   updateControls();
   setStatus(variant.busyText);
@@ -509,6 +545,8 @@ async function handleSpin() {
     } else {
       await stage.anticipate({ durationMs: variant.anticipateMs });
     }
+    canPause = false;
+    updatePauseButton();
 
     setStatus('Menunggu hasil undian…');
 
@@ -524,6 +562,9 @@ async function handleSpin() {
 
     if (!response.ok) {
       if (response.status === 409) {
+        canPause = false;
+        wheelPaused = false;
+        updatePauseButton();
         document.body.classList.remove('is-spinning');
         await stage?.reset?.();
         busy = false;
@@ -563,6 +604,9 @@ async function handleSpin() {
     document.body.classList.remove('is-spinning');
     showResult(payload);
   } catch (error) {
+    canPause = false;
+    wheelPaused = false;
+    updatePauseButton();
     document.body.classList.remove('is-spinning');
     await stage?.reset?.();
     busy = false;
@@ -588,6 +632,9 @@ resultDialog.addEventListener('cancel', (event) => {
 
 resultDialog.addEventListener('close', () => {
   document.body.classList.remove('dialog-open', 'is-spinning');
+  canPause = false;
+  wheelPaused = false;
+  updatePauseButton();
   stopCues();
   if (stopConfetti) {
     stopConfetti();
@@ -612,6 +659,22 @@ soundToggle?.addEventListener('click', () => {
   setSoundEnabled(next);
   updateSoundToggle();
   if (next) playCue('toggle');
+});
+
+pauseButton?.addEventListener('click', () => {
+  if (!canPause || !stage) return;
+  if (wheelPaused) {
+    const resumed = stage.resume?.();
+    if (resumed === false) return;
+    wheelPaused = false;
+    setStatus(activeVariant?.busyText || 'Melanjutkan putaran…');
+  } else {
+    const paused = stage.pause?.();
+    if (paused === false) return;
+    wheelPaused = true;
+    setStatus('Putaran dijeda. Tekan Lanjutkan untuk meneruskan.');
+  }
+  updatePauseButton();
 });
 
 document.addEventListener('visibilitychange', () => {

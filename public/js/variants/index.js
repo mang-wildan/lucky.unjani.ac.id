@@ -143,6 +143,21 @@ export const VARIANTS = [
     anticipateMs: 3600,
     revealMs: 1400,
     sound: true
+  },
+  {
+    id: '12',
+    key: 'roda-lambat',
+    name: 'Roda Undian Lambat',
+    description: 'Roda emas-hijau yang sama, tetapi berputar lebih lama sekitar 35 detik, makin melambat, lalu berhenti di penunjuk. Ada tombol Jeda untuk menghentikan sementara putaran.',
+    cta: 'Putar',
+    readyText: 'Tekan Putar untuk memutar roda lambat.',
+    busyText: 'Roda berputar lambat dan makin melambat…',
+    revealText: 'Penunjuk mengunci hasil…',
+    stageTitle: 'Roda undian hadiah lambat',
+    anticipateMs: 35000,
+    revealMs: 1400,
+    sound: true,
+    pauseControl: true
   }
 ];
 

@@ -106,7 +106,7 @@ function noise(c, { start, duration = 0.2, gain = 0.08, freqStart = 600, freqEnd
   track(source, start, start + duration + 0.06);
 }
 
-function tick(c, start, { freq = 1080, gain = 0.05, duration = 0.034 } = {}) {
+function tick(c, start, { freq = 1080, gain = 0.05, duration = 0.034, click = true } = {}) {
   tone(c, {
     start,
     freq,
@@ -116,15 +116,17 @@ function tick(c, start, { freq = 1080, gain = 0.05, duration = 0.034 } = {}) {
     decay: duration,
     gain
   });
-  noise(c, {
-    start,
-    duration: 0.028,
-    gain: gain * 0.55,
-    freqStart: 2600,
-    freqEnd: 1200,
-    q: 1.2,
-    attack: 0.002
-  });
+  if (click) {
+    noise(c, {
+      start,
+      duration: 0.028,
+      gain: gain * 0.55,
+      freqStart: 2600,
+      freqEnd: 1200,
+      q: 1.2,
+      attack: 0.002
+    });
+  }
 }
 
 function chime(c, start, notes = [784, 1046.5, 1318.5], gain = 0.055) {
@@ -135,25 +137,117 @@ function chime(c, start, notes = [784, 1046.5, 1318.5], gain = 0.055) {
   });
 }
 
-function playRodaSpin(c, start, { durationMs = 3000, chargeMs = 500 } = {}) {
+function playRodaSpin(
+  c,
+  start,
+  { durationMs = 3000, chargeMs = 500, slow = false, resume = false, startProgress = 0 } = {}
+) {
   const total = Math.max(600, Number(durationMs) || 3000);
-  const charge = clamp(Number(chargeMs) || 500, 120, total * 0.4);
-  noise(c, { start, duration: 0.68, gain: 0.055, freqStart: 170, freqEnd: 470, q: 0.7, attack: 0.14 });
-  tone(c, { start, freq: 70, endFreq: 98, type: 'sine', attack: 0.14, decay: 0.42, gain: 0.09 });
-  for (const ms of [90, 250, 390]) {
-    tick(c, start + ms / 1000, { freq: 760, gain: 0.032, duration: 0.045 });
+  const charge = resume ? 0 : clamp(Number(chargeMs) || 500, 120, total * 0.4);
+  const isSlow = Boolean(slow) || total > 10000;
+  const from = resume ? clamp(Number(startProgress) || 0, 0, 0.97) : 0;
+  if (!resume) {
+    noise(c, { start, duration: isSlow ? 0.95 : 0.68, gain: 0.055, freqStart: 170, freqEnd: 470, q: 0.7, attack: 0.14 });
+    tone(c, { start, freq: 70, endFreq: 98, type: 'sine', attack: 0.14, decay: 0.42, gain: 0.09 });
+    for (const ms of [90, 250, 390]) {
+      tick(c, start + ms / 1000, { freq: 760, gain: 0.032, duration: 0.045 });
+    }
+  } else {
+    noise(c, { start, duration: 0.5, gain: 0.04, freqStart: 220, freqEnd: 720, q: 0.7, attack: 0.1 });
   }
-  let elapsed = charge;
+  const remaining = Math.max(1, resume ? total : total - charge);
+  let elapsed = 0;
   let index = 0;
-  while (elapsed < total - 60) {
-    const progress = clamp((elapsed - charge) / Math.max(1, total - charge), 0, 1);
+  while (elapsed < remaining - 70) {
+    const ratio = clamp(elapsed / remaining, 0, 1);
+    const progress = clamp(from + (1 - from) * ratio, 0, 1);
     tick(c, start + elapsed / 1000, {
       freq: 1000 + (index % 4) * 65 - progress * 170,
       gain: 0.05 * (1 - progress * 0.45),
-      duration: 0.03
+      duration: isSlow ? 0.036 : 0.03,
+      click: !isSlow || index % 5 === 0
     });
-    elapsed += 42 + progress * 150;
+    elapsed += isSlow ? 104 + progress * 440 : 42 + progress * 150;
     index += 1;
+  }
+}
+
+const FANFARE_MIDI = (note) => 440 * Math.pow(2, (note - 69) / 12);
+
+function brass(c, { start, freq, duration = 0.3, gain = 0.05 }) {
+  const osc = c.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, start);
+  const filter = c.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(Math.min(3400, freq * 5.5), start);
+  filter.Q.value = 0.6;
+  const amp = c.createGain();
+  amp.gain.setValueAtTime(0.0001, start);
+  amp.gain.exponentialRampToValueAtTime(gain, start + 0.03);
+  amp.gain.setValueAtTime(gain, start + Math.max(0.05, duration * 0.55));
+  amp.gain.exponentialRampToValueAtTime(0.0001, start + duration + 0.12);
+  osc.connect(filter);
+  filter.connect(amp);
+  amp.connect(master);
+  track(osc, start, start + duration + 0.16);
+  tone(c, { start, freq: freq * 2, type: 'sine', attack: 0.02, decay: duration * 0.8, gain: gain * 0.26 });
+}
+
+function fanfare(c, start) {
+  // Pickup G4-C5-E5-G5, lalu IV, V, dan akor I yang ditahan.
+  [
+    [67, 0.0, 0.2],
+    [72, 0.11, 0.2],
+    [76, 0.22, 0.2],
+    [79, 0.33, 0.24]
+  ].forEach(([note, offset, duration]) => {
+    brass(c, { start: start + offset, freq: FANFARE_MIDI(note), duration, gain: 0.085 });
+  });
+  [77, 81, 84, 89].forEach((note, index) => {
+    brass(c, { start: start + 0.52, freq: FANFARE_MIDI(note), duration: 0.42, gain: index === 0 ? 0.075 : 0.06 });
+  });
+  [79, 83, 86, 91].forEach((note, index) => {
+    brass(c, { start: start + 1.02, freq: FANFARE_MIDI(note), duration: 0.4, gain: index === 0 ? 0.075 : 0.06 });
+  });
+  [72, 76, 79, 84, 88, 91].forEach((note, index) => {
+    brass(c, {
+      start: start + 1.48,
+      freq: FANFARE_MIDI(note),
+      duration: index < 2 ? 1.35 : 1.55,
+      gain: index < 2 ? 0.075 : 0.058
+    });
+  });
+  tone(c, { start: start + 0.52, freq: 110, endFreq: 70, type: 'sine', attack: 0.015, decay: 0.35, gain: 0.11 });
+  tone(c, { start: start + 1.48, freq: 96, endFreq: 58, type: 'sine', attack: 0.015, decay: 0.65, gain: 0.16 });
+  chime(c, start + 0.5, [1046.5, 1318.5, 1568], 0.07);
+  chime(c, start + 1.48, [1046.5, 1318.5, 1568, 2093], 0.085);
+  for (const [offset, freq] of [
+    [0.42, 1568],
+    [0.58, 2093],
+    [0.74, 1760],
+    [0.94, 2349],
+    [1.18, 2093],
+    [1.42, 2637],
+    [1.72, 2093],
+    [1.9, 2637],
+    [2.1, 3136]
+  ]) {
+    tone(c, { start: start + offset, freq, type: 'sine', attack: 0.008, decay: 0.35, gain: 0.038 });
+  }
+  noise(c, { start, duration: 3.0, gain: 0.078, freqStart: 4200, freqEnd: 7600, q: 0.7, attack: 0.25 });
+  noise(c, { start: start + 0.25, duration: 2.9, gain: 0.068, freqStart: 900, freqEnd: 2200, q: 0.55, attack: 0.45 });
+  noise(c, { start: start + 0.9, duration: 2.4, gain: 0.05, freqStart: 1800, freqEnd: 3200, q: 0.8, attack: 0.35 });
+  for (const [offset, freq] of [
+    [0.62, 1760],
+    [0.84, 2093],
+    [1.08, 1568],
+    [1.34, 2349],
+    [1.62, 2093],
+    [1.84, 2637],
+    [2.08, 2093]
+  ]) {
+    tick(c, start + offset, { freq, gain: 0.042, duration: 0.028 });
   }
 }
 
@@ -213,6 +307,9 @@ function playCueInternal(c, name, start, options) {
       break;
     case 'rodaSpin':
       playRodaSpin(c, start, options);
+      break;
+    case 'fanfare':
+      fanfare(c, start);
       break;
     case 'toggle':
       tick(c, start, { freq: 920, gain: 0.035, duration: 0.03 });

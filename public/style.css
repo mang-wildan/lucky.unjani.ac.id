@@ -364,6 +364,66 @@ body.front-page.dialog-open {
   display: block;
 }
 
+.pause-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(138, 101, 0, 0.35);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: clamp(0.78rem, 0.9vw, 0.86rem);
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.pause-button:hover {
+  border-color: rgba(138, 101, 0, 0.65);
+  background: rgba(245, 197, 24, 0.08);
+}
+
+.pause-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.pause-button[hidden] {
+  display: none;
+}
+
+.pause-button .pause-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.pause-button .pause-off {
+  display: none;
+}
+
+.pause-button[aria-pressed="true"] {
+  border-color: var(--gold-2);
+  background: rgba(245, 197, 24, 0.14);
+}
+
+.pause-button[aria-pressed="true"] .pause-on {
+  display: none;
+}
+
+.pause-button[aria-pressed="true"] .pause-off {
+  display: block;
+}
+
 .progress-dots {
   display: flex;
   flex-wrap: wrap;

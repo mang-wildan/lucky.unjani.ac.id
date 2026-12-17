@@ -483,6 +483,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 - Roda Undian Lambat (Varian 12) dan Fanfare Hasil Semua Varian
+
+1. **Varian:** tambah metadata `id 12` `key roda-lambat`; `roda-lambat.js` membungkus `roda.js` dengan `slow: true`; 35.000 ms anticipate, 14-16 putaran, rail "RODA UNDIAN LAMBAT", reveal 1.400 ms; ikon `roda-lambat.svg` dengan jam kecil; admin 12 varian; guard 14.
+2. **Jeda:** `roda.js` memakai pause/resume (start digeser, kanvas, WAAPI panggung, sound dihentikan/dilanjutkan); `#pauseButton` 44 px khusus varian dengan `pauseControl`; status/aria; reduced motion melewati.
+3. **Fanfare:** cue `fanfare` di `sound.js`; `showResult()` memanggilnya untuk semua varian dan pratinjau; tombol suara tampil di semua varian; `primeSound` tanpa syarat; mute tetap.
+4. **Test:** perbarui jumlah varian, aset, ikon, dan penerimaan `roda-lambat`; 35 test lulus.
+5. **Verifikasi:** durasi putar 35,17 detik, jeda 3,4 detik, 12 fanfare, mute, render offline puncak 0,492 tanpa clipping, mobile 390/320, admin 12, guard 14.
+6. **Deployment:** push GitHub; pull di server 72; `npm ci --omit=dev`; restart `undian-lucky` saat event draft; refresh tab; admin login ulang; verifikasi allowlist dan state.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

@@ -506,6 +506,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Roda Undian Lambat (Varian 12) dan Fanfare Hasil Semua Varian
+
+1. **Varian ke-12:** `roda-lambat` / "Roda Undian Lambat", memakai panggung Roda yang sama dengan 14-16 putaran, wind-up 620 ms, putar 35.000 ms, reveal 1.400 ms; roda cepat tetap 3,6 detik.
+2. **Deselerasi:** kurva Roda yang sama; kecepatan puncak sekitar 0,92 putaran/detik lalu turun bertahap sampai berhenti di penunjuk.
+3. **Jeda/Lanjutkan:** tombol 44 px khusus selama putaran lambat (di atas 5 detik); membekukan kanvas, sinar WAAPI, dan suara; melanjutkan sisa putaran; reduced motion melewati putaran panjang dan menyembunyikan tombol.
+4. **Fanfare semua varian:** cue `fanfare` (brass, lonceng, simbal, bass drum, applaus sintetis) diputar di `showResult()` saat modal kartu hasil muncul untuk 12 varian dan pratinjau; tombol suara tampil di semua varian; mute dan preferensi tetap; tanpa autoplay.
+5. **Ikon:** `roda-lambat.svg` turunan ikon Roda dengan jam kecil; admin menampilkan 12 varian; guard 14.
+6. **Verifikasi:** 35 test, putaran penuh 35,17 detik + reveal, jeda membekukan kanvas/suara, 12 varian memutar fanfare, mute, audit offline puncak 0,492 tanpa clipping; Gate antislop scoped PASS di laporan verifikasi bagian 22.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

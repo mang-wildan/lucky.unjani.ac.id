@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -99,7 +99,7 @@ Verifikasi tambahan:
 
 - Database pengembangan `unjani_undian` **tidak direset, tidak di-spin, dan tidak diubah** oleh amendemen koreografi; semua fixture dan undian uji memakai `unjani_undian_test`.
 - Saat pemeriksaan akhir, event pengembangan sedang berjalan: `status = running`, `runId = 9`, `drawn = 0/9`, `display_variant = 'kartu'`, `nextUnit = 'Fakultas Ilmu Sosial dan Ilmu Politik'`. Data operator (peserta, prewinner, akun admin, hasil yang sudah ada) dipertahankan. Server di-restart sekali untuk bagian 18; state sebelum dan sesudah restart sama, dan sesi admin di memori berakhir sehingga admin perlu login ulang. Bagian 19 hanya mengubah aset statis tanpa restart.
-- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 13` (lihat bagian 19).
+- Server live `http://127.0.0.1:3000` **tidak di-restart** karena event operator sedang berjalan. Aset statis baru (JS varian, CSS, motif SVG, gambar dokumentasi) disalin ke folder live; halaman yang dimuat ulang akan memakai koreografi dan UI baru, dan tab lama memuat ulang otomatis lewat guard bila beralih varian. Sesi admin operator tetap hidup. Penanda guard terbaru adalah `--choreo-version: 14` (lihat bagian 22).
 - Deskripsi kartu admin untuk tiga varian diambil dari modul `variants/index.js` yang sudah di-cache proses Node; teks deskripsi baru tampil setelah restart berikutnya, sedangkan animasi barunya sudah aktif tanpa restart. `setDisplayVariant`, kunci varian, dan API tidak berubah.
 - Server sementara port `3001` dan `3005` sudah dihentikan; database tes `unjani_undian_test` tetap terpisah. Fixture, salinan kerja, skrip browser sementara, dan berkas pratinjau di `tmp/` sudah dibersihkan sebelum commit.
 
@@ -1060,3 +1060,85 @@ Operator meminta situs hanya bisa diakses dari IP UNJANI. Allowlist Nginx ditera
 ### 21.3 Gate
 
 Tidak ada perubahan UI, copy, atau aset visual; antislop Delivery Gate tidak berlaku. Verifikasi difokuskan pada allowlist, akses eksternal, jalur ACME, layanan, dan state; semua bukti tercatat di 21.2.
+
+## 22. Amendemen 2026-12-17: Roda Undian Lambat (Varian 12) dan Fanfare Hasil untuk Semua Varian
+
+Operator meminta tampilan layar depan baru **Roda Undian Lambat** sehingga total menjadi 12 varian, dengan putaran roda sekitar 35 detik yang makin lambat lalu berhenti. Operator juga meminta efek suara meriah saat kartu hadiah hasil muncul untuk semua varian. Mode antislop tetap **DURING**.
+
+### 22.1 Varian ke-12: Roda Undian Lambat
+
+- **Metadata `public/js/variants/index.js`:** `id: '12'`, `key: 'roda-lambat'`, nama "Roda Undian Lambat", CTA "Putar", `anticipateMs: 35000`, `revealMs: 1400`, `pauseControl: true`, `sound: true`. Deskripsi menjelaskan putaran sekitar 35 detik dan tombol Jeda.
+- **Modul `public/js/variants/roda-lambat.js`:** pembungkus tipis yang memanggil panggung Roda dengan `slow: true`. Panggung tetap satu modul (`roda.js`), sehingga koreografi, layout, suara, dan aksesibilitas tidak diduplikasi.
+- **Perilaku putaran (`roda.js`):** 14-16 putaran (Roda cepat 7-8), wind-up 620 ms, durasi 35.000 ms, reveal 1.400 ms; rail menampilkan "RODA UNDIAN LAMBAT". Kurva deselerasi yang sama dengan Roda cepat; kecepatan relatif puncak sekitar 0,92 putaran/detik pada ~13% durasi, lalu turun menjadi sekitar 0,40 putaran/detik di 50%, 0,09 di 75%, dan 0,01 di 90% sebelum berhenti di penunjuk. Roda cepat tetap 3,6 detik + 1,4 detik dan tidak menampilkan tombol Jeda.
+- **Kontrol Jeda/Lanjutkan:** tombol 44 px `#pauseButton` di panel, hanya tampil saat putaran lambat berlangsung dan tidak dalam reduced motion. Label "Jeda putaran" / "Lanjutkan putaran", `aria-pressed`, `aria-label` dinamis; status berubah menjadi "Putaran dijeda. Tekan Lanjutkan untuk meneruskan." Saat dijeda, kanvas roda, animasi WAAPI panggung (sinar), dan suara dibekukan; saat dilanjutkan, sisa waktu putaran diteruskan dan bunyi tick dilanjutkan. Tombol disembunyikan setelah fase putaran selesai; fokus dipindahkan ke tombol suara bila tombol Jeda sedang fokus.
+- **Ikon:** `public/img/variants/roda-lambat.svg`, turunan ikon Roda dengan jam kecil di sudut sebagai penanda putaran lambat; deskripsi SVG menyebut jam dan putaran lambat.
+- **Admin:** teks "Pilih satu dari 12 mekanisme undian"; kartu ke-12 tampil dengan nomor 12, ikon, nama, deskripsi, dan tautan pratinjau. `setDisplayVariant` menerima `12`/`roda-lambat`.
+- **Guard:** `--choreo-version: 14`; `_shared.js` 14.
+
+### 22.2 Fanfare hasil untuk semua varian
+
+- **Cue baru `fanfare` di `public/js/sound.js`:** fanfare brass tiga akor (IV, V, I) dengan pickup, bass drum sintetis, lonceng, arpeggio kilau, simbal, dan lapisan applaus sintetis. Tanpa file audio; Web Audio lokal.
+- **Pemicu:** `showResult()` di `public/js/front.js` memanggil `playCue('fanfare')` tepat setelah `resultDialog.showModal()`, sehingga bunyi serempak dengan munculnya kartu hasil dan konfeti. Berlaku untuk 12 varian dan mode pratinjau, pada setiap undian.
+- **Tombol suara di semua varian:** `updateSoundToggle()` tidak lagi mensyaratkan `variant.sound`; tombol "Suara aktif / Suara mati" 44 px tampil di semua varian. `primeSound()` dipanggil tanpa syarat pada klik tombol undian agar AudioContext siap sebelum modal terbuka; tidak ada audio sebelum pengguna menekan tombol.
+- **Mute:** preferensi `localStorage` tetap; saat "Suara mati", fanfare tidak berbunyi dan tidak ada AudioContext yang dibuat; saat dinyalakan kembali, fanfare berikutnya berbunyi.
+- **Roda/Kartu/Roda Lambat:** cue gerak yang sudah ada tetap berjalan (tik, riffle, kunci, lonceng), lalu fanfare menambah lapisan hasil. Varian lain kini hanya memutar fanfare saat kartu hasil muncul.
+- **Kualitas audio (render offline `OfflineAudioContext`, 44,1 kHz):** fanfare puncak **0,492**, RMS **0,065**, terdengar 0,04-2,76 detik (~2,7 detik), **0 sampel clipping**; pembanding cue lama: `lock` 0,101, `reveal` 0,161, `chime` 0,142, `prize` 0,120. Fanfare sekitar 3x puncak cue lain dan jauh lebih panjang, sesuai permintaan "meriah sekali".
+
+### 22.3 Verifikasi browser (salinan kerja, data uji)
+
+- **Roda Undian Lambat (1920, putaran penuh):**
+  - Idle: judul "Undian Hadiah UNJANI - Roda Undian Lambat", rail "RODA UNDIAN LAMBAT", "Undian ke-1 dari 9" + "Fakultas Contoh", suara aktif, tombol Jeda tersembunyi, 0 audio, tanpa overflow.
+  - Saat berputar: tombol Jeda tampil 44 px, status "Roda berputar lambat dan makin melambat…", panel 541×525, tanpa overflow, audio tick terjadwal (134 oscillator dan 30 buffer pada 1,3 detik).
+  - Jeda pada 2,3 detik: label "Lanjutkan putaran", `aria-pressed=true`, status "Putaran dijeda...", kanvas identik selama 2,2 detik (hash sama), animasi panggung berhenti (`roda-screen-rays` paused; pointer/hub sudah selesai), jumlah audio tetap 134/30, tidak ada bunyi baru.
+  - Lanjutkan: label "Jeda putaran", `aria-pressed=false`, status kembali sibuk, kanvas bergerak lagi, audio bertambah (248/54).
+  - Durasi: putaran **35.165 ms** (diukur dari klik sampai tombol Jeda tersembunyi, dikurangi 3.414 ms jeda), reveal + buka modal 1.846 ms; total klik ke modal **40.425 ms** termasuk jeda 3.414 ms (tanpa jeda sekitar 37 detik: 35,2 detik putar + 1,4 detik reveal + overhead).
+  - Modal: "SELAMAT!", logo UNJANI, kartu hasil; audio bertambah menjadi 324/69 (kunci + lonceng reveal + fanfare); 0 error.
+- **Reduced motion Roda Lambat:** putaran panjang dilewati; modal muncul **282 ms** setelah klik; tombol Jeda tersembunyi; fanfare tetap berbunyi (72 oscillator, 10 buffer); 0 error.
+- **Fanfare 12 varian (preview, reduced motion):**
+  - Semua 12 varian menampilkan tombol "Suara aktif", tombol Jeda tersembunyi, audio 0 saat idle.
+  - Semua 12 varian memutar fanfare saat modal "SELAMAT!" muncul: 66 oscillator + 10 buffer untuk 9 varian; 72 + 10 untuk Kartu, Roda, dan Roda Lambat (cue gerak masing-masing + fanfare). Semua 0 error.
+  - Bola (non-reduced): audio 0 selama antisipasi, AudioContext sudah dibuat saat klik (contexts 1, oscillator 0); saat modal muncul audio 66/10; tombol suara tampil; modal ~4,1 detik setelah klik.
+  - Roda cepat: audio 36/36 saat berputar, tombol Jeda tidak tampil, modal ~6,1 detik, audio 112/51; perilaku cepat tidak berubah.
+- **Mute pada Bola:** sebelum putar, klik suara → "Suara mati", `aria-pressed=false`, `localStorage=off`; saat modal muncul audio tetap 0/0/0; dinyalakan kembali → "Suara aktif", `localStorage=on`.
+- **Mobile 390 dan 320 (Roda Lambat dijeda):** tombol Jeda/Lanjutkan tampil 44 px; panel 358×399 (390) dan 288×399 (320); tanpa overflow horizontal; `scrollHeight` 1074/1063; status jeda terbaca.
+- **Admin:** 12 kartu varian; kartu ke-12 "Roda Undian Lambat" bernomor 12, ikon `/img/variants/roda-lambat.svg` termuat 68 px; subjudul "Pilih satu dari 12 mekanisme undian"; memilih `roda-lambat` lewat form mengubah `/api/state` ke `variant: 'roda-lambat'`.
+- **Guard 14:** sentinel 13 disuntikkan; reload otomatis; versi 14; satu panggung; tombol suara tampil; tombol Jeda tersembunyi.
+- **Error:** 0 page error dan 0 console error pada seluruh skenario.
+- **Test:** 35/35 lulus (termasuk 12 opsi admin, 12 ikon/aset, penerimaan `roda-lambat`, audit `/12 Roda Undian Lambat/`); audit 0 vulnerability; 32 file JS lulus `node --check`.
+- **Bukti gambar:** [12-varian.png](screenshots/12-varian.png), [roda-lambat.png](screenshots/roda-lambat.png), [roda-lambat-modal.png](screenshots/roda-lambat-modal.png), [admin-12-varian.png](screenshots/admin-12-varian.png), [ikon-varian-12.png](screenshots/ikon-varian-12.png).
+
+### 22.4 antislop Delivery Gate (lingkup: Roda Undian Lambat dan fanfare)
+
+Laporan **scoped** untuk varian baru, kontrol jeda, dan suara hasil; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada em dash di copy baru; label "Roda Undian Lambat", "Jeda putaran", "Lanjutkan putaran", "Suara mati" jelas.
+- **R-03 PASS:** 320-390 dan 1920 diuji; tombol Jeda 44 px; panel dan panggung muat; tanpa overflow; panggung Roda memakai ruang aman yang sama.
+- **R-17 PASS:** nama varian dan nomor 12 nyata; audit dan test memakai data nyata; tidak ada angka karangan.
+- **R-23 PASS:** ikon `roda-lambat.svg` adalah varian dari ikon Roda yang sudah ada (jam kecil), dibuat karena varian baru membutuhkan ikon di admin; tidak ada aset eksternal.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada teks atau warna teks utama baru; label tombol Jeda memakai teks gelap di permukaan terang; fokus emas; kontras modal/panel tetap.
+- **R-26 PASS:** tombol Jeda/Lanjutkan benar-benar membekukan dan meneruskan putaran; tombol suara mematikan fanfare; tombol Putar/modal tetap berfungsi.
+- **R-27 PASS:** state idle, berputar, dijeda, hasil, pratinjau, draft, selesai, dan error tertangani; tombol Jeda hanya tampil saat relevan; `nextUnit` dan panel giliran tidak berubah.
+- **R-32 PASS:** tombol Jeda native, `aria-pressed`, label dinamis, fokus terlihat, 44 px; fokus dipindahkan ke tombol suara saat tombol Jeda disembunyikan; keyboard Tab/Enter diuji pada alur; modal/Escape tetap.
+- **R-33 PASS:** perubahan di sumber; test diperbarui; tidak ada patch script; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test; preview 12 varian; putaran penuh 35 detik; jeda/lanjut; 12 fanfare; mute; mobile; admin; guard; 0 error.
+- **R-36, R-38 PASS:** klaim audio didukung render offline (puncak 0,492, RMS 0,065, tanpa clipping, 2,7 detik) dan pengukuran durasi; tidak ada klaim tanpa bukti.
+- **R-37 PASS:** arah visual Roda dipertahankan; varian baru memakai panggung yang sama; fanfare hanya audio, tidak menambah dekorasi.
+- **R-39 PASS:** gerak 35 detik memiliki tombol **Jeda/Lanjutkan**; reduced motion melewati putaran panjang; suara tidak autoplay (AudioContext baru setelah klik); tombol suara 44 px tersedia di semua varian; mute menghormati preferensi; tidak ada loop; teks status `aria-live`.
+- **R-40 PASS:** tanpa media atau skrip pihak ketiga; audio disintesis; ikon SVG lokal; tidak ada aset eksternal; tidak ada klaim performa yang tidak diukur.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: Roda Lambat memberi kesempatan seremoni lebih panjang dengan ketegangan yang menurun bertahap, sementara Jeda menjaga kendali operator dan aksesibilitas; fanfare menandai momen hasil untuk semua varian tanpa bergantung pada varian mana yang dipilih.
+  - **R-19 PASS:** gerak panjang hanya di Roda Lambat, dipilih operator, dengan jeda dan reduced motion; Roda cepat tetap di bawah 5 detik.
+  - **R-04 PASS:** ikon jam pada Roda Lambat relevan dengan makna "lambat"; ikon Roda lain tidak berubah.
+  - **R-01/R-12/R-13 PASS:** tidak ada gradien, bayangan, atau glow baru; tombol Jeda memakai border tipis fungsional.
+  - **R-06 PASS:** Sora/DM Sans/IBM Plex Mono tetap. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** Roda Lambat tetap satu titik fokus; rail "RODA UNDIAN LAMBAT" dan jam pada ikon menandai identitas; tombol Jeda sederhana dan tidak bersaing dengan tombol Putar; fanfare memperkuat momen hasil.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol berfungsi (Jeda, Lanjutkan, Suara, Putar, modal); C-3 tidak ada bagian pengisi; C-4 semua state/lebar/reduced/mute diuji; C-5 pengukuran nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tombol 44 px, fokus terlihat, status live; tanpa emoji; copy Indonesia; mobile tanpa overflow; kode memakai modul Roda yang sama; tidak ada duplikasi berlebihan.
+
+**Blok di luar edit:** alur spin/backend, panel giliran, `nextUnit`, logo hasil, allowlist IP, ringkasan, admin selain teks jumlah varian, login, database.
+
+### 22.5 Deployment
+
+- Perubahan: `public/js/variants/index.js`, `public/js/variants/roda.js`, `public/js/variants/roda-lambat.js` (baru), `public/img/variants/roda-lambat.svg` (baru), `public/js/sound.js`, `public/js/front.js`, `public/index.html`, `public/style.css`, `public/variants.css`, `public/js/variants/_shared.js`, `views/admin.ejs`, `tests/integration.test.js`, README, dokumen, dan gambar.
+- **Server live perlu restart** karena template admin dan daftar varian dibaca server saat start. Sebelum deploy, event produksi `draft` (`runId 4`, tampilan `kartu`); restart aman dan tidak menghapus data. Sesi admin di memori berakhir; operator login ulang. State sebelum/sesudah restart diperiksa sama.
+- Setelah deploy: admin menampilkan 12 varian; `roda-lambat` dapat dipilih; pratinjau Roda Lambat berjalan di produksi; fanfare berbunyi; allowlist IP tetap aktif; `dev.screen.unjani.ac.id` tidak berubah.
