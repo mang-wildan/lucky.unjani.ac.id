@@ -442,6 +442,26 @@ async function syncState() {
   }
 }
 
+function setResultPrize(label) {
+  const text = String(label ?? '').trim();
+  const parts = text.match(/^(.*\S)\s+(\S+)$/);
+  const model = parts ? parts[1] : text;
+  const detail = parts ? parts[2] : '';
+  const children = [];
+  const modelEl = document.createElement('span');
+  modelEl.className = 'result-prize-model';
+  modelEl.textContent = model;
+  children.push(modelEl);
+  if (detail) {
+    children.push(document.createTextNode(' '));
+    const detailEl = document.createElement('span');
+    detailEl.className = 'result-prize-year';
+    detailEl.textContent = detail;
+    children.push(detailEl);
+  }
+  resultPrize.replaceChildren(...children);
+}
+
 function showResult(payload) {
   const isPreview = Boolean(payload.preview);
   resultEyebrow.textContent = isPreview
@@ -450,7 +470,7 @@ function showResult(payload) {
   resultHadiah.textContent =
     stage?.resultLabel?.() || `HADIAH ${String(payload.drawn || 1).padStart(2, '0')}`;
   resultFaculty.textContent = payload.winner.unit;
-  resultPrize.textContent = payload.winner.label;
+  setResultPrize(payload.winner.label);
   resultContinue.textContent = isPreview
     ? 'Tutup pratinjau'
     : payload.finished

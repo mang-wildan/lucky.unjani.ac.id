@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1364,3 +1364,56 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
 - **Bukti gambar produksi:** [produksi-kendaraan-bersih.png](screenshots/produksi-kendaraan-bersih.png), [produksi-roda-bersih.png](screenshots/produksi-roda-bersih.png), [produksi-roda-bersih-modal.png](screenshots/produksi-roda-bersih-modal.png), [produksi-roda-mobile-bersih.png](screenshots/produksi-roda-mobile-bersih.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
 - **Tindakan operator:** muat ulang tab layar depan sekali dan login ulang admin karena restart. Acara berlanjut dari undian ke-3 (Fakultas Teknik). Selama Roda Lambat berputar, panel bersih tanpa teks proses dan tanpa tombol Jeda; roda berhenti sendiri di penunjuk, plakat dan modal menampilkan HADIAH yang sama dengan jarum. Tombol suara tetap ada.
+
+## 26. Amendemen 2026-12-17: Kartu Hasil - MOBIL + Tahun sebagai Informasi Utama, Fakultas Kecil di Bawah
+
+Operator meminta pada kartu hasil nama fakultas diletakkan di bawah dan dikecilkan, sedangkan **Mobil** dibesarkan dan **tahun** dibuat bold; keduanya menjadi informasi utama yang di-highlight. Mode antislop tetap **DURING**.
+
+### 26.1 Perubahan
+
+- **Urutan modal baru (`public/index.html`):** logo, eyebrow, SELAMAT!, divider, **HADIAH 0X**, blok hadiah besar, **nama Unit Kerja kecil di bawahnya**, tombol. `aria-describedby` diubah menjadi `resultHadiah resultPrize resultFaculty` agar pembaca layar menerima informasi utama lebih dulu.
+- **Struktur hadiah:** `#resultPrize` kini berisi `<span class="result-prize-model">` dan `<span class="result-prize-year">`. Placeholder awal "Mobil" / "Tahun" tidak memuat tahun nyata; tahun hadiah tidak di-hardcode di aset front.
+- **Pemecahan label saat runtime (`front.js`):** `setResultPrize(label)` memisahkan kata terakhir sebagai tahun/detail. "Mobil 2026" menjadi model "Mobil" + tahun "2026"; "Mobil 2023" menjadi "Mobil" + "2023"; label pratinjau "Mobil Contoh" menjadi "Mobil" + "Contoh" (detail ikut disorot). `textContent` gabungan tetap "Mobil 2026", "Mobil 2023", atau "Mobil Contoh".
+- **Tipografi baru (`style.css`):** `.result-prize` menjadi blok sorotan berlatar krem-emas lembut dengan border emas; `.result-prize-model` **bold 700**, 73,6 px di 1920, 42,9 px di 390, 35,2 px di 320; `.result-prize-year` **bold 800** DM Sans, 48 px di 1920, 27,3 px di 390, 23,2 px di 320, di atas sorotan emas solid `#F5C518` dengan teks `#052416`; `.result-faculty` kecil, muted `#4F6357`, weight 600, 17,92 px di 1920, 15,6 px di 390, 15,2 px di 320, di bawah hadiah. Tombol Lanjut sedikit dirapatkan pada mobile.
+- **HADIAH di baris sendiri:** `.result-hadiah` diubah dari `inline-flex` ke `display: flex; width: fit-content` agar badge berada di atas blok hadiah pada semua lebar. Tanpa ini, di desktop badge dan blok MOBIL duduk sejajar (terdeteksi saat verifikasi).
+- **Tanpa tahun hardcode:** placeholder HTML memakai "Tahun"; `setResultPrize` mengisi dari payload server. Test privasi "tidak memuat tahun hadiah" tetap lulus.
+- **Test:** ditambah asersi kelas `result-prize-model`, `result-prize-year`, dan urutan `#resultPrize` sebelum `#resultFaculty`.
+- **Guard:** `--choreo-version: 18`; `_shared.js` 18.
+- **Tidak berubah:** HADIAH 0X yang mengikuti jarum, logo hub, fanfare, tombol suara, durasi Roda Lambat/Kartu, tanpa tombol Jeda, backend, data.
+- **Dokumentasi:** README, laporan ini, addendum spec/plan; gambar baru `modal-hasil-desktop.png`, `modal-hasil-mobile.png`, `modal-hasil-320.png`; `kartu-10-modal.png` diperbarui; gambar modal lama tetap sebagai arsip historis bagian 22-25.
+
+### 26.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Roda nyata 1920 (data uji):** HADIAH 01, hadiah **Mobil 2026**, fakultas "Fakultas Sains dan Informatika". Urutan vertikal: HADIAH 515-544 px, blok hadiah 554-655 px, fakultas 669-693 px, tombol 719-784 px; `orderOk = true`. Model "Mobil" **73,6 px, weight 700**; tahun "2026" **48 px, weight 800**, latar `rgb(245, 197, 24)`; fakultas **17,92 px, weight 600**, warna muted. Kartu 760×570 px; dialog 570 px di viewport 1080; tombol terlihat; tanpa scroll/overflow.
+- **390×844 (Roda nyata):** HADIAH 03, Mobil 2026, "Fakultas Ilmu dan Teknologi Kesehatan". Urutan 404 → 442 → 515 → 554 px; orderOk true. Model 42,9 px/700; tahun 27,3 px/800; fakultas 15,6 px/600. Kartu 367×425 px; tombol terlihat; tanpa overflow. Kasus terburuk "Fakultas Ilmu Sosial dan Ilmu Politik" + Mobil 2026: kartu tetap 425 px, tombol terlihat, dialog muat, tanpa overflow.
+- **320×568 (pratinjau reduced):** HADIAH 01, Mobil Contoh (model "Mobil" + detail "Contoh" ikut disorot), Fakultas Contoh. Urutan 259 → 297 → 363 → 422 px; orderOk true. Model 35,2 px/700; tahun 23,2 px/800; fakultas 15,2 px/600. Kartu 301×439 px; tombol terlihat pada 568 px; tanpa overflow. Kasus terburuk fakultas panjang: kartu 439 px, tombol tetap terlihat dan dialog muat.
+- **Kartu reduced 1280:** Mobil Contoh + Fakultas Contoh; orderOk true; kartu 760×557 px; tanpa overflow.
+- **Catatan perbaikan:** percobaan pertama menempatkan HADIAH sejajar dengan blok MOBIL di desktop karena keduanya `inline-flex`; `orderOk` gagal di 1920 dan 1280. Setelah `.result-hadiah` dibuat block-level (`display:flex; width:fit-content`), seluruh lebar mengembalikan `orderOk = true`.
+- **Kontras:** tahun `#052416` di atas `#F5C518` sekitar **10,6:1**; fakultas `#4F6357` di atas putih sekitar **6,5:1**; model gelap di atas krem-emas di atas 10:1.
+- **Test:** 35/35 lulus; audit 0 vulnerability; seluruh file JS lulus `node --check`; 0 page/console error.
+
+### 26.3 antislop Delivery Gate (lingkup: hierarki kartu hasil)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tanpa em dash di copy baru; judul "SELAMAT!", "HADIAH", "MOBIL", nama fakultas, tombol tetap jelas.
+- **R-03 PASS:** 320×568, 390×844, 1280×900, 1920×1080 diuji, termasuk fakultas terpanjang; modal, badge, hadiah, tombol muat; tanpa overflow/scroll.
+- **R-17 PASS:** tahun hadiah berasal dari payload server; tidak di-hardcode di HTML/JS; test privasi lulus. Angka ukuran tipografi diukur dari computed style.
+- **R-23 PASS:** tidak ada aset baru; logo, font self-hosted, dan gaya emas-hijau yang ada dipakai ulang.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tahun 10,6:1; fakultas 6,5:1; model di atas 10:1; tombol tetap kontras.
+- **R-26 PASS:** tombol Lanjut/Tutup, Escape, fokus autofocus, dan seluruh kontrol lain tetap berfungsi.
+- **R-27 PASS:** state pratinjau ("PRATINJAU TAMPILAN"/"Tutup pratinjau"), nyata ("UNDIAN KE-n SELESAI"/"Lanjut"/"Lihat Ringkasan"), Roda, Kartu, 320, reduced motion; label "Mobil Contoh" tetap terpecah benar.
+- **R-32 PASS:** `aria-describedby` mengikuti urutan visual: HADIAH, hadiah, fakultas; `textContent` hadiah tetap utuh ("Mobil 2026"); tombol autofocus tidak berubah.
+- **R-33 PASS:** perubahan di sumber; test dan addendum diperbarui; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test; Roda nyata 1920/390, 320, Kartu 1280, fakultas panjang, guard 18; 0 error.
+- **R-36, R-38 PASS:** ukuran font, weight, posisi, tinggi kartu, dan kontras diukur/dihitung; tangkapan layar diperiksa.
+- **R-37 PASS:** arah visual tetap putih-hijau-emas; hierarki berubah agar hadiah menjadi fokus dan fakultas menjadi pendukung; sorotan tahun memakai emas yang sama dengan tombol.
+- **R-39 PASS:** tidak ada gerak baru; tanpa tombol Jeda tetap sesuai permintaan operator; reduced motion tidak berubah.
+- **R-40 PASS:** tanpa aset/skrip eksternal; tanpa media baru.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: hadiah kendaraan adalah hasil yang paling dinanti, jadi "MOBIL" dan tahun menjadi fokus terbesar; nama fakultas tetap tersedia sebagai konteks pemenang tetapi tidak lagi bersaing sebagai judul.
+  - **R-19 PASS:** tidak ada gerak tambahan. **R-04 PASS:** logo dan HADIAH tetap. **R-12/R-13 PASS:** tidak ada bayangan/glow/gradien baru; tahun memakai blok emas solid; blok hadiah memakai latar datar. **R-06 PASS:** Sora dan DM Sans sudah dipakai; ukuran muat. **R-08 PASS:** panah tidak berubah.
+- **Liveliness PASS:** satu fokus jelas (MOBIL + tahun), badge HADIAH dan nama fakultas menjadi pendukung; tidak ada elemen pengisi. **Craftsmanship PASS:** C-1 alasan jelas; C-2 kontrol berfungsi; C-3 tanpa pengisi; C-4 seluruh state/lebar diuji; C-5 pengukuran nyata. R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** hierarki visual dan urutan DOM sejalan; tanpa emoji; copy Indonesia; mobile tanpa overflow; pemecahan label aman untuk label satu kata maupun "Mobil Contoh".
+
+**Blok di luar edit:** HADIAH yang mengikuti jarum, logo hub, fanfare, suara, durasi, backend, data, allowlist.

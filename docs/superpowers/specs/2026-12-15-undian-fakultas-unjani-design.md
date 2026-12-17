@@ -549,6 +549,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Kartu Hasil - MOBIL + Tahun sebagai Informasi Utama
+
+1. **Urutan modal:** logo, eyebrow, SELAMAT!, divider, HADIAH 0X, blok hadiah (MOBIL + tahun), nama Unit Kerja kecil di bawah, tombol. `aria-describedby` menjadi `resultHadiah resultPrize resultFaculty`.
+2. **Tipografi:** `Mobil` bold 700 besar (73,6 px di 1920; 42,9 px di 390; 35,2 px di 320); tahun bold 800 DM Sans dalam sorotan emas solid `#F5C518` (48/27,3/23,2 px); fakultas kecil muted `#4F6357` weight 600 (17,92/15,6/15,2 px) di bawah hadiah.
+3. **Data:** label dipecah saat runtime oleh `setResultPrize()`; tahun tidak di-hardcode di front; placeholder "Tahun"; "Mobil Contoh" menjadi Mobil + Contoh.
+4. **HADIAH:** badge dibuat block-level agar selalu di atas blok hadiah.
+5. **Guard 18:** test menambah kelas model/tahun dan urutan `#resultPrize` sebelum `#resultFaculty`.
+6. **Verifikasi:** 35 test; 1920/390/320/1280; orderOk, ukuran, tinggi kartu, tombol terlihat, tanpa overflow; kontras tahun 10,6:1 dan fakultas 6,5:1; Gate scoped PASS di laporan bagian 26.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

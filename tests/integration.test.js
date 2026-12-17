@@ -906,6 +906,9 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
     assert.doesNotMatch(html, /Undian Hadiah|Seremoni Undian Hadiah/);
     assert.match(html, /id="resultHadiah"/);
     assert.doesNotMatch(html, /Jeda animasi|pauseButton/);
+    assert.match(html, /class="result-prize-model"/);
+    assert.match(html, /class="result-prize-year"/);
+    assert.ok(html.indexOf('id="resultPrize"') > 0 && html.indexOf('id="resultPrize"') < html.indexOf('id="resultFaculty"'));
     for (const value of [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)]) {
       assert.equal(html.includes(value), false);
     }

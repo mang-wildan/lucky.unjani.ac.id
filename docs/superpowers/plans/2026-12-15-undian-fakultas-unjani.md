@@ -527,6 +527,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Kartu Hasil: MOBIL + Tahun sebagai Informasi Utama
+
+1. **Markup:** pindahkan `#resultFaculty` ke bawah `#resultPrize`; pecah hadiah menjadi `.result-prize-model` + `.result-prize-year`; ubah `aria-describedby`; placeholder "Tahun".
+2. **Front:** tambah `setResultPrize(label)` yang memecah model dan tahun/detail saat runtime; panggil di `showResult`.
+3. **CSS:** blok hadiah krem-emas, model bold besar, tahun bold pada sorotan emas, fakultas kecil muted di bawah, tombol dirapatkan; HADIAH block-level; aturan mobile 390/320.
+4. **Guard 18:** test kelas dan urutan; test privasi tahun tetap lulus.
+5. **Verifikasi:** 35 test; Roda nyata 1920/390, 320, Kartu 1280, fakultas panjang; orderOk, fit, kontras; screenshot baru.
+6. **Deployment:** commit, push, pull server 72 (aset statis; tanpa restart), verifikasi produksi lewat pratinjau, state tetap; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.
