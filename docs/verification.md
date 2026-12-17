@@ -1553,3 +1553,17 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** panel tidak melompat; mobile tanpa overflow; tidak ada teks pengisi; tidak ada referensi null; `nextUnit` tetap kompatibel di API.
 
 **Blok di luar edit:** API `nextUnit`, modal hasil (termasuk `#resultFaculty`), ringkasan, backend, data, allowlist.
+
+### 28.4 Deployment
+
+- **Konteks:** saat deploy, acara produksi sedang berjalan dan sudah mencapai `drawn 2/9`, `runId 9`, tampilan `roda-lambat`, `nextUnit = "Fakultas Teknik"` (tepat nama yang dikeluhkan operator). Perubahan hanya aset statis (HTML, front JS, CSS, guard); deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, dan acara tetap berjalan.
+- **Deploy ke server 72:** commit kode `e504250` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`. Pemeriksaan statis: `public/index.html`, `public/js/front.js`, dan `public/style.css` tidak lagi memuat `roundFaculty`/`round-faculty`; `public/variants.css` memuat guard 20; `/index.html` 200 (6.271 byte), `/js/front.js` 200.
+- **Verifikasi produksi tanpa spin nyata:**
+  - Halaman nyata yang sedang berjalan: "Undian ke-3 dari 9 Suara aktif Tekan Putar untuk memutar roda lambat. Putar SISA HADIAH 7"; `#roundFaculty`/`.round-faculty` = **0**; tidak ada kata "Fakultas" di panel; tinggi panel 424 px; tanpa overflow; `#resultFaculty` di modal tetap ada. Nama "Fakultas Teknik" tidak lagi tampil di layar depan.
+  - Pratinjau Roda Lambat idle dan berputar: 0 elemen; teks panel "Undian ke-1 dari 9 Suara aktif Putar SISA HADIAH 9"; tinggi 424 px; tanpa overflow.
+  - Mobile 390 saat berputar: 0 elemen; tinggi panel 311 px; tanpa overflow.
+  - 0 page/console error.
+- **State produksi sebelum dan sesudah verifikasi identik:** `running`, `drawn 2/9`, `runId 9`, `variant roda-lambat`, `nextUnit Fakultas Teknik` (API tetap mengirim; hanya tidak ditampilkan). Tidak ada spin nyata yang dijalankan.
+- **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
+- **Bukti gambar produksi:** [produksi-panel-bersih.png](screenshots/produksi-panel-bersih.png), [produksi-roda-tanpa-fakultas.png](screenshots/produksi-roda-tanpa-fakultas.png), [produksi-roda-mobile-tanpa-fakultas.png](screenshots/produksi-roda-mobile-tanpa-fakultas.png). Bukti data uji: [panel-tanpa-fakultas.png](screenshots/panel-tanpa-fakultas.png), [12-varian.png](screenshots/12-varian.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 20 dan panel tanpa nama fakultas termuat. Acara tetap berjalan dari undian ke-3 (Fakultas Teknik); tidak perlu login ulang admin.
