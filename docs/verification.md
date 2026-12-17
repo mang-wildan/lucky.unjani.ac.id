@@ -1769,6 +1769,19 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 
 **Blok di luar edit:** urutan fakultas, modal, HADIAH, jarum, panggung tanpa plakat, rail tanpa judul, fanfare, suara, backend, data, allowlist.
 
+### 32.4 Deployment
+
+- **Konteks:** saat deploy, acara produksi berjalan pada `drawn 1/9`, `runId 11`, tampilan `roda-lambat`, `nextUnit = "Fakultas Farmasi"`. Perubahan hanya aset statis (HTML, front JS, CSS guard, test, dokumen); deploy **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu.
+- **Deploy ke server 72:** commit kode `1bb0874` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`. Pemeriksaan: `public/index.html` memuat `id="roundFaculty"`; `public/js/front.js` memuat `roundFaculty`; `public/variants.css` memuat guard 23.
+- **Verifikasi produksi tanpa spin nyata:**
+  - Halaman nyata 1920: "Undian ke-2 dari 9"; **`#roundFaculty` = 1**, tidak hidden, teks **"Fakultas Farmasi"**; teks panel "Undian ke-2 dari 9 Suara aktif Fakultas Farmasi Tekan Putar untuk memutar roda lambat. Putar SISA HADIAH 8"; tinggi panel **455 px**; tanpa overflow.
+  - Mobile 390: 1 elemen, teks "Fakultas Farmasi"; tinggi panel **338 px**; tanpa overflow.
+  - `#resultFaculty` di modal tetap ada; 0 page/console error.
+- **State produksi sebelum dan sesudah verifikasi identik:** `running`, `drawn 1/9`, `runId 11`, `variant roda-lambat`, `nextUnit Fakultas Farmasi`. Tidak ada spin nyata yang dijalankan.
+- **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
+- **Bukti gambar produksi:** [produksi-panel-fakultas-kembali.png](screenshots/produksi-panel-fakultas-kembali.png). Bukti data uji: [panel-dengan-fakultas.png](screenshots/panel-dengan-fakultas.png), [roda-lambat-spinning.png](screenshots/roda-lambat-spinning.png), [roda-lambat-mobile-spinning.png](screenshots/roda-lambat-mobile-spinning.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 23 dan nama fakultas giliran berikutnya kembali termuat. Acara tetap berjalan dari undian ke-2 (Fakultas Farmasi); tidak perlu login ulang admin.
+
 ### 31.4 Deployment
 
 - **Konteks:** saat deploy, acara produksi sedang berjalan pada `drawn 1/9`, `runId 11`, tampilan `roda-lambat`, `nextUnit = "Fakultas Farmasi"`. Perubahan hanya aset statis (JS Roda, CSS guard, test, dokumen); deploy dilakukan **tanpa restart** dan tanpa `npm ci`; service tetap active, sesi admin tidak terganggu, acara tetap berjalan.
