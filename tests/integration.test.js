@@ -905,6 +905,7 @@ test('halaman front disajikan dengan header keamanan dan aset yang benar', async
     assert.match(html, /Seremoni Undian/);
     assert.doesNotMatch(html, /Undian Hadiah|Seremoni Undian Hadiah/);
     assert.match(html, /id="resultHadiah"/);
+    assert.doesNotMatch(html, /Jeda animasi|pauseButton/);
     for (const value of [...ALL_UNITS, ...Object.values(FIXTURE_NAMES)]) {
       assert.equal(html.includes(value), false);
     }

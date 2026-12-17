@@ -516,6 +516,17 @@ Amendemen yang sudah dieksekusi untuk mengurangi monotonisasi tiga varian:
 
 ---
 
+## Addendum 2026-12-17 (lanjutan) - Hapus Status Sibuk Roda Lambat dan Tombol Jeda Animasi
+
+1. **Metadata:** `busyText` Roda Lambat menjadi `''`; hapus `pauseControl` dari Roda Lambat dan Kartu Terpilih; perbarui deskripsi admin.
+2. **Markup:** hapus `<button id="pauseButton">` dari `public/index.html`; front tetap aman karena `updatePauseButton()` berhenti saat elemen tidak ada.
+3. **Guard 17:** `variants.css`, `_shared.js`; test front `assert.doesNotMatch(html, /Jeda animasi|pauseButton/)`.
+4. **Dokumentasi:** README, laporan bagian 25, addendum ini; tangkapan layar baru berputar tanpa tombol Jeda; gambar lama menjadi arsip historis.
+5. **Verifikasi:** 35 test; Roda Lambat 35 detik penuh tanpa status sibuk/ tombol; mobile; Kartu; guard; 0 error.
+6. **Deployment:** commit, push, pull server 72, restart dengan state acara tetap; verifikasi produksi tanpa spin nyata; perbarui laporan.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) - Hapus Status "Acara berlangsung" di Header
 
 1. **HTML:** hapus `<div class="event-pill" id="eventPill">` beserta dot dan teks; header hanya brand.

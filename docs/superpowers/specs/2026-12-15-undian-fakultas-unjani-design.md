@@ -538,6 +538,17 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Hapus Status Sibuk Roda Lambat dan Tombol Jeda Animasi
+
+1. **Status sibuk Roda Lambat dihapus:** `busyText` Roda Lambat kosong; `#statusText` kosong selama 35 detik putaran. Ruang status tetap (`min-height`) agar panel tidak melompat. `revealText` singkat tetap tampil saat reveal.
+2. **Tombol Jeda dihapus dari UI:** markup `#pauseButton` dihapus dari halaman; `pauseControl` dihapus dari Roda Lambat dan Kartu Terpilih. Tidak ada tombol jeda di DOM; metode pause/resume internal tidak lagi memiliki pemicu.
+3. **Konsekuensi antislop:** R-39 pengecualian terdokumentasi atas permintaan eksplisit operator. Reduced motion, mute, fanfare, tanpa autoplay, dan tanpa loop tetap.
+4. **Deskripsi admin:** Roda Lambat "berhenti sendiri di penunjuk" dan "berjalan sampai selesai tanpa tombol jeda"; Kartu tanpa penyebutan tombol Jeda.
+5. **Guard:** `--choreo-version: 17`; test front melarang `Jeda animasi|pauseButton` di HTML.
+6. **Verifikasi:** 35 test; status kosong pada 1,6 dan 4,1 detik; 0 tombol jeda; tinggi panel tetap 455 px; mobile 390; Kartu reduced; modal HADIAH tetap; Gate scoped PASS di laporan bagian 25.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

@@ -42,7 +42,7 @@ export const VARIANTS = [
     id: '4',
     key: 'kartu',
     name: 'Kartu Terpilih',
-    description: 'Sembilan kartu hijau menumpuk, melebar, lalu dikocok lima lintasan dengan ayunan dan busur lebih lambat, berterbangan ke segala arah, dan satu kartu terpilih kembali ke tengah. Total sekitar 10 detik dengan tombol Jeda animasi.',
+    description: 'Sembilan kartu hijau menumpuk, melebar, lalu dikocok lima lintasan dengan ayunan dan busur lebih lambat, berterbangan ke segala arah, dan satu kartu terpilih kembali ke tengah. Total sekitar 10 detik.',
     cta: 'Tarik Kartu',
     readyText: 'Tekan Tarik Kartu untuk membuka dek.',
     busyText: 'Kartu melebar, dikocok lima lintasan, lalu berterbangan…',
@@ -50,8 +50,7 @@ export const VARIANTS = [
     stageTitle: 'Dek kartu undian',
     anticipateMs: 8700,
     revealMs: 1300,
-    sound: true,
-    pauseControl: true
+    sound: true
   },
   {
     id: '5',
@@ -149,16 +148,15 @@ export const VARIANTS = [
     id: '12',
     key: 'roda-lambat',
     name: 'Roda Undian Lambat',
-    description: 'Roda emas-hijau yang sama, tetapi berputar lebih lama sekitar 35 detik, makin melambat, lalu berhenti di penunjuk. Ada tombol Jeda untuk menghentikan sementara putaran.',
+    description: 'Roda emas-hijau yang sama, tetapi berputar lebih lama sekitar 35 detik, makin melambat, lalu berhenti sendiri di penunjuk. Putaran berjalan sampai selesai tanpa tombol jeda.',
     cta: 'Putar',
     readyText: 'Tekan Putar untuk memutar roda lambat.',
-    busyText: 'Roda berputar lambat dan makin melambat…',
+    busyText: '',
     revealText: 'Penunjuk mengunci hasil…',
     stageTitle: 'Roda undian kendaraan dinas lambat',
     anticipateMs: 35000,
     revealMs: 1400,
-    sound: true,
-    pauseControl: true
+    sound: true
   }
 ];
 

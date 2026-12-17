@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1296,3 +1296,56 @@ Laporan **scoped** untuk perubahan merek, badge HADIAH, dan logo di pusat roda; 
 - **Allowlist IP, TLS, database, `.env`, dan `dev.screen.unjani.ac.id` tidak berubah.**
 - **Bukti gambar produksi:** [produksi-kendaraan-dinas.png](screenshots/produksi-kendaraan-dinas.png), [produksi-roda-hadiah.png](screenshots/produksi-roda-hadiah.png), [produksi-roda-after.png](screenshots/produksi-roda-after.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png), [produksi-login-kendaraan.png](screenshots/produksi-login-kendaraan.png), [produksi-admin-kendaraan.png](screenshots/produksi-admin-kendaraan.png).
 - **Tindakan operator:** muat ulang tab layar depan sekali agar guard 16 dan teks baru termuat; login ulang admin karena restart. Acara tetap berjalan dari undian ke-3 (Fakultas Teknik). Roda Lambat tetap menjadi tampilan aktif; label segmen dan HADIAH di plakat/modal mengikuti jarum. Tombol Jeda animasi tetap tersedia selama putaran 35 detik.
+
+## 25. Amendemen 2026-12-17: Hapus Status Sibuk dan Tombol Jeda Animasi
+
+Operator meminta saat roda diputar tidak ada tulisan **"Roda berputar lambat dan makin melambat…"** dan tidak ada tombol **"Jeda animasi"**. Mode antislop tetap **DURING**; permintaan operator ini merupakan pengecualian sadar terhadap kontrol jeda untuk gerak panjang.
+
+### 25.1 Perubahan
+
+- **Status sibuk Roda Lambat:** `busyText` di `public/js/variants/index.js` dikosongkan. `setStatus(variant.busyText)` kini mengosongkan `#statusText` selama 35 detik putaran; tidak ada teks status yang tampil. Ruang status tetap disediakan (`min-height` sekitar 50 px desktop, 43 px mobile) sehingga tinggi panel tidak melompat. `revealText` "Penunjuk mengunci hasil…" tetap tampil singkat saat reveal 1,4 detik, lalu modal.
+- **Tombol Jeda dihapus dari UI:** markup `<button id="pauseButton">` dihapus dari `public/index.html`; properti `pauseControl` dihapus dari Roda Undian Lambat dan Kartu Terpilih. Karena tombol tidak ada, `updatePauseButton()` berhenti di guard null dan tombol tidak pernah dirender; tidak ada elemen `#pauseButton` atau `.pause-button` di DOM. Metode `pause`/`resume` internal panggung tetap ada tetapi tidak lagi memiliki pemicu UI.
+- **Deskripsi admin:** Kartu Terpilih tidak lagi menyebut tombol Jeda; Roda Undian Lambat menjelaskan putaran "berhenti sendiri di penunjuk" dan "berjalan sampai selesai tanpa tombol jeda".
+- **Test:** asersi front ditambah `assert.doesNotMatch(html, /Jeda animasi|pauseButton/)`.
+- **Guard:** `--choreo-version: 17`; `_shared.js` 17.
+- **Tidak berubah:** durasi Roda Lambat 35 detik + reveal 1,4 detik, Kartu 10 detik, HADIAH 0X yang mengikuti jarum, logo UNJANI di pusat roda, fanfare semua varian, tombol suara, reduced motion, backend, data acara.
+- **Dokumentasi:** README diperbarui; gambar baru `roda-lambat-spinning.png`, `roda-lambat-mobile-spinning.png`, `kartu-10-spinning.png`, `kartu-10-mobile-spinning.png`; gambar lama dengan tombol Jeda tetap disimpan sebagai arsip historis bagian 22 dan 23.
+
+### 25.2 Verifikasi browser (salinan kerja, data uji)
+
+- **Roda Lambat 1920, putaran penuh:**
+  - Idle: status "Mode pratinjau: coba animasi tanpa mengubah acara."; 0 tombol jeda; tinggi panel 455 px.
+  - Saat berputar 1,6 detik dan 4,1 detik: `#statusText` kosong (`""`), tidak ada teks "Roda berputar lambat..." atau "Jeda animasi" di body; 0 elemen `#pauseButton`/`.pause-button`; tinggi panel tetap **455 px**; tidak ada overflow; tombol Putar tetap menampilkan spinner.
+  - Putaran selesai; modal **SELAMAT!** dengan HADIAH 08; status akhir "Mode pratinjau: animasi selesai."; 0 error.
+- **Roda Lambat mobile 390:** idle status normal; saat berputar status kosong, 0 tombol jeda, tinggi panel 338 px (dari 339), tanpa overflow; screenshot `roda-lambat-mobile-spinning.png`.
+- **Kartu Terpilih (reduced, 1280):** 0 tombol jeda; tidak ada teks "Jeda animasi"; modal HADIAH 01; 0 error.
+- **Guard 17:** sentinel 16 disuntikkan; reload otomatis; versi 17; satu panggung; 0 tombol jeda.
+- **Error:** 0 page error dan 0 console error.
+- **Test:** 35/35 lulus (termasuk larangan `Jeda animasi|pauseButton` di HTML); audit 0 vulnerability; file JS lulus `node --check`.
+
+### 25.3 antislop Delivery Gate (lingkup: penghapusan status sibuk dan tombol Jeda)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada em dash di copy baru; justru teks sibuk yang dikeluhkan dihapus.
+- **R-03 PASS:** 390 dan 1920 diuji; ruang status tetap sehingga panel tidak melompat; tanpa overflow; tombol Putar tetap 44 px+ dan fokus terlihat.
+- **R-17 PASS:** tidak ada data atau angka baru; status kosong berarti tidak ada klaim yang belum terverifikasi.
+- **R-23 PASS:** tidak ada aset baru.
+- **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada warna teks baru; status kosong tidak menimbulkan kontras rendah.
+- **R-26 PASS:** kontrol yang tersisa tetap berfungsi: Putar, Tarik Kartu, Suara, modal, Lanjut/Tutup, Escape. Tombol Jeda dihapus atas permintaan operator, bukan rusak.
+- **R-27 PASS:** idle, berputar, hasil, pratinjau, reduced motion, error; tombol jeda tidak ada di semua state; status kembali normal setelah modal ditutup.
+- **R-32 PASS:** tidak ada tombol Jeda untuk dijangkau keyboard; tidak ada trap fokus; tab order menjadi progres, Putar, Suara (tanpa elemen tersembunyi yang dapat difokus); status `aria-live` tetap ada dan kosong selama sibuk.
+- **R-33 PASS:** perubahan di sumber; test diperbarui; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test, Roda Lambat 35 detik penuh, mobile 390, Kartu reduced, guard 17; 0 error.
+- **R-36, R-38 PASS:** tinggi panel, jumlah tombol, dan teks status diukur; tidak ada klaim tanpa bukti.
+- **R-37 PASS:** arah visual tetap; panel justru lebih tenang selama putaran panjang.
+- **R-39 (pengecualian terdokumentasi):** gerak 35 detik dan 10 detik kini **tidak memiliki kontrol jeda** karena operator secara eksplisit meminta tombol "Jeda animasi" dihapus. Reduced motion tetap melewati koreografi panjang; suara tidak autoplay; mute tetap; tidak ada loop. Bila operator ingin kontrol jeda kembali, tombol dan `pauseControl` dapat dipulihkan dari riwayat git.
+- **R-40 PASS:** tanpa aset/skrip baru; perilaku suara dan fanfare tidak berubah.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: operator menginginkan panggung yang bersih tanpa teks proses dan tombol tambahan selama seremoni; teks sibuk dan tombol Jeda dihapus tanpa mengubah durasi, label HADIAH, logo, atau suara.
+  - **R-19 PASS:** keputusan sadar operator; reduced motion tetap ada. **R-12/R-13 PASS:** tidak ada gaya baru. **R-06/R-08 PASS:** tipografi dan panah tidak berubah.
+- **Liveliness PASS:** panel lebih tenang; fokus tetap pada roda dan tombol Putar; tidak ada elemen pengisi pengganti.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 semua kontrol tersisa berfungsi; C-3 tidak ada bagian pengisi; C-4 desktop/mobile/Kartu/reduced/guard diuji; C-5 bukti terukur. R-04, R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** ruang status tetap mencegah layout shift; tanpa emoji; copy Indonesia; mobile tanpa overflow; markup tombol dihapus, bukan sekadar disembunyikan.
+
+**Blok di luar edit:** logika spin/backend, durasi, HADIAH, logo hub, fanfare, allowlist IP, ringkasan, database.
