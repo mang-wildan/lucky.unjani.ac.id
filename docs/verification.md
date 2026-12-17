@@ -1210,3 +1210,17 @@ Laporan **scoped** untuk perubahan Kartu, kontrol jeda, dan labelnya; blok di lu
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** tombol 44 px, fokus terlihat, status live; tanpa emoji; copy Indonesia; mobile tanpa overflow; token mencegah pose basi; tidak ada duplikasi modul.
 
 **Blok di luar edit:** Roda Lambat (kecuali label Jeda yang disamakan), 10 varian lain, panel giliran, `nextUnit`, logo hasil, allowlist IP, ringkasan, API, database.
+
+### 23.4 Deployment
+
+- **Deploy ke server 72:** commit kode `394fce5` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; `npm ci --omit=dev` (85 paket); `systemctl restart undian-lucky`; service active. Aset: `/js/variants/kartu.js` 200 (33.244 byte), `/js/variants/index.js` 200, `/js/sound.js` 200.
+- **State produksi sebelum dan sesudah restart sama:** `status = draft`, `drawn = 0/9`, `runId = 4`, `variant = 'roda-lambat'` (operator sudah memilih Roda Undian Lambat), `nextUnit = null`. Tidak ada data yang berubah. Sesi admin di memori berakhir; login admin berhasil kembali.
+- **Verifikasi produksi (`/?preview=kartu`, Chromium 1920):**
+  - Saat mengocok: status "Kartu melebar, dikocok lima lintasan, lalu berterbangan…"; tombol "Jeda animasi" 44 px; kartu belakang 30 keyframe, kartu utama 31 keyframe, durasi animasi 8.700 ms; audio 19 oscillator + 28 buffer.
+  - Jeda pada 2,18 detik: label "Lanjutkan animasi", `aria-pressed=true`, status "Animasi dijeda..."; **35 animasi** kartu/aura/cincin/kilau/percikan/sinar berstatus `paused`; posisi seluruh kartu identik selama 1,5 detik; audio tetap 19/28; 0 error.
+  - Lanjutkan: kartu bergerak lagi (pose berubah), audio naik ke 37/55; putaran selesai dalam 9,09 detik (termasuk overhead pengukuran), reveal 1,39 detik; total klik ke modal 13,17 detik termasuk jeda 2,69 detik. Tanpa jeda, pengukuran lokal 10,44 detik.
+  - Modal "SELAMAT!" + logo UNJANI + "Fakultas Contoh"; audio 118 oscillator + 67 buffer (10 riffle, reveal, fanfare); tombol Jeda tersembunyi; tanpa overflow; 0 error.
+  - Admin: 12 kartu; deskripsi Kartu Terpilih sudah menyebut lima lintasan, busur lambat, total sekitar 10 detik, dan tombol Jeda animasi; pilihan aktif tetap **"12 · Roda Undian Lambat"** (tidak ada konfigurasi yang diubah).
+- **Allowlist IP, TLS, database, `.env`, dan situs lain tidak berubah;** `dev.screen.unjani.ac.id` tetap menyajikan UNJANI CMS Display.
+- **Bukti gambar produksi:** [produksi-kartu-10-paused.png](screenshots/produksi-kartu-10-paused.png), [produksi-kartu-10-modal.png](screenshots/produksi-kartu-10-modal.png), [produksi-admin-12-varian.png](screenshots/produksi-admin-12-varian.png).
+- Operator perlu **memuat ulang tab layar depan** agar modul Kartu baru dan guard 15 termuat; guard 15 memuat ulang otomatis saat tab lama beralih varian. Karena tampilan aktif saat ini Roda Undian Lambat, Kartu 10 detik akan langsung dipakai setelah operator memilih **Kartu Terpilih** di admin lalu **Simpan Tampilan**.
