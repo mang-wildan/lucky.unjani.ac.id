@@ -1417,3 +1417,16 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** hierarki visual dan urutan DOM sejalan; tanpa emoji; copy Indonesia; mobile tanpa overflow; pemecahan label aman untuk label satu kata maupun "Mobil Contoh".
 
 **Blok di luar edit:** HADIAH yang mengikuti jarum, logo hub, fanfare, suara, durasi, backend, data, allowlist.
+
+### 26.4 Deployment
+
+- **Konteks:** acara produksi sudah **selesai** (`status = finished`, `drawn 9/9`, `runId 8`, `variant = roda-lambat`); tidak ada undian berjalan. Perubahan hanya aset statis front (HTML, CSS, JS), test, dan dokumen; tidak ada perubahan backend, EJS admin/login, atau dependensi.
+- **Deploy ke server 72:** commit kode `ea2c731` di-push ke GitHub lalu di-pull ke `/www/wwwroot/lucky.unjani.ac.id`; **tanpa restart**, tanpa `npm ci`; service tetap active dan sesi admin tidak terganggu. Pemeriksaan statis: `public/index.html` memuat `result-prize-model`, `public/style.css` memuat `result-prize-year`, `public/js/front.js` memuat `setResultPrize`; `/index.html` 200, `/style.css` 200.
+- **State produksi sebelum dan sesudah deploy identik:** `finished`, `drawn 9/9`, `runId 8`, `variant roda-lambat`, `nextUnit null`.
+- **Verifikasi produksi (pratinjau aman, tanpa spin nyata):**
+  - 1920, `?preview=roda`: HADIAH 03, "Mobil Contoh" (model "Mobil" + detail "Contoh"), "Fakultas Contoh"; urutan 515 → 554 → 669 → 719 px; `orderOk = true`; model 73,6 px/700; tahun 48 px/800 dengan latar `rgb(245, 197, 24)`; fakultas 17,92 px/600; kartu 760×570 px; tombol terlihat; dialog muat; tanpa overflow.
+  - 390, `?preview=roda` reduced: HADIAH 01; urutan 404 → 442 → 515 → 554 px; `orderOk = true`; model 42,9 px/700; tahun 27,3 px/800; fakultas 15,6 px/600; kartu 367×425 px; tombol terlihat; tanpa overflow.
+  - `aria-describedby = "resultHadiah resultPrize resultFaculty"`; 0 error browser.
+- **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
+- **Bukti gambar produksi:** [produksi-modal-hasil.png](screenshots/produksi-modal-hasil.png), [produksi-modal-hasil-390.png](screenshots/produksi-modal-hasil-390.png). Gambar data uji nyata: [modal-hasil-desktop.png](screenshots/modal-hasil-desktop.png) (Mobil 2026), [modal-hasil-mobile.png](screenshots/modal-hasil-mobile.png), [modal-hasil-320.png](screenshots/modal-hasil-320.png).
+- **Tindakan operator:** muat ulang tab layar depan sekali agar guard 18 dan tampilan kartu hasil baru termuat. Tidak perlu login ulang admin karena service tidak di-restart. Acara sudah selesai 9/9; hasil dan ringkasan tidak berubah.
