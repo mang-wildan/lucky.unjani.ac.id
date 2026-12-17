@@ -570,6 +570,15 @@ Verifikasi lengkap ada di [laporan verifikasi](../../verification.md).
 
 ---
 
+## Addendum 2026-12-17: Hapus Nama Unit Kerja Giliran Berikutnya dari Panel
+
+1. **Panel:** `<p class="round-faculty" id="roundFaculty">` dihapus dari `public/index.html`; `roundFaculty` dan penulisan `nextUnit` di panel dihapus dari `front.js`; `.round-faculty` dihapus dari `style.css`. Panel hanya menampilkan nomor undian, progres, tombol, dan sisa hadiah.
+2. **API:** `nextUnit` tetap dihitung dan dikirim di `/api/state` dan `/api/spin`; hanya tidak dirender di panel. Nama Unit Kerja tetap muncul di modal hasil (kecil di bawah hadiah) dan ringkasan.
+3. **Guard 20:** test menambah larangan `roundFaculty|round-faculty` di HTML.
+4. **Verifikasi:** 12 varian tanpa baris fakultas di panel; Roda Lambat 1920/390; modal Kartu tetap menampilkan `#resultFaculty`; panel 424 px desktop/311 px mobile; guard 20; 35 test; Gate scoped PASS di laporan bagian 28.
+
+---
+
 ## Addendum 2026-12-16 (lanjutan) — Kartu Terpilih Versi Mewah
 
 Permintaan operator: kartu dikocok, lalu bertebaran, dan berhenti saat hadiah muncul; animasi dibuat semewah mungkin. Perubahan hanya pada panggung Kartu Terpilih:

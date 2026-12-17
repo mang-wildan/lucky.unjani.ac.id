@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-16
 - Lingkungan: Windows, Node.js `v25.8.1`, npm `11.21.0`, MariaDB `10.4.32` (XAMPP), Chromium headless via `playwright-cli` (`HeadlessChrome/159`)
-- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**
+- Amendemen yang diverifikasi: **11 varian panggung undian** (termasuk **11 Roda Undian**), **pilihan tampilan di panel admin** yang tersimpan di server, **mode pratinjau aman**, **lapisan UI/motion baru** (boot screen, ornamen orbit SVG, ikon varian SVG, transisi antarvarian, modal bertahap, motion ambien, reduced motion), **koreografi baru untuk Amplop Bersegel, Kartu Terpilih, dan Tipografi Kinetik** beserta motif SVG segel dan punggung kartu, **koreografi Kartu Terpilih versi mewah** (kocok, sebar, berhenti saat hadiah), **panggung Kartu satu layar penuh tanpa kartu terpotong**, **Roda Undian satu layar penuh dengan UI/UX antislop**, **evaluasi dan perbaikan halaman utama dengan antislop**, **Kartu Terpilih: tumpuk, melebar, kocok saling timpa, berterbangan, satu kartu terpilih dan terbuka**, **penghapusan blok status tampilan di footer layar depan**, lalu **penghapusan status "Acara berlangsung" di header**, lalu **penggantian nama menjadi Undian Hadiah UNJANI, footer ©, dan logo tanpa card**, lalu **efek suara Roda/Kartu dan panel ringkas "Undian ke-1 dari 9" dengan nama fakultas di bawahnya**, lalu **Unit Kerja giliran berikutnya di panel (nextUnit) dan sinkronisasi nomor dengan titik progres**, lalu **logo UNJANI di result card menggantikan medali bintang**, lalu **deploy produksi ke server 72 di `lucky.unjani.ac.id`**, lalu **pembatasan akses `lucky.unjani.ac.id` hanya dari IP UNJANI**, lalu **Roda Undian Lambat 35 detik dengan tombol Jeda dan fanfare hasil untuk semua varian**, lalu **Kartu Terpilih 10 detik dengan lima lintasan kocok dan Jeda animasi**, lalu **Rebrand Undian Kendaraan Dinas UNJANI, HADIAH 0X di kartu hasil, dan logo UNJANI di pusat Roda**, lalu **penghapusan status sibuk Roda Lambat dan tombol Jeda animasi**, lalu **desain ulang kartu hasil: MOBIL + tahun sebagai informasi utama, fakultas kecil di bawah**, lalu **jarum Roda berlogo UNJANI dan gerak realistis mengikuti kecepatan roda**, lalu **penghapusan nama Unit Kerja giliran berikutnya dari panel (roundFaculty)**
 - Aplikasi utama: satu proses Express di `127.0.0.1:3000`, database pengembangan `unjani_undian`
 - Verifikasi varian memakai database tes terpisah `unjani_undian_test` dan server sementara di `127.0.0.1:3001` (amendemen 11 varian) serta salinan kerja di `127.0.0.1:3005` (amendemen koreografi dan evaluasi halaman utama); database pengembangan tidak direset dan tidak di-spin oleh verifikasi.
 
@@ -1502,3 +1502,54 @@ Laporan **scoped**; blok di luar edit tidak berubah.
 - **Allowlist IP, TLS, database, `.env`, `dev.screen.unjani.ac.id`, dan service tidak berubah.**
 - **Bukti gambar produksi:** [produksi-jarum-idle.png](screenshots/produksi-jarum-idle.png), [produksi-jarum-berputar.png](screenshots/produksi-jarum-berputar.png), [produksi-jarum-mobile.png](screenshots/produksi-jarum-mobile.png). Close-up dan strip gerak dari data uji: [jarum-roda-logo.png](screenshots/jarum-roda-logo.png), [jarum-roda-gerak.png](screenshots/jarum-roda-gerak.png).
 - **Tindakan operator:** muat ulang tab layar depan sekali agar guard 19, logo pada kepala jarum, dan gerakan jarum baru termuat. Acara tetap berjalan dari undian ke-1 (Fakultas Ilmu Sosial dan Ilmu Politik); tidak perlu login ulang admin.
+
+## 28. Amendemen 2026-12-17: Hapus Nama Unit Kerja Giliran Berikutnya dari Panel
+
+Operator meminta baris `<p class="round-faculty" id="roundFaculty">Fakultas Teknik</p>` dihapus dari layar depan. Mode antislop tetap **DURING**.
+
+### 28.1 Perubahan
+
+- **HTML:** `<p class="round-faculty" id="roundFaculty" hidden></p>` dihapus dari panel kontrol `public/index.html`. Panel giliran kini hanya berisi nomor undian, tombol suara, area status, tombol aksi, dan sisa hadiah.
+- **Front:** konstanta `roundFaculty` dihapus; `setRoundLine(round)` kini hanya memperbarui nomor undian; `renderProgress` tidak lagi membaca `state.nextUnit` untuk panel. Tidak ada error null karena tidak ada lagi referensi ke elemen yang hilang.
+- **CSS:** aturan `.round-faculty` dihapus dari `public/style.css`.
+- **API tetap:** `nextUnit` tetap dihitung server dan dikirim di `GET /api/state`/`POST /api/spin` untuk kompatibilitas dan pemakaian lain; front tidak menampilkannya di panel. Nama Unit Kerja tetap muncul di modal hasil (kecil di bawah hadiah) dan ringkasan.
+- **Guard:** `--choreo-version: 20`; `_shared.js` 20. Test front ditambah `assert.doesNotMatch(html, /roundFaculty|round-faculty/)`.
+- **Dokumentasi:** README (panel ringkas, `nextUnit`, batasan) dan laporan ini diperbarui; gambar `panel-tanpa-fakultas.png`, `12-varian.png`, `roda-undian.png`, `halaman-utama-desktop.png`, `roda-lambat-spinning.png`, `roda-lambat-mobile-spinning.png` diperbarui.
+
+### 28.2 Verifikasi browser (salinan kerja, data uji)
+
+- **API:** `nextUnit` masih `"Fakultas Kedokteran"` (tidak dihapus dari server); `#resultFaculty` masih ada di modal.
+- **Roda Lambat 1920 idle:** `#roundFaculty`/`.round-faculty` = **0**; teks panel: "Undian ke-1 dari 9 Suara aktif Tekan Putar untuk memutar roda lambat. Putar SISA HADIAH 9"; tidak ada kata "Fakultas" di panel; tinggi panel **424 px**; tanpa overflow.
+- **Roda Lambat 1920 saat berputar:** tetap 0 elemen; teks panel "Undian ke-1 dari 9 Suara aktif Putar SISA HADIAH 9"; tinggi 424 px; tanpa overflow.
+- **Mobile 390 saat berputar:** 0 elemen; tinggi panel **311 px**; tanpa overflow.
+- **Dua belas varian (1920, reduced motion):** semuanya `roundFacultyCount = 0`, `hasFacultyInPanel = false`, baris giliran "Undian ke-1 dari 9", tanpa overflow.
+- **Modal hasil tetap:** Kartu reduced menampilkan `#resultFaculty` "Fakultas Contoh" (17,28 px), hadiah "Mobil Contoh", HADIAH 01; penghapusan tidak menyentuh nama fakultas di kartu hasil.
+- **Guard 20:** sentinel 19 disuntikkan; reload otomatis; versi 20; satu panggung; 0 elemen lama.
+- **Error:** 0 page error dan 0 console error.
+- **Test:** 35/35 lulus (termasuk larangan `roundFaculty|round-faculty` di HTML); audit 0 vulnerability; file JS lulus `node --check`.
+
+### 28.3 antislop Delivery Gate (lingkup: penghapusan baris fakultas di panel)
+
+Laporan **scoped**; blok di luar edit tidak berubah.
+
+- **R-02 PASS:** tidak ada copy baru; justru satu baris teks dihapus.
+- **R-03 PASS:** 1920 dan 390 diuji; panel lebih ringkas (424 px / 311 px), tanpa overflow; tombol tetap 44 px+ dan fokus terlihat.
+- **R-17 PASS:** tidak ada data/angka baru; API `nextUnit` tetap nyata dan diuji.
+- **R-23 PASS:** tidak ada aset baru. **R-24 PASS:** navigasi tidak berubah.
+- **R-25 PASS:** tidak ada warna/kontras baru; teks yang tersisa tetap kontras.
+- **R-26 PASS:** tombol Putar, Suara, modal, Lanjut/Tutup, Escape tetap; tidak ada kontrol yang hilang selain teks.
+- **R-27 PASS:** idle, berputar, hasil, pratinjau, selesai, reduced motion; semua varian tidak merender baris fakultas; modal tetap menampilkan fakultas.
+- **R-32 PASS:** tidak ada elemen tidak terpakai yang difokus; tab order bersih; nama fakultas di modal tetap dibacakan lewat `aria-describedby`.
+- **R-33 PASS:** perubahan di sumber; test dan addendum; salinan kerja dibersihkan.
+- **R-35 PASS:** 35 test; 12 varian; Roda Lambat 1920/390; modal Kartu; guard 20; 0 error.
+- **R-36, R-38 PASS:** jumlah elemen, teks panel, tinggi panel, dan overflow diukur; bukti gambar diperiksa.
+- **R-37 PASS:** arah visual tetap; panel menjadi lebih tenang dan tidak lagi membeberkan nama fakultas sebelum giliran.
+- **R-39 PASS:** tidak ada gerak baru; pengaturan Jeda/reduced motion tidak berubah.
+- **R-40 PASS:** tanpa aset/skrip eksternal; tidak ada listener baru; satu konstanta dan satu blok CSS dihapus.
+- **Purpose-Gate / R-31 PASS:** alasan satu baris: operator tidak ingin nama Unit Kerja giliran berikutnya tampil di panel, jadi elemen, penulisan, dan gayanya dihapus tanpa mengubah data, modal, atau alur undian.
+  - **R-19 PASS:** tidak ada gerak tambahan. **R-12/R-13 PASS:** tidak ada gaya baru. **R-06/R-08 PASS:** tipografi dan panah tidak berubah.
+- **Liveliness PASS:** panel lebih ringkas; fokus tetap pada nomor undian, tombol Putar, dan sisa hadiah; tidak ada elemen pengisi.
+- **Craftsmanship PASS:** C-1 alasan jelas; C-2 kontrol berfungsi; C-3 tidak ada sisa kode mati `roundFaculty`; C-4 seluruh varian/lebar/state diuji; C-5 bukti terukur. R-04, R-05, R-11, R-15, R-16, R-20, R-21, R-29, R-30 tidak berubah.
+- **UI/Human/Layoutmobile/Copywriting/Code checklist PASS:** panel tidak melompat; mobile tanpa overflow; tidak ada teks pengisi; tidak ada referensi null; `nextUnit` tetap kompatibel di API.
+
+**Blok di luar edit:** API `nextUnit`, modal hasil (termasuk `#resultFaculty`), ringkasan, backend, data, allowlist.

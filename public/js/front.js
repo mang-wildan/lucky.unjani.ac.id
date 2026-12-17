@@ -29,7 +29,6 @@ const spinButton = byId('spinButton');
 const spinLabel = byId('spinLabel');
 const drawNumber = byId('drawNumber');
 const totalRounds = byId('totalRounds');
-const roundFaculty = byId('roundFaculty');
 const progressDots = byId('progressDots');
 const remainingCount = byId('remainingCount');
 const statusText = byId('statusText');
@@ -194,21 +193,17 @@ function updateControls() {
   updatePauseButton();
 }
 
-function setRoundLine(round, unit) {
+function setRoundLine(round) {
   drawNumber.textContent = String(round);
-  if (!roundFaculty) return;
-  roundFaculty.textContent = unit || '';
-  roundFaculty.hidden = !unit;
 }
 
 function renderProgress(total, drawn, status) {
   const safeTotal = Math.max(1, Number(total) || 1);
   const safeDrawn = Math.min(safeTotal, Math.max(0, Number(drawn) || 0));
   const nextRound = Math.min(safeTotal, safeDrawn + 1);
-  const nextUnit = status === 'running' && state.nextUnit ? state.nextUnit : '';
 
   popText(totalRounds, String(safeTotal), 2);
-  setRoundLine(nextRound, nextUnit);
+  setRoundLine(nextRound);
   popText(remainingCount, String(Math.max(0, safeTotal - safeDrawn)), 4);
 
   while (progressDots.children.length < safeTotal) {
